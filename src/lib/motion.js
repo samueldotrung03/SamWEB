@@ -1,0 +1,125 @@
+// One small motion engine for the whole page.
+// It must stay self-contained (no imports, no outside variables): the single-file
+// preview ships it as plain text via initMotion.toString().
+export function initMotion() {
+	var root = document.documentElement;
+	if (root.dataset.motion === 'on') return;
+	root.dataset.motion = 'on';
+	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+	// Nav: firmer glass once the page moves, plus a thin reading-progress line.
+	var navWrap = document.querySelector('.nav-wrap');
+	var bar = document.querySelector('.nav-progress');
+	var ticking = false;
+	var breathers = [];
+	// Expand and narrow: 1 when an element sits mid-screen, easing to 0 as it enters or leaves.
+	function breathe() {
+		var vh = window.innerHeight;
+		for (var i = 0; i < breathers.length; i++) {
+			var el = breathers[i];
+			var r = el.getBoundingClientRect();
+			if (r.bottom < -200 || r.top > vh + 200) continue;
+			var d = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
+			var near = 1 - Math.min(1, Math.abs(d));
+			// ease, so the middle of the screen feels settled
+			near = 1 - Math.pow(1 - near, 2);
+			el.style.setProperty('--near', near.toFixed(3));
+		}
+	}
+	function onScroll() {
+		if (ticking) return;
+		ticking = true;
+		requestAnimationFrame(function () {
+			var y = window.scrollY;
+			var max = document.documentElement.scrollHeight - window.innerHeight;
+			if (navWrap) navWrap.classList.toggle('scrolled', y > 24);
+			if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+			breathe();
+			ticking = false;
+		});
+	}
+	window.addEventListener('scroll', onScroll, { passive: true });
+	onScroll();
+
+	if (!('IntersectionObserver' in window)) return;
+
+	// Nav: mark the section in view, so the underline slides to it.
+	var links = Array.prototype.slice.call(document.querySelectorAll('.nav ul a[href^="#"]'));
+	var spy = new IntersectionObserver(
+		function (entries) {
+			entries.forEach(function (e) {
+				if (!e.isIntersecting) return;
+				links.forEach(function (a) {
+					if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'location');
+					else a.removeAttribute('aria-current');
+				});
+			});
+		},
+		{ rootMargin: '-45% 0px -50% 0px' }
+	);
+	links.forEach(function (a) {
+		var s = document.getElementById(a.getAttribute('href').slice(1));
+		if (s) spy.observe(s);
+	});
+
+	if (reduce) return;
+
+	// Count a number up from zero the first time it scrolls into view.
+	function countUp(el) {
+		var end = parseFloat(el.getAttribute('data-count'));
+		if (!isFinite(end)) return;
+		var start = null;
+		function step(t) {
+			if (start === null) start = t;
+			var p = Math.min(1, (t - start) / 900);
+			var eased = 1 - Math.pow(1 - p, 3);
+			el.textContent = String(Math.round(end * eased));
+			if (p < 1) requestAnimationFrame(step);
+		}
+		el.textContent = '0';
+		requestAnimationFrame(step);
+	}
+
+	// Reveal on scroll: things settle in as they enter, once.
+	root.classList.add('motion');
+	var io = new IntersectionObserver(
+		function (entries) {
+			entries.forEach(function (e) {
+				if (!e.isIntersecting) return;
+				e.target.classList.add('in');
+				if (e.target.hasAttribute('data-count')) countUp(e.target);
+				e.target.querySelectorAll('[data-count]').forEach(countUp);
+				io.unobserve(e.target);
+			});
+		},
+		{ rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+	);
+	document.querySelectorAll('[data-reveal]').forEach(function (el) {
+		io.observe(el);
+	});
+	breathers = Array.prototype.slice.call(document.querySelectorAll('[data-breathe]'));
+	window.addEventListener('resize', onScroll, { passive: true });
+	onScroll();
+
+	// A gentle tilt that follows the pointer, on screens with a mouse only.
+	if (!finePointer) return;
+	document.querySelectorAll('[data-tilt]').forEach(function (el) {
+		var frame = 0;
+		el.addEventListener('pointermove', function (ev) {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(function () {
+				var r = el.getBoundingClientRect();
+				var x = (ev.clientX - r.left) / r.width - 0.5;
+				var y = (ev.clientY - r.top) / r.height - 0.5;
+				el.style.setProperty('--rx', (-y * 4).toFixed(2) + 'deg');
+				el.style.setProperty('--ry', (x * 5).toFixed(2) + 'deg');
+			});
+		});
+		el.addEventListener('pointerleave', function () {
+			cancelAnimationFrame(frame);
+			el.style.setProperty('--rx', '0deg');
+			el.style.setProperty('--ry', '0deg');
+		});
+	});
+}
