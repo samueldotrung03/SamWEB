@@ -2,32 +2,40 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Hero from '$lib/components/Hero.svelte';
 	import About from '$lib/components/About.svelte';
+	import Skills from '$lib/components/Skills.svelte';
 	import Work from '$lib/components/Work.svelte';
+	import Design from '$lib/components/Design.svelte';
 	import Experience from '$lib/components/Experience.svelte';
 	import Close from '$lib/components/Close.svelte';
+	import Opener from '$lib/components/Opener.svelte';
+	import SoundDock from '$lib/components/SoundDock.svelte';
 
 	import { onMount } from 'svelte';
 	import { initMotion } from '$lib/motion.js';
 	import { initMirror } from '$lib/mirror.js';
+	import { initAtelier } from '$lib/atelier.js';
+	import { initLead } from '$lib/lead.js';
+	import { initOpener, initSound } from '$lib/opener.js';
 
 	onMount(() => {
+		// The 3D pond loads after first paint, in its own file.
+		window.__loadPond = () => import('$lib/pond/pond.js').then((m) => m.startPond);
+		initSound();
+		initOpener();
 		initMotion();
 		initMirror();
+		initAtelier();
+		initLead();
 	});
 
 	// Used only by the single-file preview, which ships without the Svelte runtime.
 	const staticScript = `<script>
-document.addEventListener('click', function (e) {
-	var r = e.target.closest('.reveal');
-	if (r) {
-		var d = document.getElementById(r.getAttribute('aria-controls')), show = r.getAttribute('aria-expanded') !== 'true';
-		r.setAttribute('aria-expanded', String(show));
-		r.textContent = show ? 'Hide the note' : 'Show the note';
-		d.classList.toggle('closed', !show);
-	}
-});
 document.addEventListener('DOMContentLoaded', ${initMotion.toString()});
 document.addEventListener('DOMContentLoaded', ${initMirror.toString()});
+document.addEventListener('DOMContentLoaded', ${initAtelier.toString()});
+document.addEventListener('DOMContentLoaded', ${initLead.toString()});
+document.addEventListener('DOMContentLoaded', ${initSound.toString()});
+document.addEventListener('DOMContentLoaded', ${initOpener.toString()});
 <\/script>`;
 </script>
 
@@ -40,12 +48,16 @@ document.addEventListener('DOMContentLoaded', ${initMirror.toString()});
 	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
 </svelte:head>
 
+<Opener />
 <a class="skip" href="#main">Skip to content</a>
-<Nav />
+<Nav lead />
 <main id="main">
 	<Hero />
 	<About />
+	<Skills />
 	<Work />
+	<Design />
 	<Experience />
 </main>
 <Close />
+<SoundDock />

@@ -1,0 +1,82 @@
+/* Atelier: the tokens app.css didn't have yet, and the scene behind the glass.
+   CSS frosted glass. */
+:root {
+	--lapis-pale: #e6ecf8;
+	--light-warm: rgb(255 236 204 / 0.55);
+	--scene-scrim: rgb(251 248 241 / 0.35);
+	--grain-opacity: 0.05;
+	--scene-drift: 120s;
+	--dur-control: 300ms;
+	--dur-screen: 500ms;
+}
+
+/* The page paints its canvas on <html>, so the fixed scene shows through <body>. */
+html {
+	background: var(--canvas);
+}
+body {
+	background: transparent;
+}
+
+.atelier-scene {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.atelier-scene > div {
+	position: absolute;
+}
+.sky,
+.scene-light,
+.scene-grain {
+	inset: 0;
+}
+.sky {
+	background: linear-gradient(175deg, #f1f4fa 0%, var(--canvas) 55%, #f7f1e4 100%);
+}
+.sky-haze {
+	inset: -10% -10% auto -10%;
+	height: 70%;
+	background: radial-gradient(ellipse 60% 50% at 70% 10%, rgb(230 236 248 / 0.9), transparent 70%);
+}
+.cloud {
+	border-radius: 50%;
+	background: radial-gradient(ellipse at 50% 55%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 68%);
+	animation: cloud-drift var(--scene-drift) linear infinite;
+	will-change: transform;
+}
+.cloud-a { width: 520px; height: 150px; top: 6%; left: -10%; animation-duration: 90s; }
+.cloud-b { width: 380px; height: 110px; top: 24%; left: 35%; animation-duration: 120s; animation-delay: -40s; }
+.cloud-c { width: 640px; height: 180px; top: 58%; left: 10%; animation-duration: 150s; animation-delay: -70s; opacity: 0.8; }
+.cloud-d { width: 300px; height: 90px; top: 80%; left: 60%; animation-duration: 110s; animation-delay: -20s; opacity: 0.7; }
+@keyframes cloud-drift {
+	from { transform: translateX(-12vw); }
+	to { transform: translateX(112vw); }
+}
+.scene-light {
+	background: radial-gradient(ellipse 70% 60% at 8% 0%, var(--light-warm), transparent 70%);
+}
+.scene-grain {
+	opacity: var(--grain-opacity);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cloud {
+		animation: none;
+	}
+}
+@media print {
+	.atelier-scene {
+		display: none;
+	}
+}
+
+/* Plain reading surface: content sits here, never on glass. */
+.surface {
+	background: rgb(255 255 255 / 0.86);
+	border: 1px solid rgb(230 223 210 / 0.9);
+	border-radius: var(--r-card);
+}

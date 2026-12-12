@@ -1,14 +1,10 @@
 <script>
-	import { person } from '$lib/content.js';
-	import Sketch from './Sketch.svelte';
-	import echo from '$lib/assets/study-small.svg?raw';
+	import { person, sections } from '$lib/content.js';
 </script>
 
 <section class="close" aria-labelledby="close-title">
 	<div class="wrap inner">
-		<div class="echo-wrap"><Sketch svg={echo} class="echo" amt={0.1} /></div>
-		<p class="fig" data-reveal="wipe">Fig. 5 · Coda</p>
-		<h2 id="close-title" data-reveal style="--d: 80ms">Let's talk about how people learn and decide.</h2>
+		<h2 id="close-title" data-reveal>{sections.close.title}</h2>
 		<p class="body" data-reveal style="--d: 160ms">
 			I'm looking for research and internship work in behavioral data, learning science and human-centered AI tools.
 		</p>
@@ -20,7 +16,6 @@
 	</div>
 	<footer class="wrap foot">
 		<p>© 2026 Samuel Do</p>
-		<p class="fig">Designed in Figma, built with SvelteKit</p>
 	</footer>
 </section>
 
@@ -34,11 +29,6 @@
 		justify-items: center;
 		text-align: center;
 		gap: 20px;
-	}
-	.echo-wrap {
-		width: 180px;
-		aspect-ratio: 1;
-		margin-bottom: 8px;
 	}
 	h2 {
 		font-size: clamp(32px, 4.4vw, 48px);
@@ -61,7 +51,7 @@
 	}
 	.foot {
 		display: flex;
-		justify-content: space-between;
+		justify-content: center;
 		gap: 16px;
 		flex-wrap: wrap;
 		margin-top: 96px;
@@ -70,15 +60,9 @@
 		font-size: 13px;
 		color: var(--ink-muted);
 	}
-	.foot .fig {
-		font-size: 16px;
-	}
 	@media (max-width: 640px) {
 		.close {
 			padding: 72px 0 32px;
-		}
-		.echo-wrap {
-			width: 140px;
 		}
 		.body {
 			font-size: 17px;

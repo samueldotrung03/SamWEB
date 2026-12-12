@@ -2,28 +2,35 @@
 	import { about } from '$lib/content.js';
 	import Sketch from './Sketch.svelte';
 	import frame from '$lib/assets/study-frame.svg?raw';
+	import portrait from '$lib/assets/portrait.webp';
+
+	// His quote, split into words of letters. It starts in mirror writing; lib/mirror.js turns it to read and back.
+	const quote = `“${about.quote}”`;
+	const qwords = quote.split(' ');
 </script>
 
 <section class="about" id="about" aria-labelledby="about-title">
 	<div class="wrap grid">
 		<figure class="portrait" data-reveal="scale" data-breathe style="--amt: 0.06">
 			<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
-			<figcaption class="fig">Photo placeholder<br />add a portrait, 4:5</figcaption>
+			<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" loading="lazy" />
 		</figure>
 		<div class="notes">
 			<p class="fig" data-reveal="wipe">{about.fig}</p>
 			<h2 class="h2" id="about-title" data-reveal style="--d: 80ms">{about.title}</h2>
 			<p class="body" data-reveal style="--d: 160ms">{about.body}</p>
-			<blockquote data-reveal style="--d: 220ms">“{about.quote}”</blockquote>
+			<div class="quote" data-reveal style="--d: 220ms">
+				<blockquote id="quote-text">
+					<span class="morph-stage" data-word="0" data-text={quote} aria-hidden="true"
+						><span class="word mirrored">{#each qwords as w, i}<span class="w">{#each [...w] as ch}<span class="l">{ch}</span>{/each}</span>{i < qwords.length - 1 ? ' ' : ''}{/each}</span></span
+					>
+					<span class="sr-only">{quote}</span>
+				</blockquote>
+				<button type="button" class="mirror-btn" aria-controls="quote-text" aria-pressed="true" data-mirror={about.mirror.label}>{about.mirror.label}</button>
+			</div>
 			<dl class="facts" data-reveal style="--d: 280ms">
 				{#each about.education as [k, v]}
 					<div class="wide">
-						<dt class="eyebrow">{k}</dt>
-						<dd>{v}</dd>
-					</div>
-				{/each}
-				{#each about.skills as [k, v]}
-					<div>
 						<dt class="eyebrow">{k}</dt>
 						<dd>{v}</dd>
 					</div>
@@ -48,20 +55,23 @@
 		margin: 0;
 		aspect-ratio: 4 / 5;
 		border-radius: var(--r-card);
-		background: rgba(255, 255, 255, 0.7);
+		background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.45) 70%, transparent);
 		display: grid;
 		place-items: end center;
-		padding-bottom: 36px;
+	}
+	/* Cut out from its white backdrop, so he stands inside the study's circle and square. */
+	.photo {
+		position: relative;
+		width: 92%;
+		height: auto;
+		margin-bottom: 0;
+		filter: drop-shadow(0 18px 30px rgba(61, 45, 28, 0.18));
 	}
 	.portrait :global(.frame) {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-	}
-	.portrait figcaption {
-		text-align: center;
-		position: relative;
 	}
 	.notes {
 		display: grid;
@@ -72,8 +82,14 @@
 		font-size: 19px;
 		color: var(--ink-muted);
 	}
+	.quote {
+		display: grid;
+		justify-items: start;
+		gap: 12px;
+	}
 	blockquote {
 		margin: 0;
+		width: 100%;
 		padding-left: 20px;
 		border-left: 1.5px solid var(--sepia-soft);
 		font-family: var(--hand);
@@ -81,6 +97,56 @@
 		font-size: 24px;
 		line-height: 1.35;
 		color: var(--ink);
+	}
+	/* The readable quote and its mirror share one cell while their letters trade places. */
+	.morph-stage {
+		display: grid;
+		justify-items: start;
+	}
+	.morph-stage :global(.word) {
+		grid-area: 1 / 1;
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+	}
+	/* Mirror writing: the whole quote turned over, as in Leonardo's notebooks. */
+	.morph-stage :global(.word.mirrored) {
+		transform: scaleX(-1);
+		color: var(--sepia);
+	}
+	.morph-stage :global(.w) {
+		display: inline-block;
+		white-space: nowrap;
+	}
+	.morph-stage :global(.l) {
+		display: inline-block;
+		will-change: transform, opacity;
+	}
+	.mirror-btn {
+		margin-left: 20px;
+		font: 500 12px/1 var(--sans);
+		color: var(--sepia);
+		background: transparent;
+		border: 1px solid var(--sepia-soft);
+		border-radius: var(--r-control);
+		padding: 8px 12px;
+		min-height: 32px;
+		cursor: pointer;
+		transition:
+			background-color 0.25s var(--ease-soft),
+			transform 0.35s var(--ease-press);
+	}
+	.mirror-btn:hover {
+		background: rgba(139, 107, 74, 0.08);
+	}
+	.mirror-btn:active {
+		transform: scale(0.95);
+		transition-duration: 0.08s;
+	}
+	@media (pointer: coarse) {
+		.mirror-btn {
+			min-height: 44px;
+		}
 	}
 	.facts {
 		margin: 8px 0 0;
@@ -111,7 +177,7 @@
 			grid-template-columns: 1fr;
 		}
 		.portrait {
-			width: 200px;
+			width: min(260px, 72vw);
 		}
 		.body {
 			font-size: 17px;

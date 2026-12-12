@@ -1,12 +1,12 @@
 <script>
-	import { experience, certificates } from '$lib/content.js';
+	import { experience, certificates, sections } from '$lib/content.js';
 </script>
 
 <section class="exp" id="experience" aria-labelledby="exp-title">
 	<div class="wrap grid">
 		<header data-reveal>
-			<p class="fig">Fig. 4 · Experience</p>
-			<h2 class="h2" id="exp-title">Where the questions came from.</h2>
+			<p class="fig">{sections.experience.fig}</p>
+			<h2 class="h2" id="exp-title">{sections.experience.title}</h2>
 		</header>
 		<ol class="list">
 			{#each experience as e, i}

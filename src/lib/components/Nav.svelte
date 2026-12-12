@@ -1,16 +1,19 @@
 <script>
-	import { person } from '$lib/content.js';
+	import { person, navLinks } from '$lib/content.js';
+	// On a project page, links lead back to the home page's sections.
+	// On the home page (lead), the bar waits above the first page and is built from its buttons.
+	let { home = '', lead = false } = $props();
 </script>
 
-<header class="nav-wrap">
+<header class="nav-wrap" class:lead-mode={lead} data-nav>
 	<nav class="nav glass" aria-label="Main">
-		<a class="name" href="#top">{person.name}</a>
+		<a class="name" href="{home}#top">{person.name}</a>
 		<ul>
-			<li><a href="#about">About</a></li>
-			<li><a href="#work">Work</a></li>
-			<li><a href="#experience">Experience</a></li>
+			{#each navLinks as s}
+				<li><a href="{home}#{s.id}" data-lead-target={s.id}>{s.label}</a></li>
+			{/each}
 		</ul>
-		<a class="btn btn-secondary mail" href="mailto:{person.email}">Email me</a>
+		<a class="btn btn-secondary mail" href="mailto:{person.email}" data-lead-target="mail">Email me</a>
 		<span class="nav-progress" aria-hidden="true"></span>
 	</nav>
 </header>
@@ -99,9 +102,67 @@
 	.mail {
 		min-height: 40px;
 	}
+	/* Home page: the bar floats over the calm first page, hidden until the buttons rise into it. */
+	.nav-wrap.lead-mode {
+		position: fixed;
+		top: 16px;
+		left: 0;
+		right: 0;
+		transition:
+			opacity 0.45s var(--ease-soft),
+			visibility 0s linear 0s;
+	}
+	:global(html.js:not(.lead-docked)) .nav-wrap.lead-mode {
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.35s var(--ease-soft),
+			visibility 0s linear 0.35s;
+	}
+	/* While the buttons fly, the bar's own links wait for them. */
+	:global(html.lead-flying) .nav-wrap.lead-mode ul a,
+	:global(html.lead-flying) .nav-wrap.lead-mode .mail {
+		opacity: 0;
+		transition: none;
+	}
+	/* Phones: the section links get their own row under the name. */
 	@media (max-width: 640px) {
+		.nav {
+			flex-wrap: wrap;
+			row-gap: 2px;
+			column-gap: 12px;
+			padding: 6px 6px 4px 18px;
+		}
 		ul {
+			order: 3;
+			flex: 1 0 100%;
+			justify-content: space-between;
+			gap: 12px;
+			overflow-x: auto;
+			scrollbar-width: none;
+			padding: 4px 12px 8px 0;
+		}
+		ul::-webkit-scrollbar {
 			display: none;
+		}
+		ul a {
+			font-size: 14px;
+			white-space: nowrap;
+		}
+		ul a::after {
+			bottom: -4px;
+		}
+		.nav-progress {
+			left: 18px;
+		}
+	}
+	@media (max-width: 360px) {
+		ul {
+			gap: 8px;
+			padding-right: 6px;
+		}
+		ul a {
+			font-size: 13px;
 		}
 	}
 </style>

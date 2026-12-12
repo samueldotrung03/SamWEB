@@ -8,89 +8,180 @@ export const person = {
 	github: 'https://github.com/samueldotrung03'
 };
 
-export const hero = {
-	fig: 'Fig. 1 — Samuel Do, Berkeley, 2026',
-	promise: 'I build human‑centered tools for the community.',
-	// The lede is split so "cognitive fatigue" can carry the hand-lettered emphasis.
-	lede: [
-		"I'm a first-generation Vietnamese Cognitive Science student at UC Berkeley. I combine my understanding of people with AI to help them plan, decide, learn and avoid ",
-		'cognitive fatigue',
-		'.'
-	],
-	meta: 'Cognitive Science · Data Science minor · UC Berkeley · expected 2028',
-	proof: {
-		eyebrow: 'From BearPlans, my planner',
-		value: 'Focus that grows',
-		detail: 'A 45-minute countdown on a real task. A pine grows with every confirmed minute and joins your forest when you finish.',
-		source: 'Running with sample tasks, Dec 2026'
-	}
+// The opening scene. His lotus pond: click the lotus and it opens into the first page.
+export const opener = {
+	label: 'Opening scene: a lotus pond in a bamboo forest',
+	// His words (Dec 12): the greeting in the middle of the pond, drawn into the lotus as it opens.
+	welcome: 'Welcome to my personal space',
+	lotusLabel: 'Open the lotus and enter the site',
+	hint: 'Click the lotus',
+	hintTouch: 'Tap the lotus',
+	skip: 'Skip',
+	skipLabel: 'Skip the opening scene',
+	fig: 'Fig. 0 · The lotus pond, morning',
+	sound: 'Sound',
+	soundLabel: 'Play the Adagio from Bach’s Concerto in D minor, BWV 974'
 };
 
+export const hero = {
+	// The first page holds one line, his words (Dec 12): no full stop, his capitals.
+	line: 'Passionate, Patient and Resilient',
+	scroll: 'Scroll down'
+};
+
+// The section links: the glass buttons on the first page, and the top bar they become.
+export const navLinks = [
+	{ id: 'about', label: 'About' },
+	{ id: 'skills', label: 'Skills' },
+	{ id: 'work', label: 'Work' },
+	{ id: 'design', label: 'Design' },
+	{ id: 'experience', label: 'Experience' }
+];
+
 export const about = {
-	fig: 'Fig. 2 · Notes on the author',
-	title: 'From Viet Nam to California community college to UC Berkeley, my perspective on life has shifted.',
+	fig: 'Fig. 2 · About',
+	title: 'From Viet Nam to California community college to UC Berkeley, my perspective on life has shifted',
 	body: 'I started out focused on material things and grew to value education and community, thanks to my mentors, professors and great friends. Now I study Cognitive Science with a minor in Data Science, turning data into human insights and applications.',
 	quote: 'Knowledge is a skyline that everyone can see but no one can fully reach.',
+	// The button under the quote (his words). The quote starts in mirror writing; the button flips it each way.
+	mirror: { label: 'Mirror it' },
 	// From the Education and Skills sections of his resume (Nov 2026).
 	education: [
 		['Studying', 'B.A. Cognitive Science, minor in Data Science, UC Berkeley'],
 		['Before', 'A.A. Mathematics, Orange Coast College, 3.9 GPA']
-	],
-	skills: [
-		['Programming', 'Python, SQL'],
-		['Tools', 'Git, Power BI, Notion, Canva, Vercel'],
-		['AI', 'Claude Code, Claude API, Gemini API']
 	]
 };
 
-export const featured = {
-	eyebrow: 'Personal project · Nov 2026',
+// BearRok's description card and five real screens, shown on its project page.
+// Screens are the app's own screenshots from its repository (latest version, Nov 26, 2026).
+export const bearrokStack = {
+	eyebrow: 'Team project · Nov 2026',
 	title: 'BearRok',
-	question: 'Can one feed hold every chance a student would otherwise miss?',
-	body: 'Internships, events, clubs, research and scholarships live on scattered organizer pages. BearRok gathers them into one feed, then keeps a roadmap toward a career goal and a list of applications. Model agents search, read and review each posting. Plain code has the final say and drops anything closed, expired or unlinked.',
-	stats: [
-		['8', 'agent roles, from scout to reviewer'],
-		['36', 'roadmap options in the demo']
-	],
-	tags: ['TypeScript', 'Node.js', 'React', 'Grok agents'],
-	link: 'https://github.com/samueldotrung03/BearRok',
-	proof: {
-		eyebrow: 'The roadmap',
-		value: '36 options',
-		detail: 'In 6 directions, ranked from how 12 people reached software engineering. Grok was off, so this is a fixed-rules draft.',
-		source: 'Demo student with simulated agents, Nov 2026'
-	}
+	line: 'One feed for every chance a student might miss.',
+	body: 'Internships, events, clubs, research and scholarships, gathered from organizer pages into one feed, with a roadmap toward a career goal and a list of applications. Agents search, read and review each posting. Plain code has the final say.',
+	hint: 'Point at a screen to bring it forward',
+	hintTouch: 'Swipe through the screens',
+	screens: [
+		{ key: 'feed', label: 'Feed', caption: 'The For you reel: one card at a time, with its deadline and why it fits', alt: 'BearRok For you feed showing a research program card for spring 2027, with its January 24 deadline and Save, Like and Open buttons' },
+		{ key: 'dashboard', label: 'Dashboard', caption: 'Today: the week, due dates, applications and roadmap progress', alt: 'BearRok dashboard greeting the demo student, with cards for tasks due this week, applications, roadmap progress and saved items' },
+		{ key: 'roadmap', label: 'Roadmap', caption: 'A roadmap toward a career goal, drafted by fixed rules when no model is on', alt: "BearRok Roadmap page for the career goal software engineering, with options grouped into directions" },
+		{ key: 'discovery', label: 'Discovery', caption: 'Career discovery: type or pick a career to get a guide', alt: 'BearRok Career discovery page with a career goal filled in and an empty guide panel' },
+		{ key: 'agents', label: 'Agents', caption: 'The agent team, which asks you to connect a model first', alt: 'BearRok Agents page asking to connect a model before the agents can run' }
+	]
 };
 
+// One entry per project. `page` fills /projects/<slug>/; anything marked placeholder is for Samuel to write.
 export const projects = [
 	{
+		slug: 'bearrok',
+		eyebrow: 'Team project · Nov 2026',
+		title: 'BearRok',
+		question: 'Can one feed hold every chance a student would otherwise miss?',
+		summary: 'One feed for internships, events, clubs, research and scholarships, plus a roadmap toward a career goal and a list of applications. Agents search and review; plain code has the final say.',
+		stats: [
+			['8', 'agent roles, from scout to reviewer'],
+			['36', 'roadmap options in the demo']
+		],
+		tags: ['TypeScript', 'Node.js', 'React', 'Grok agents'],
+		link: 'https://github.com/samueldotrung03/BearRok',
+		plate: 'roadmap',
+		skills: ['Building with AI agents', 'Front-end development', 'Product and interface design'],
+		page: {
+			what: 'A student hears about internships, events, clubs, research, scholarships and careers in different places. Deadlines live on organizer pages, and a closed posting is easy to miss. BearRok keeps one feed, one roadmap and one list of applications for that student.',
+			how: [
+				['Plan', 'Plain code plans four search slots. A Master agent writes the brief and the focus.'],
+				['Search', 'Each search manager runs at most three jobs. Scouts return the title and link of each lead.'],
+				['Read', 'An extractor opens each lead. A status reviewer can reject a posting, and a criteria reviewer scores the match from 0 to 100.'],
+				['Keep', 'Code drops anything closed, expired, without a real link or under the match minimum of 30.'],
+				['Order', 'A presentation agent writes one reason per card, and code ranks the feed from the student’s own history.']
+			],
+			trust: 'Each live agent is one model call, checked against a schema. With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog, and the app says so with a Simulated agents badge.',
+			screens: ['feed', 'dashboard', 'roadmap', 'discovery', 'agents']
+		}
+	},
+	{
+		slug: 'bearplans',
 		eyebrow: 'Personal project · 2026',
 		title: 'BearPlans',
 		question: 'Can a planner help me start, not just list?',
-		body: 'A planner that runs on your own laptop. Plan the week on a Monday to Sunday board, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics. Optional bCourses and Google connections and a built-in assistant.',
+		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
 		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
 		link: 'https://github.com/samueldotrung03/episteme_bearplan',
-		linkLabel: 'View on GitHub'
+		plate: 'atelier',
+		skills: ['Product and interface design', 'Front-end development', 'Human-centered research'],
+		page: {
+			what: 'A personal planner that keeps its data on your own laptop. Optional connections read bCourses and exchange data with Google, and a built-in assistant can help plan.',
+			how: [
+				['Plan', 'Lay the week out on a Monday to Sunday board. Move tasks between days, end the week and keep its history.'],
+				['Track', 'Start a countdown on a task. A pine grows with every confirmed minute; other trees come from the shop with the coins you earn.'],
+				['Recover', 'Checkpoints save the countdown. After a restart, only confirmed time counts, and you review the gap.'],
+				['Look back', 'Daily streaks, focus per day and a forest of finished trees show the work you put in.']
+			],
+			trust: 'Finishing a timer never completes a task for you. A task with subtasks is done only when every subtask is.',
+			// His newest view of BearPlans: the Atelier design from his repo (Dec 11, 2026), shown with sample data.
+			screens: [],
+			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects']
+		}
 	},
 	{
+		slug: 'infiniteloop',
 		eyebrow: 'Personal project · Nov 2026',
 		title: 'InfiniteLoop',
 		question: 'Can one model run a small team of coding agents safely?',
-		body: 'A desktop workbench built on the open-source Agent Orchestrator. Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree with the files it owns. Nothing merges until the checks pass and you approve.',
+		summary: 'A desktop workbench where Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree. Nothing merges until the checks pass and you approve.',
 		tags: ['Python', 'TypeScript', 'Electron'],
-		note: 'Private repository'
+		note: 'Private repository',
+		plate: 'sketch',
+		skills: ['Building with AI agents', 'Front-end development'],
+		page: {
+			what: 'A desktop workbench for a small coding team made of AI agents. Claude leads, Grok workers write the code, and you stay in charge of what runs and what is kept.',
+			how: [
+				['Brief', 'Claude inspects the project and writes a short brief with one bounded task per worker.'],
+				['Approve', 'You approve the scope and the commands before anything is sent.'],
+				['Work', 'Each Grok worker proposes changes in its own Git worktree, on the files it owns. Up to six run in parallel.'],
+				['Review', 'Claude reviews each diff with the test results and a concrete example. Accepted work stays as a patch for your review.']
+			],
+			trust: 'The desktop app is built on the open-source Agent Orchestrator, and the model calls go through PydanticAI. The repository is private, so there is no public link yet.',
+			screens: []
+		}
 	},
 	{
+		slug: 'resume-evidence-audit',
 		eyebrow: 'AI skill · 2026',
 		title: 'Resume Evidence Audit',
 		question: 'Does a resume actually show what the job asks for?',
-		body: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100+ checks across nine categories, in English and Vietnamese. Shared through Threads, where the posts drew 7,000 views.',
+		summary: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100+ checks across nine categories, in English and Vietnamese. Shared on Threads, where the posts drew 7,000 views.',
 		tags: ['Python', 'Claude', 'Prompt design'],
 		link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
-		linkLabel: 'View on GitHub'
+		plate: 'type',
+		skills: ['Human-centered research', 'Building with AI agents'],
+		page: {
+			what: 'An AI skill that checks how clearly a resume shows what one job description asks for. It keeps three questions apart: can the document be read correctly, does it show evidence for each requirement, and does it communicate that evidence well.',
+			how: [
+				['Scope', 'Set the resume version, the target role and one job description.'],
+				['Read the job', 'Break the job into five groups: skills, tools, responsibilities, domain terms, and education and certificates.'],
+				['Map the evidence', 'Match each requirement to the exact place in the resume that supports it.'],
+				['Score', 'Apply a 100-check rubric across nine scored areas.'],
+				['Revise', 'Order the changes by impact and write the report, keeping unconfirmed facts apart from edits you can use.']
+			],
+			trust: 'Polished wording cannot hide missing evidence, and a formatting problem is never counted as a missing qualification. It works in English and Vietnamese.',
+			screens: []
+		}
 	}
 ];
 
+export const sections = {
+	skills: { fig: 'Fig. 3 · Skills', title: 'What I can do, and where to see it' },
+	work: {
+		fig: 'Fig. 4 · Work',
+		title: "Things I've built, and the question behind each"
+	},
+	design: { fig: 'Fig. 5 · Design', title: 'Calm glass over a quiet daylight scene' },
+	experience: { fig: 'Fig. 6 · Experience', title: 'Where the questions came from' },
+	close: { title: "Let's talk about how people learn and decide" }
+};
+
+// Education lives in About, so Experience lists work only.
 export const experience = [
 	{
 		when: 'Oct 2025 – Jul 2026',
@@ -104,15 +195,97 @@ export const experience = [
 		org: 'Iota Xi Honor Society, Orange Coast College',
 		body: 'Ran outreach for an inaugural hackathon that drew more than 120 applications and nearly 100 attendees.'
 	},
-	{ when: 'Jun 2025 – Jul 2026', title: 'Student Assistant', org: 'Pirate Cove, Orange Coast College' },
-	{
-		when: '2026 – 2028',
-		title: 'B.A. Cognitive Science, minor in Data Science',
-		org: 'UC Berkeley',
-		body: 'Transfer student. Psychology, computer science and data.'
-	},
-	{ when: '2024 – 2026', title: 'A.A. Mathematics', org: 'Orange Coast College' }
+	{ when: 'Jun 2025 – Jul 2026', title: 'Student Assistant', org: 'Pirate Cove, Orange Coast College' }
 ];
 
 export const certificates =
 	'Machine Learning Specialization (DeepLearning.AI, Stanford) · CodePath AI Foundation · DataCamp SQL for Business Analysts · Google Advanced Data Analytics · DataCamp Data Analyst Associate';
+
+// Fig. 3. Each skill points to where a visitor can see it. Facts come from his resume and repos;
+// the grouping and the one-line descriptions are drafts for Samuel to check.
+export const skills = [
+	{
+		id: 'design',
+		short: 'Product design',
+		name: 'Product and interface design',
+		line: 'I design calm interfaces: glass controls over a quiet daylight scene, with one accent color and motion that explains what changed.',
+		tools: ['Figma', 'Svelte', 'CSS'],
+		proof: [
+			['BearPlans Atelier, a design concept for my planner', '#design'],
+			['This website, designed in Figma and built in SvelteKit', null]
+		]
+	},
+	{
+		id: 'research',
+		short: 'Human-centered research',
+		name: 'Human-centered research',
+		line: 'I study how people think and decide, and turn research into tools a person can use and trust.',
+		tools: ['Cognitive Science', 'Research synthesis', 'Documentation'],
+		proof: [
+			['Resume Evidence Audit: screening research turned into a 100-point framework', 'projects/resume-evidence-audit/'],
+			['Institutional research at Orange Coast College', '#experience']
+		]
+	},
+	{
+		id: 'data',
+		short: 'Data analysis',
+		name: 'Data analysis',
+		line: 'I join data from several sources and turn it into reports that other people can maintain.',
+		tools: ['Python', 'SQL', 'Power BI', 'Excel'],
+		proof: [
+			['A Power BI dashboard for student equity reporting', '#experience'],
+			['Google Advanced Data Analytics and the Machine Learning Specialization', '#experience']
+		]
+	},
+	{
+		id: 'frontend',
+		short: 'Front-end',
+		name: 'Front-end development',
+		line: 'I build what I design, from a static website to a desktop app.',
+		tools: ['Svelte', 'React', 'TypeScript', 'Electron', 'Git', 'Vercel'],
+		proof: [
+			['BearRok, a React and TypeScript dashboard', 'projects/bearrok/'],
+			['BearPlans, a React interface with a Python API', 'projects/bearplans/'],
+			['InfiniteLoop, an Electron desktop app', 'projects/infiniteloop/']
+		]
+	},
+	{
+		id: 'agents',
+		short: 'AI agents',
+		name: 'Building with AI agents',
+		line: 'I design agent teams with clear limits: models suggest, plain code checks, and a person approves.',
+		tools: ['Claude Code', 'Claude API', 'Gemini API', 'Grok'],
+		proof: [
+			['BearRok: eight agent roles, and plain code has the final say', 'projects/bearrok/'],
+			['InfiniteLoop: Claude leads up to six Grok workers', 'projects/infiniteloop/'],
+			['Resume Evidence Audit, an AI skill', 'projects/resume-evidence-audit/']
+		]
+	}
+];
+
+// Fig. 5. His design rules, shown on his BearPlans concept.
+export const design = {
+	lede: 'My style joins Apple-inspired glass with the notebooks of Leonardo da Vinci. These five rules guide every screen I design, including this website.',
+	rules: [
+		['Glass for controls', 'Buttons, menus and the navigation float on glass. Words and data sit on plain surfaces, so they are easy to read.'],
+		['One accent color', 'Lapis blue, the ultramarine of Renaissance painters, at full strength only on the main action.'],
+		['A living scene', 'A slow daylight sky stays behind the glass, with one warm light from the upper left.'],
+		['Sketches in the margin', 'Sepia construction lines and mirror writing lead the eye. They sit beside the content, never behind it.'],
+		['Motion with a reason', 'Every movement shows what changed. With Reduce Motion on, the page holds still and nothing is lost.']
+	],
+	// Fig. 5a: his working prototype in a small window; the pictures stand in until it loads.
+	main: {
+		caption: 'Fig. 5a · BearPlans Atelier, a working prototype with sample data',
+		bar: 'BearPlans Atelier · live prototype',
+		hint: 'Click around, it works',
+		open: 'Open it larger',
+		// The larger window that opens over the page (about 70% of the screen).
+		dialog: 'BearPlans Atelier, a working prototype with sample data',
+		close: 'Close the prototype',
+		day: 'Day',
+		night: 'Night',
+		dayAlt: 'BearPlans Atelier concept, Plan Today screen: events and tasks on plain panels, lapis Start buttons, a frosted streak card on the right and sepia sketch lines in the margin',
+		nightAlt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass over a dark page, with lighter lapis Start buttons'
+	},
+	link: 'See BearPlans'
+};

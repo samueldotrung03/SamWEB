@@ -34,6 +34,12 @@ export function initMotion() {
 			var y = window.scrollY;
 			var max = document.documentElement.scrollHeight - window.innerHeight;
 			if (navWrap) navWrap.classList.toggle('scrolled', y > 24);
+			// The soft top edge shows once the page has moved; the bottom one hides at the very end.
+			root.classList.toggle('scroll-y', y > 8);
+			root.classList.toggle('at-end', max > 0 && y >= max - 2);
+			// The Scroll down hint stays until About comes up the screen, and returns on the way back.
+			var about = document.getElementById('about');
+			root.classList.toggle('at-about', !!about && about.getBoundingClientRect().top < window.innerHeight * 0.7);
 			if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
 			breathe();
 			ticking = false;

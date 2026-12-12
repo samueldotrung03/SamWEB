@@ -1,0 +1,418 @@
+<script>
+	import { base } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { projects, person, skills } from '$lib/content.js';
+	import { shots } from '$lib/shots.js';
+	import { bearrokStack } from '$lib/content.js';
+	import { initMotion } from '$lib/motion.js';
+	import Nav from '$lib/components/Nav.svelte';
+	import Plate from '$lib/components/Plate.svelte';
+	import Close from '$lib/components/Close.svelte';
+
+	let { data } = $props();
+	const i = $derived(projects.findIndex((p) => p.slug === data.slug));
+	const p = $derived(projects[i]);
+	const next = $derived(projects[(i + 1) % projects.length]);
+	const team = $derived(p.eyebrow.startsWith('Team'));
+	const skillId = Object.fromEntries(skills.map((k) => [k.name, k.id]));
+
+	// Captions and alt text for each screen, wherever they are written down.
+	const rok = Object.fromEntries(bearrokStack.screens.map((s) => [s.key, s]));
+	const screen = (k) => ({
+		...shots[k],
+		alt: rok[k]?.alt ?? shots[k].alt,
+		caption: rok[k] ? `${rok[k].label}. ${rok[k].caption}` : shots[k].caption
+	});
+
+	onMount(() => initMotion());
+
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});<\/script>`;
+</script>
+
+<svelte:head>
+	<title>{p.title} · Samuel Do</title>
+	<meta name="description" content="{p.title}: {p.question} {p.summary}" />
+	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
+</svelte:head>
+
+<a class="skip" href="#main">Skip to content</a>
+<Nav home="{base}/" />
+<main id="main" class="project">
+	<header class="wrap intro">
+		<a class="back" href="{base}/#work"><span aria-hidden="true">←</span> All projects</a>
+		<p class="fig">Fig. 4.{i + 1} · {p.title}</p>
+		<h1>{p.title}</h1>
+		<p class="lede">{p.question}</p>
+		<dl class="meta">
+			<div><dt class="eyebrow">Kind</dt><dd>{p.eyebrow}</dd></div>
+			<div><dt class="eyebrow">Built with</dt><dd>{p.tags.join(', ')}</dd></div>
+			<div>
+				<dt class="eyebrow">Code</dt>
+				<dd>{#if p.link}<a href={p.link}>View on GitHub</a>{:else}{p.note}{/if}</dd>
+			</div>
+		</dl>
+		{#if p.skills}
+			<div class="shows">
+				<p class="eyebrow" id="shows-title">Skills it shows</p>
+				<ul class="chips" aria-labelledby="shows-title">
+					{#each p.skills as name}<li><a href="{base}/#skill-{skillId[name]}">{name}</a></li>{/each}
+				</ul>
+			</div>
+		{/if}
+	</header>
+
+	<div class="wrap hero-plate">
+		<Plate project={p} big />
+	</div>
+
+	<div class="wrap body">
+		<section class="row" data-reveal>
+			<h2 class="fig">What it is</h2>
+			<p class="text">{p.page.what}</p>
+		</section>
+
+		<section class="row" data-reveal>
+			<h2 class="fig">Why it matters to me</h2>
+			<p class="text placeholder">
+				<span class="ph">For Samuel to write</span>
+				In your own words: why you built {p.title}, who it is for and what it means to you.
+			</p>
+		</section>
+
+		<section class="row" data-reveal>
+			<h2 class="fig">How it works</h2>
+			<ol class="steps">
+				{#each p.page.how as [name, text], n}
+					<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
+				{/each}
+			</ol>
+		</section>
+
+		<aside class="row" data-reveal>
+			<h2 class="fig">Good to know</h2>
+			<p class="text note">{p.page.trust}</p>
+		</aside>
+
+		<section class="row" data-reveal>
+			<h2 class="fig">My role</h2>
+			<p class="text placeholder">
+				<span class="ph">For Samuel to write</span>
+				{#if team}What you did on the team, and who you built {p.title} with.{:else}What you designed and built yourself, and what you would do next.{/if}
+			</p>
+		</section>
+
+		{#if p.page.screens.length}
+			<section class="gallery-wrap" aria-labelledby="screens-title">
+				<h2 class="fig" id="screens-title" data-reveal>Screens</h2>
+				<ul class="gallery" class:tall={p.slug === 'bearplans'}>
+					{#each p.page.screens as k, n}
+						{@const s = screen(k)}
+						<li data-reveal="scale" style="--d: {n * 80}ms">
+							<figure>
+								<div class="shot"><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></div>
+								<figcaption>{s.caption}</figcaption>
+							</figure>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if p.page.concept}
+			<section class="gallery-wrap" aria-labelledby="concept-title">
+				<h2 class="fig" id="concept-title" data-reveal>Design concept</h2>
+				<p class="text concept-note" data-reveal>A new look for BearPlans in my atelier style, made with sample data. It is a concept, not the live app yet.</p>
+				<ul class="gallery concept">
+					{#each p.page.concept as k, n}
+						{@const s = shots[k]}
+						<li data-reveal="scale" style="--d: {n * 80}ms">
+							<figure>
+								<div class="shot"><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></div>
+								<figcaption>{s.caption}</figcaption>
+							</figure>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		<a class="next" href="{base}/projects/{next.slug}/" data-reveal>
+			<span class="eyebrow">Next project</span>
+			<span class="next-title">{next.title} <span aria-hidden="true">→</span></span>
+			<span class="next-q">{next.question}</span>
+		</a>
+	</div>
+</main>
+<Close />
+
+<style>
+	.project {
+		padding-bottom: 96px;
+	}
+	.intro {
+		display: grid;
+		gap: 16px;
+		padding-top: 56px;
+		padding-bottom: 36px;
+		animation: rise 0.8s var(--ease-out) backwards;
+	}
+	.back {
+		font-size: 14px;
+		font-weight: 500;
+		width: fit-content;
+	}
+	h1 {
+		font-size: clamp(44px, 6vw, 76px);
+		line-height: 1;
+		font-weight: 600;
+		letter-spacing: -0.035em;
+	}
+	.lede {
+		font-size: clamp(19px, 2vw, 24px);
+		color: var(--ink-muted);
+		max-width: 32em;
+	}
+	.meta {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px 24px;
+		margin: 12px 0 0;
+		max-width: 900px;
+	}
+	.meta div {
+		border-top: 1px solid var(--border);
+		padding-top: 12px;
+		display: grid;
+		gap: 4px;
+		align-content: start;
+	}
+	.meta dd {
+		margin: 0;
+		font-size: 15px;
+	}
+	.shows {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 14px;
+		margin-top: 20px;
+		max-width: 900px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.chips a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 16px;
+		border-radius: var(--r-control);
+		background: var(--lapis-tint);
+		color: var(--lapis-deep);
+		font-size: 14px;
+		font-weight: 500;
+		transition: background-color var(--dur-control) var(--ease-soft);
+	}
+	.chips a:hover {
+		background: var(--lapis-wash);
+		text-decoration: none;
+	}
+	.hero-plate {
+		margin-bottom: 72px;
+	}
+	.hero-plate :global(.plate) {
+		box-shadow: 0 40px 90px -50px rgba(61, 45, 28, 0.45);
+	}
+	.body {
+		display: grid;
+		gap: 56px;
+	}
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+		gap: 24px 48px;
+		align-items: start;
+	}
+	.row > .fig,
+	.gallery-wrap > .fig {
+		font-size: 20px;
+		font-weight: 400;
+		margin: 0;
+	}
+	.text {
+		font-size: 19px;
+		line-height: 1.6;
+		color: var(--ink);
+		max-width: 40em;
+	}
+	.note {
+		color: var(--ink-muted);
+		padding-left: 20px;
+		border-left: 1.5px solid var(--sepia-soft);
+	}
+	/* Clearly unfinished: these are his to write. */
+	.placeholder {
+		color: var(--ink-muted);
+		border: 1.5px dashed var(--sepia-soft);
+		border-radius: 16px;
+		padding: 16px 20px;
+		display: grid;
+		gap: 4px;
+		font-size: 17px;
+	}
+	.ph {
+		font-family: var(--hand);
+		font-style: italic;
+		color: var(--sepia);
+		font-size: 16px;
+	}
+	.steps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0;
+		max-width: 44em;
+	}
+	.steps li {
+		display: grid;
+		grid-template-columns: 120px minmax(0, 1fr);
+		gap: 16px;
+		padding: 14px 0;
+		border-top: 1px solid var(--border);
+		font-size: 17px;
+		line-height: 1.55;
+	}
+	.step {
+		font-weight: 600;
+	}
+	.gallery-wrap {
+		display: grid;
+		gap: 20px;
+	}
+	.gallery {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 28px 24px;
+	}
+	.gallery li:first-child {
+		grid-column: 1 / -1;
+	}
+	/* The concept screens are 800 px wide, so they never stretch past that. */
+	.gallery.concept {
+		max-width: 820px;
+	}
+	.concept-note {
+		max-width: 640px;
+	}
+	.gallery.tall {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+	.gallery.tall li:first-child {
+		grid-column: auto;
+		grid-row: span 2;
+	}
+	figure {
+		margin: 0;
+		display: grid;
+		gap: 10px;
+	}
+	.shot {
+		border-radius: 16px;
+		overflow: hidden;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		box-shadow: 0 24px 60px -36px rgba(61, 45, 28, 0.4);
+	}
+	.shot img {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+	figcaption {
+		font-size: 14px;
+		color: var(--ink-muted);
+	}
+	.next {
+		display: grid;
+		gap: 6px;
+		padding: 28px 32px;
+		border: 1px solid var(--border);
+		border-radius: var(--r-card);
+		background: var(--surface);
+		color: var(--ink);
+		text-decoration: none;
+		transition:
+			transform 0.45s var(--ease-out),
+			box-shadow 0.45s var(--ease-soft);
+	}
+	.next-title {
+		font-size: 28px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--lapis);
+	}
+	.next-q {
+		color: var(--ink-muted);
+	}
+	@media (hover: hover) {
+		.next:hover {
+			transform: translateY(-4px);
+			box-shadow: 0 24px 48px -28px rgba(61, 45, 28, 0.4);
+		}
+	}
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+	@media (max-width: 820px) {
+		.intro {
+			padding-top: 32px;
+		}
+		.meta {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+		.meta div {
+			padding: 10px 0;
+		}
+		.hero-plate {
+			margin-bottom: 48px;
+		}
+		.body {
+			gap: 40px;
+		}
+		.row {
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+		.text {
+			font-size: 17px;
+		}
+		.steps li {
+			grid-template-columns: 1fr;
+			gap: 2px;
+			font-size: 16px;
+		}
+		.gallery,
+		.gallery.tall {
+			grid-template-columns: 1fr;
+		}
+		.gallery.tall li:first-child {
+			grid-row: auto;
+		}
+		.next {
+			padding: 22px 20px;
+		}
+	}
+</style>

@@ -395,3 +395,171 @@ html.motion [data-reveal='scale'].in {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* Page transitions between the home page and a project page.
+   Same-document (SvelteKit) and cross-document (the plain-HTML preview) both use these. */
+@view-transition {
+	navigation: auto;
+}
+::view-transition-old(root) {
+	animation: vt-out 0.42s var(--ease-soft) both;
+}
+::view-transition-new(root) {
+	animation: vt-in 0.6s var(--ease-out) both;
+}
+::view-transition-group(*) {
+	animation-duration: 0.6s;
+	animation-timing-function: var(--ease-out);
+}
+@keyframes vt-out {
+	to {
+		opacity: 0;
+		filter: blur(10px);
+		transform: scale(0.985);
+	}
+}
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		filter: blur(10px);
+		transform: scale(1.015);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
+
+/* The first page's buttons and the top bar (src/lib/lead.js) */
+html.js.lead-docked [data-lead] .pill {
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 0.35s var(--ease-soft),
+		visibility 0s linear 0.35s;
+}
+html.lead-flying [data-lead] .pill {
+	opacity: 0;
+	transition: none;
+}
+html.lead-swap [data-lead] .pill,
+html.lead-swap [data-nav] ul a,
+html.lead-swap [data-nav] .mail {
+	transition: none !important;
+}
+/* The flying copies: a glass skin and a word, moved by transforms only. */
+.lead-clone {
+	position: fixed !important;
+	left: 0 !important;
+	top: 0 !important;
+	margin: 0 !important;
+	min-height: 0 !important;
+	z-index: 40;
+	pointer-events: none;
+	box-sizing: border-box;
+	white-space: nowrap;
+	transform-origin: 0 0;
+	will-change: transform, opacity;
+	animation: none !important;
+	transition: none !important;
+}
+.lead-word {
+	display: block;
+	line-height: 1;
+	padding: 0;
+	z-index: 41;
+}
+/* At the end the real links are already underneath; the copies just fade away. */
+.lead-clone.is-leaving {
+	opacity: 0 !important;
+	transition: opacity 0.22s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+}
+section[tabindex='-1']:focus {
+	outline: none;
+}
+
+/* Scroll edges: a soft blur and a faint wash of the canvas at the top and bottom of the
+   screen, stronger at the very edge and gone a short way in. Two blur layers make the
+   blur grow gradually instead of starting at a hard line. */
+.scroll-edge {
+	position: fixed;
+	left: 0;
+	right: 0;
+	z-index: 15;
+	pointer-events: none;
+	transition: opacity 0.5s var(--ease-soft);
+}
+.scroll-edge::before,
+.scroll-edge::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.scroll-edge-top {
+	top: 0;
+	height: 92px;
+	background: linear-gradient(to bottom, rgba(251, 248, 241, 0.5), rgba(251, 248, 241, 0));
+	opacity: 0;
+}
+.scroll-edge-bottom {
+	bottom: 0;
+	height: 68px;
+	background: linear-gradient(to top, rgba(251, 248, 241, 0.42), rgba(251, 248, 241, 0));
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+	.scroll-edge::before {
+		-webkit-backdrop-filter: blur(2px);
+		backdrop-filter: blur(2px);
+	}
+	.scroll-edge::after {
+		-webkit-backdrop-filter: blur(7px);
+		backdrop-filter: blur(7px);
+	}
+	.scroll-edge-top::before {
+		-webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+		mask-image: linear-gradient(to bottom, #000 35%, transparent);
+	}
+	.scroll-edge-top::after {
+		-webkit-mask-image: linear-gradient(to bottom, #000, transparent 55%);
+		mask-image: linear-gradient(to bottom, #000, transparent 55%);
+	}
+	.scroll-edge-bottom::before {
+		-webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+		mask-image: linear-gradient(to top, #000 35%, transparent);
+	}
+	.scroll-edge-bottom::after {
+		-webkit-mask-image: linear-gradient(to top, #000, transparent 55%);
+		mask-image: linear-gradient(to top, #000, transparent 55%);
+	}
+}
+html.scroll-y .scroll-edge-top {
+	opacity: 1;
+}
+html.at-end .scroll-edge-bottom,
+html.pond-open .scroll-edge {
+	opacity: 0;
+}
+@media (prefers-reduced-transparency: reduce) {
+	.scroll-edge::before,
+	.scroll-edge::after {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+/* Phones: the bar has two rows, so the top edge reaches a little further down. */
+@media (max-width: 640px) {
+	.scroll-edge-top {
+		height: 128px;
+	}
+}
+@media print {
+	.scroll-edge {
+		display: none;
+	}
+}
