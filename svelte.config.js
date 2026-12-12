@@ -9,7 +9,7 @@ export default {
 		// The preview build packs everything into one HTML file so it can be shared as a single page.
 		output: single ? { bundleStrategy: 'inline' } : {},
 		inlineStyleThreshold: single ? Infinity : 0,
-		// GitHub Pages serves the site under /SamWebsite; the workflow sets BASE_PATH for that build.
+		// GitHub Pages serves the site under /<repo name>; the workflow sets BASE_PATH for that build.
 		paths: { relative: true, base: single ? '' : process.env.BASE_PATH || '' }
 	}
 };
