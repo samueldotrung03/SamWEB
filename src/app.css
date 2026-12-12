@@ -453,6 +453,25 @@ html.lead-swap [data-nav] ul a,
 html.lead-swap [data-nav] .mail {
 	transition: none !important;
 }
+/* Back at the top after a long jump: the buttons rise softly into their row, one after another. */
+html.lead-settle [data-lead] li .pill {
+	animation: lead-rise 0.55s var(--ease-out) both;
+}
+html.lead-settle [data-lead] li:nth-child(2) .pill { animation-delay: 0.03s; }
+html.lead-settle [data-lead] li:nth-child(3) .pill { animation-delay: 0.06s; }
+html.lead-settle [data-lead] li:nth-child(4) .pill { animation-delay: 0.09s; }
+html.lead-settle [data-lead] li:nth-child(5) .pill { animation-delay: 0.12s; }
+html.lead-settle [data-lead] li:nth-child(6) .pill { animation-delay: 0.15s; }
+@keyframes lead-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
 /* The flying copies: a glass skin and a word, moved by transforms only. */
 .lead-clone {
 	position: fixed !important;

@@ -133,18 +133,23 @@ export function initLead() {
 			var k = Math.max(0, Math.min(1, it.x));
 			// The button's end follows the page, but never above the bar or below the screen,
 			// so a fast scroll (or a click that scrolls far) can't fling the copies off screen.
-			var at = Math.min(Math.max(a.top, b.top), vh - a.height);
+			// Each copy is placed by its middle, not its top edge, so the taller Email me button
+			// stays in line with the others while they fly.
+			var bc = b.top + b.height / 2;
+			var ac = Math.min(Math.max(a.top + a.height / 2, bc), vh - a.height / 2);
+			var sh = mix(a.height, b.height, k);
+			var sy = mix(ac, bc, k) - sh / 2;
 			it.skin.style.width = mix(a.width, b.width, k) + 'px';
-			it.skin.style.height = mix(a.height, b.height, k) + 'px';
+			it.skin.style.height = sh + 'px';
 			it.skin.style.transform =
-				'translate3d(' + mix(a.left, b.left, k) + 'px,' + mix(at, b.top, k) + 'px,0)';
+				'translate3d(' + mix(a.left, b.left, k) + 'px,' + sy + 'px,0)';
 			if (!it.mail) {
 				// The glass melts away in the middle of the glide; the word carries on alone.
 				var f = Math.max(0, Math.min(1, (k - 0.04) / 0.36));
 				it.skin.style.opacity = String(1 - f * f * (3 - 2 * f));
 			}
 			var cx = mix(a.left + it.pText.x, b.left + it.tText.x, k);
-			var cy = mix(at + it.pText.y, b.top + it.tText.y, k);
+			var cy = mix(ac - a.height / 2 + it.pText.y, b.top + it.tText.y, k);
 			it.word.style.transform =
 				'translate3d(' + cx + 'px,' + cy + 'px,0) scale(' + mix(1, it.ratio, k).toFixed(4) + ') translate(-50%,-50%)';
 			it.word.style.color = mixColor(it.cFrom, it.cTo, k);
@@ -258,10 +263,45 @@ export function initLead() {
 		return true;
 	}
 
+	// Coming back down from far away (the Home key, a click on the name, a fast swipe), the
+	// headline sits between the bar and the buttons' row. Flying through it scattered the words
+	// over the big line (Dec 12), so in that case the bar fades away and the buttons rise
+	// softly into their row instead.
+	var head = lead.parentElement && lead.parentElement.querySelector('h1');
+	var settleTimer = 0;
+	function headlineInTheWay() {
+		if (!head || flight) return false;
+		// A slow scroll undocks while most of the headline is still above the bar, and the
+		// short flight is fine. Only settle when the headline's middle is already in view.
+		// A fast jump upward (Page Up, a hard swipe) keeps scrolling after the switch, so the
+		// row runs away down the screen and the copies would chase it through the headline.
+		var h = head.getBoundingClientRect();
+		return h.top + h.height / 2 > limit() || speedUp > 1.5;
+	}
+	function rise() {
+		clearTimeout(settleTimer);
+		html.classList.remove('lead-settle');
+		void row.offsetWidth;
+		html.classList.add('lead-settle');
+		settleTimer = setTimeout(function () {
+			html.classList.remove('lead-settle');
+		}, 900);
+	}
+
 	function go(next, instant) {
 		if (next === docked) return;
 		docked = next;
 		var animate = !instant && !reduce && Date.now() - born > 700;
+		if (animate && !next && headlineInTheWay()) {
+			clear();
+			html.classList.toggle('lead-docked', next);
+			rise();
+			return;
+		}
+		if (next) {
+			clearTimeout(settleTimer);
+			html.classList.remove('lead-settle');
+		}
 		// Measure while both places are laid out, then switch the state and fly.
 		if (!animate || !start(next)) clear();
 		html.classList.toggle('lead-docked', next);
@@ -275,8 +315,18 @@ export function initLead() {
 		else if (docked && top > lim + 48) go(false);
 	}
 
+	// How fast the page is moving up, in px per ms, smoothed over a few events.
+	var speedUp = 0;
+	var lastY = window.scrollY;
+	var lastT = performance.now();
 	var ticking = false;
 	function onScroll() {
+		var now = performance.now();
+		var dt = Math.max(now - lastT, 1);
+		var v = dt > 120 ? 0 : (lastY - window.scrollY) / dt;
+		speedUp = speedUp * 0.5 + v * 0.5;
+		lastY = window.scrollY;
+		lastT = now;
 		if (window.scrollY > 8) html.classList.add('has-scrolled');
 		if (ticking) return;
 		ticking = true;
