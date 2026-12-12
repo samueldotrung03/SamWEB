@@ -11,3 +11,5 @@ npm install
 npm run dev     # local dev server
 npm run build   # static site in build/
 ```
+
+This repo is published automatically from a private workspace, so changes made here directly are replaced.
