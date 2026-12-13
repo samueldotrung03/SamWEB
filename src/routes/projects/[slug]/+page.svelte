@@ -8,6 +8,7 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Plate from '$lib/components/Plate.svelte';
 	import Close from '$lib/components/Close.svelte';
+	import SwarmDiagram from '$lib/components/SwarmDiagram.svelte';
 
 	let { data } = $props();
 	const i = $derived(projects.findIndex((p) => p.slug === data.slug));
@@ -78,6 +79,7 @@
 				<h2 class="fig">{p.page.swarm.title}</h2>
 				<div class="swarm">
 					<p class="text">{p.page.swarm.intro}</p>
+					{#if p.page.swarm.diagram}<SwarmDiagram />{/if}
 					<ul class="steps">
 						{#each p.page.swarm.parts as [name, text], n}
 							<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
@@ -89,10 +91,14 @@
 
 		<section class="row" data-reveal>
 			<h2 class="fig">Why it matters to me</h2>
+			{#if p.page.why}
+				<p class="text">{p.page.why}</p>
+			{:else}
 			<p class="text placeholder">
 				<span class="ph">For Samuel to write</span>
 				In your own words: why you built {p.title}, who it is for and what it means to you.
 			</p>
+			{/if}
 		</section>
 
 		<section class="row" data-reveal>

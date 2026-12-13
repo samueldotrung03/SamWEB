@@ -93,6 +93,7 @@ export const projects = [
 			what: 'Our team project for the Autonomous Space Program challenge in Space Race, a simulated world that every team shares. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade, with no person in the loop once it runs live. It uses more than one model: the CEO agent runs on Claude’s frontier model, and the CFO agent, which runs our Treasury, runs on Claude Fable 5.2.',
 			swarm: {
 				title: 'How the agent swarm runs',
+				diagram: true,
 				intro: 'Nemo runs on its own in the cloud, with no person steering it once it goes live. An always-on ground station on a cloud service follows the live game, and every agent does its thinking through the Claude API.',
 				parts: [
 					['Hub and spokes', 'The CEO agent is the hub. Seven department agents send it proposals, and it sends back budgets and decisions.'],
@@ -174,7 +175,11 @@ export const projects = [
 			trust: 'Finishing a timer never completes a task for you. A task with subtasks is done only when every subtask is.',
 			// His newest view of BearPlans: the Atelier design from his repo (Dec 11, 2026), shown with sample data.
 			screens: [],
-			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects']
+			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects'],
+			// His words (Dec 13), polished; model names from the repo's docs/LOCAL_ASSISTANT.md.
+			why: 'BearPlans is my first personal project. My ambition is for it to run independently on local AI models: Qwen3 4B and 8B, through Ollama.',
+			// His four words (Dec 13) lead; the sentence after them is drafted from the repo (build plan, roadmap, AGENTS.md, docs/reviews) for him to check.
+			role: 'Planning, supervising, testing and refining. I wrote the build plan and the dated roadmap, supervised the AI coding agents (Codex and Claude) that helped build it, tested each step and kept refining it through more than 150 review records.'
 		}
 	},
 	{
@@ -339,7 +344,7 @@ export const design = {
 		close: 'Close the prototype',
 		day: 'Day',
 		night: 'Night',
-		dayAlt: 'BearPlans Atelier concept, Plan Today screen: events and tasks on plain panels, lapis Start buttons, a frosted streak card on the right and sepia sketch lines in the margin',
+		dayAlt: 'BearPlans Atelier concept, Plan Today screen: events and tasks on plain panels, lapis Start buttons, a streak card on the right and sepia sketch lines in the margin',
 		nightAlt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass over a dark page, with lighter lapis Start buttons'
 	},
 	link: 'See BearPlans'

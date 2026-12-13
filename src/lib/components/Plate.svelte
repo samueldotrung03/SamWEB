@@ -3,6 +3,7 @@
 	// Shares a view-transition name so the card grows into the page.
 	import { shots } from '$lib/shots.js';
 	import Sketch from './Sketch.svelte';
+	import AuditArt from './AuditArt.svelte';
 	import small from '$lib/assets/study-small.svg?raw';
 
 	let { project, big = false } = $props();
@@ -48,11 +49,7 @@
 		</svg>
 		<p class="hand orbit-note">First orbit, tick 3151</p>
 	{:else}
-		<div class="type" aria-hidden="true">
-			<span class="big-n">100+</span>
-			<span class="hand">checks across nine categories</span>
-			<span class="langs">English · Tiếng Việt</span>
-		</div>
+		<div class="audit"><AuditArt /></div>
 	{/if}
 </div>
 
@@ -96,24 +93,10 @@
 		bottom: 12px;
 		right: 16px;
 	}
-	.type {
-		display: grid;
-		justify-items: center;
-		gap: 4px;
-		text-align: center;
-	}
-	.big-n {
-		font-size: 64px;
-		font-weight: 600;
-		letter-spacing: -0.04em;
-		line-height: 1;
-		color: var(--lapis);
-	}
-	.langs {
-		font-size: 12px;
-		font-weight: 500;
-		color: var(--ink-muted);
-		letter-spacing: 0.04em;
+	.audit {
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(160deg, var(--canvas) 40%, var(--lapis-tint));
 	}
 	.orbit {
 		background: linear-gradient(160deg, var(--canvas) 30%, var(--lapis-tint));
@@ -174,9 +157,6 @@
 	}
 	.big {
 		border-radius: 24px;
-	}
-	.big .big-n {
-		font-size: 96px;
 	}
 	.big .hand {
 		font-size: 20px;
