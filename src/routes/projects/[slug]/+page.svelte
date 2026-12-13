@@ -73,6 +73,20 @@
 			<p class="text">{p.page.what}</p>
 		</section>
 
+		{#if p.page.swarm}
+			<section class="row" data-reveal>
+				<h2 class="fig">{p.page.swarm.title}</h2>
+				<div class="swarm">
+					<p class="text">{p.page.swarm.intro}</p>
+					<ul class="steps">
+						{#each p.page.swarm.parts as [name, text], n}
+							<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
+						{/each}
+					</ul>
+				</div>
+			</section>
+		{/if}
+
 		<section class="row" data-reveal>
 			<h2 class="fig">Why it matters to me</h2>
 			<p class="text placeholder">
@@ -363,6 +377,11 @@
 	}
 	.step {
 		font-weight: 600;
+	}
+	.swarm {
+		display: grid;
+		gap: 18px;
+		max-width: 44em;
 	}
 	.gallery-wrap {
 		display: grid;

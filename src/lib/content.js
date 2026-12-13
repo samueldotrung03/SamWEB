@@ -47,8 +47,8 @@ export const about = {
 	mirror: { label: 'Mirror it' },
 	// From the Education and Skills sections of his resume (Nov 2026).
 	education: [
-		['Studying', 'B.A. Cognitive Science, minor in Data Science, UC Berkeley'],
-		['Before', 'A.A. Mathematics, Orange Coast College, 3.9 GPA']
+		['Current Education', 'B.A. Cognitive Science, minor in Data Science, UC Berkeley'],
+		['Previous Education', 'A.A. Mathematics, Orange Coast College, 3.9 GPA']
 	]
 };
 
@@ -91,6 +91,18 @@ export const projects = [
 		skills: ['Building with AI agents', 'Data analysis'],
 		page: {
 			what: 'Our team project for the Autonomous Space Program challenge in Space Race, a simulated world that every team shares. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade, with no person in the loop once it runs live. It uses more than one model: the CEO agent runs on Claude’s frontier model, and the CFO agent, which runs our Treasury, runs on Claude Fable 5.2.',
+			swarm: {
+				title: 'How the agent swarm runs',
+				intro: 'Nemo runs on its own in the cloud, with no person steering it once it goes live. An always-on ground station on a cloud service follows the live game, and every agent does its thinking through the Claude API.',
+				parts: [
+					['Hub and spokes', 'The CEO agent is the hub. Seven department agents send it proposals, and it sends back budgets and decisions.'],
+					['Shared board', 'Every agent writes to one shared board of memos, lessons and past decisions, so each one knows what the others have done.'],
+					['A growing swarm', 'When the company reaches a new orbit or launches a new vehicle, a supervisor agent starts for it and retires when the job ends. Each supervisor can only touch its own assets.'],
+					['Wakes on its own', 'A loop wakes each department every 20 to 60 game ticks, and sooner when an alert, a trade or a message arrives.'],
+					['Checked online', 'Nenya, the agent harness from Durable Intelligence, keeps every agent on the team’s rules for the whole run. Its online check reviews each batch of actions before our own safety checks run.'],
+					['Undo and replay', 'Every decision goes into one shared record, so we can audit it, rewind it and recover from a mistake.']
+				]
+			},
 			how: [
 				['Sense', 'A ground station records the live game stream into a local database, so every agent works from the same picture.'],
 				['Propose', 'Each department, such as Launch, Engineering or Treasury, can only propose the actions it owns.'],
@@ -296,8 +308,9 @@ export const skills = [
 		short: 'AI agents',
 		name: 'Building with AI agents',
 		line: 'I design agent teams with clear limits: models suggest, plain code checks, and a person approves.',
-		tools: ['Claude Code', 'Claude API', 'Gemini API', 'Grok'],
+		tools: ['Claude Code', 'Claude API', 'Gemini API', 'Grok', 'Nenya agent harness'],
 		proof: [
+			['Nemo: a swarm of Claude agents runs a space company, top 10 finalist', 'projects/nemo/'],
 			['BearRok: eight agent roles, and plain code has the final say', 'projects/bearrok/'],
 			['InfiniteLoop: Claude leads up to six Grok workers', 'projects/infiniteloop/'],
 			['Resume Evidence Audit, an AI skill', 'projects/resume-evidence-audit/']
