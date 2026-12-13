@@ -73,8 +73,10 @@ export function initMotion() {
 
 	// Count a number up from zero the first time it scrolls into view.
 	function countUp(el) {
-		var end = parseFloat(el.getAttribute('data-count'));
-		if (!isFinite(end)) return;
+		// Only plain whole numbers count up; "24/24" or "$500,000" stay as written.
+		var raw = el.getAttribute('data-count');
+		if (!/^\d+$/.test(raw)) return;
+		var end = parseFloat(raw);
 		var start = null;
 		function step(t) {
 			if (start === null) start = t;

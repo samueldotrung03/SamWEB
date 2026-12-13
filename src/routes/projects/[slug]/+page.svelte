@@ -144,7 +144,7 @@
 		{#if p.page.screens.length}
 			<section class="gallery-wrap" aria-labelledby="screens-title">
 				<h2 class="fig" id="screens-title" data-reveal>Screens</h2>
-				<ul class="gallery" class:tall={p.slug === 'bearplans'}>
+				<ul class="gallery" class:even={p.page.screens.length % 2 === 0}>
 					{#each p.page.screens as k, n}
 						{@const s = screen(k)}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
@@ -411,12 +411,9 @@
 	.concept-note {
 		max-width: 640px;
 	}
-	.gallery.tall {
-		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-	}
-	.gallery.tall li:first-child {
+	/* An even number of screens sits as a plain two-column grid. */
+	.gallery.even li:first-child {
 		grid-column: auto;
-		grid-row: span 2;
 	}
 	figure {
 		margin: 0;
@@ -503,12 +500,8 @@
 			gap: 2px;
 			font-size: 16px;
 		}
-		.gallery,
-		.gallery.tall {
+		.gallery {
 			grid-template-columns: 1fr;
-		}
-		.gallery.tall li:first-child {
-			grid-row: auto;
 		}
 		.next {
 			padding: 22px 20px;

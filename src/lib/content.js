@@ -134,8 +134,8 @@ export const projects = [
 		question: 'Can one feed hold every chance a student would otherwise miss?',
 		summary: 'One feed for internships, events, clubs, research and scholarships, plus a roadmap toward a career goal and a list of applications. Agents search and review; plain code has the final say.',
 		stats: [
-			['8', 'agent roles, from scout to reviewer'],
-			['36', 'roadmap options in the demo']
+			['9', 'agent roles, from scout to reviewer'],
+			['917', 'automated tests passing']
 		],
 		tags: ['TypeScript', 'Node.js', 'React', 'Grok agents'],
 		link: 'https://github.com/samueldotrung03/BearRok',
@@ -145,10 +145,20 @@ export const projects = [
 			what: 'A student hears about internships, events, clubs, research, scholarships and careers in different places. Deadlines live on organizer pages, and a closed posting is easy to miss. BearRok keeps one feed, one roadmap and one list of applications for that student.',
 			how: [
 				['Plan', 'Plain code plans four search slots. A Master agent writes the brief and the focus.'],
-				['Search', 'Each search manager runs at most three jobs. Scouts return the title and link of each lead.'],
+				['Search', 'Each search manager runs up to seven jobs. Scouts return the title and link of each lead.'],
 				['Read', 'An extractor opens each lead. A status reviewer can reject a posting, and a criteria reviewer scores the match from 0 to 100.'],
 				['Keep', 'Code drops anything closed, expired, without a real link or under the match minimum of 30.'],
 				['Order', 'A presentation agent writes one reason per card, and code ranks the feed from the student’s own history.']
+			],
+			// Measured Dec 13: npm test (backend) and vitest (dashboard); limits from backend/src/agents/system.ts and match.ts; catalog counted from catalog.ts; one offline SimBrain run timed at the demo's own pace.
+			numbers: [
+				['917 of 919', 'automated tests passing'],
+				['9', 'agent roles in one search run'],
+				['4', 'search managers working in parallel'],
+				['30', 'worker jobs per search run, 8 at a time'],
+				['30 of 100', 'the lowest match score a posting can have and stay'],
+				['52', 'sample postings in the offline demo catalog'],
+				['15', 'feed cards from one offline demo run, in about 29 seconds']
 			],
 			trust: 'Each live agent is one model call, checked against a schema. With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog, and the app says so with a Simulated agents badge.',
 			screens: ['feed', 'dashboard', 'roadmap', 'discovery', 'agents']
@@ -162,8 +172,13 @@ export const projects = [
 		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
 		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
 		link: 'https://github.com/samueldotrung03/episteme_bearplan',
-		plate: 'atelier',
+		// The card shows the real app (Plan › Week, demo data); the Atelier look stays in the Design section as a concept.
+		plate: 'planner',
 		skills: ['Product and interface design', 'Front-end development', 'Human-centered research'],
+		stats: [
+			['1,461', 'automated tests passing'],
+			['155', 'dated review records']
+		],
 		page: {
 			what: 'A personal planner that keeps its data on your own laptop. Optional connections read bCourses and exchange data with Google, and a built-in assistant can help plan.',
 			how: [
@@ -172,9 +187,20 @@ export const projects = [
 				['Recover', 'Checkpoints save the countdown. After a restart, only confirmed time counts, and you review the gap.'],
 				['Look back', 'Daily streaks, focus per day and a forest of finished trees show the work you put in.']
 			],
+			// Measured Dec 13 on a local run of the repo (the 2 failing tests need a Chrome browser, which this machine lacks): pytest (1,132 passed, 2 failed only for lack of Chrome, 79 skipped) and vitest (329 passed, 1 skipped);
+			// endpoints from the app's OpenAPI schema; migrations from backend/storage/migrations; reviews from docs/reviews/*.md; milestones from BearPlans_Dated_Roadmap.md.
+			numbers: [
+				['1,461 of 1,463', 'automated tests passing'],
+				['1,132', 'backend tests passing'],
+				['329', 'interface tests passing'],
+				['67', 'local API endpoints'],
+				['26', 'versions of the database schema'],
+				['155', 'dated review records'],
+				['10 of 15', 'roadmap milestones built, 2 more in part']
+			],
 			trust: 'Finishing a timer never completes a task for you. A task with subtasks is done only when every subtask is.',
-			// His newest view of BearPlans: the Atelier design from his repo (Dec 11, 2026), shown with sample data.
-			screens: [],
+			// Real screens: the app itself run locally with demo data and no AI model (Dec 13). The Atelier design below stays a labeled concept.
+			screens: ['plannerWeek', 'plannerToday', 'plannerTrack', 'plannerForest'],
 			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects'],
 			// His words (Dec 13), polished; model names from the repo's docs/LOCAL_ASSISTANT.md.
 			why: 'BearPlans is my first personal project. My ambition is for it to run independently on local AI models: Qwen3 4B and 8B, through Ollama.',
@@ -188,6 +214,10 @@ export const projects = [
 		title: 'InfiniteLoop',
 		question: 'Can one model run a small team of coding agents safely?',
 		summary: 'A desktop workbench where Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree. Nothing merges until the checks pass and you approve.',
+		stats: [
+			['24/24', 'automated tests passing'],
+			['6', 'Grok workers at once, at most']
+		],
 		tags: ['Python', 'TypeScript', 'Electron'],
 		note: 'Private repository',
 		plate: 'sketch',
@@ -200,6 +230,16 @@ export const projects = [
 				['Work', 'Each Grok worker proposes changes in its own Git worktree, on the files it owns. Up to six run in parallel.'],
 				['Review', 'Claude reviews each diff with the test results and a concrete example. Accepted work stays as a patch for your review.']
 			],
+			// Measured Dec 13: unittest run in a clean venv; limits from multiagent/capacity.py and team.py; eval figures tallied from the committed results in evals/live/results.
+			numbers: [
+				['24/24', 'automated tests passing'],
+				['6', 'Grok workers in parallel, at most'],
+				['20', 'coding tasks in the eval suite, with 85 hidden tests'],
+				['60 of 80', 'desktop test runs that passed every hidden test'],
+				['39 of 40', 'engine runs accepted in the re-test after fixes'],
+				['98%', 'of hidden tests passed by accepted runs'],
+				['3', 'retries before a rate-limited worker is retired']
+			],
 			trust: 'The desktop app is built on the open-source Agent Orchestrator, and the model calls go through PydanticAI. The repository is private, so there is no public link yet.',
 			screens: []
 		}
@@ -209,7 +249,11 @@ export const projects = [
 		eyebrow: 'AI skill · 2026',
 		title: 'Resume Evidence Audit',
 		question: 'Does a resume actually show what the job asks for?',
-		summary: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100+ checks across nine categories, in English and Vietnamese. Shared on Threads, where the posts drew 7,000 views.',
+		summary: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100 checks across nine scored areas, in English and Vietnamese. Shared on Threads, where the posts drew 7,000 views.',
+		stats: [
+			['100', 'checks in the rubric'],
+			['9', 'scored areas']
+		],
 		tags: ['Python', 'Claude', 'Prompt design'],
 		link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
 		plate: 'type',
@@ -223,8 +267,17 @@ export const projects = [
 				['Score', 'Apply a 100-check rubric across nine scored areas.'],
 				['Revise', 'Order the changes by impact and write the report, keeping unconfirmed facts apart from edits you can use.']
 			],
+			// Counted from the repo (rubric.md, scoring.md, README.md, references/) on Dec 13.
+			numbers: [
+				['100', 'checks in the rubric'],
+				['9', 'scored areas, from keywords to recruiter scan'],
+				['200', 'raw points, 0 to 2 per check, shown as a percent'],
+				['7', 'stages, from scope to the final report'],
+				['5', 'groups each job description is split into'],
+				['2', 'languages: English and Vietnamese']
+			],
 			trust: 'Polished wording cannot hide missing evidence, and a formatting problem is never counted as a missing qualification. It works in English and Vietnamese.',
-			screens: []
+			screens: ['auditSheet']
 		}
 	}
 ];

@@ -7,15 +7,17 @@
 	import small from '$lib/assets/study-small.svg?raw';
 
 	let { project, big = false } = $props();
-	const key = $derived(project.plate === 'atelier' ? 'atelierPlan' : project.plate);
+	const keys = { atelier: 'atelierPlan', planner: 'plannerWeek' };
+	const key = $derived(keys[project.plate] ?? project.plate);
 	const alts = {
 		roadmap: "BearRok's Roadmap page for a demo student aiming at software engineering, with options grouped into directions",
-		atelier: shots.atelierPlan.alt
+		atelier: shots.atelierPlan.alt,
+		planner: shots.plannerWeek.alt
 	};
 </script>
 
 <div class="plate {project.plate}" class:big style="view-transition-name: plate-{project.slug}">
-	{#if project.plate === 'roadmap' || project.plate === 'atelier'}
+	{#if project.plate === 'roadmap' || project.plate === 'atelier' || project.plate === 'planner'}
 		<img
 			src={shots[key].src}
 			alt={alts[project.plate]}
