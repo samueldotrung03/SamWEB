@@ -1,10 +1,12 @@
 <script>
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { projects, person, skills } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
 	import { bearrokStack } from '$lib/content.js';
 	import { initMotion } from '$lib/motion.js';
+	import { initSwipe } from '$lib/swipe.js';
 	import Nav from '$lib/components/Nav.svelte';
 	import Plate from '$lib/components/Plate.svelte';
 	import Close from '$lib/components/Close.svelte';
@@ -25,9 +27,16 @@
 		caption: rok[k] ? `${rok[k].label}. ${rok[k].caption}` : shots[k].caption
 	});
 
-	onMount(() => initMotion());
+	let swipe = null;
+	onMount(() => {
+		initMotion();
+		swipe = initSwipe();
+		return () => swipe?.destroy();
+	});
+	// Moving to the next project keeps this page; put the swipe back at rest.
+	afterNavigate(() => swipe?.reset());
 
-	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});<\/script>`;
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});<\/script>`;
 </script>
 
 <svelte:head>
@@ -37,10 +46,11 @@
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
+<div data-swipe-view>
 <Nav home="{base}/" />
 <main id="main" class="project">
 	<header class="wrap intro">
-		<a class="back" href="{base}/#work"><span aria-hidden="true">←</span> All projects</a>
+		<a class="back" href="{base}/#work" data-back><span aria-hidden="true">←</span> All projects</a>
 		<p class="fig">Fig. 4.{i + 1} · {p.title}</p>
 		<h1>{p.title}</h1>
 		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
@@ -184,6 +194,7 @@
 	</div>
 </main>
 <Close />
+</div>
 
 <style>
 	.project {

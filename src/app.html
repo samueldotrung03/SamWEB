@@ -11,6 +11,32 @@
 				// Coming back to a section (a link with #) skips the opening scene.
 				if (location.hash && location.hash.length > 1) d.classList.add('pond-seen');
 			})(document.documentElement);
+			// The plain-HTML preview moves between separate pages. Give those page changes the
+			// same direction as the site: into a project slides in from the right, back slides out.
+			(function (d) {
+				var P = /\/projects\/[^/]+\/(index\.html)?$/;
+				function dir(a) {
+					if (!a || !a.from || !a.entry || !a.from.url || !a.entry.url) return null;
+					var fp = P.test(new URL(a.from.url).pathname);
+					var tp = P.test(new URL(a.entry.url).pathname);
+					if (!fp && !tp) return null;
+					if (a.navigationType === 'traverse') return a.entry.index < a.from.index ? 'pop' : 'push';
+					return tp ? 'push' : 'pop';
+				}
+				function mark(t, k) {
+					if (!t || !k) return;
+					d.classList.add('vt-' + k);
+					t.finished.finally(function () {
+						d.classList.remove('vt-' + k);
+					});
+				}
+				addEventListener('pageswap', function (e) {
+					mark(e.viewTransition, dir(e.activation));
+				});
+				addEventListener('pagereveal', function (e) {
+					mark(e.viewTransition, window.navigation && dir(navigation.activation));
+				});
+			})(document.documentElement);
 		</script>
 		%sveltekit.head%
 	</head>

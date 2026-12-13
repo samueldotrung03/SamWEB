@@ -95,6 +95,9 @@ export function initMotion() {
 		function (entries) {
 			entries.forEach(function (e) {
 				if (!e.isIntersecting) return;
+				io.unobserve(e.target);
+				// Already shown when the page arrived: leave its numbers as they are.
+				if (e.target.classList.contains('in')) return;
 				e.target.classList.add('in');
 				if (e.target.hasAttribute('data-count')) countUp(e.target);
 				e.target.querySelectorAll('[data-count]').forEach(countUp);

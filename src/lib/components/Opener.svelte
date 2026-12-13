@@ -51,6 +51,9 @@
 	:global(html.js) .opener {
 		display: block;
 	}
+	:global(html.js) .opener:global([hidden]) {
+		display: none;
+	}
 	.opener:global(.is-fading) {
 		opacity: 0;
 		pointer-events: none;

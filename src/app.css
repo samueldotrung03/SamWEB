@@ -235,6 +235,8 @@ a:hover {
 :root {
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 	--ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+	/* iOS-like push: quick start, long soft landing */
+	--ease-push: cubic-bezier(0.32, 0.72, 0, 1);
 	--ease-press: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
@@ -397,7 +399,11 @@ html.motion [data-reveal='scale'].in {
 }
 
 /* Page transitions between the home page and a project page.
-   Same-document (SvelteKit) and cross-document (the plain-HTML preview) both use these. */
+   Same-document (SvelteKit) and cross-document (the plain-HTML preview) both use these.
+   With no direction set, one page frosts into the other. Opening a project is a push:
+   the project slides in from the right while the page behind it moves a little left and
+   dims. Going back is a pop: the project slides out to the right. The direction class
+   (vt-push, vt-pop) is set on <html> by +layout.svelte, or by app.html in the preview. */
 @view-transition {
 	navigation: auto;
 }
@@ -425,15 +431,139 @@ html.motion [data-reveal='scale'].in {
 		transform: scale(1.015);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
+
+/* The push and pop slide. The card's picture doesn't fly on its own during a slide,
+   so the whole project page moves as one sheet. */
+html.vt-push .plate,
+html.vt-pop .plate {
+	view-transition-name: none !important;
+}
+html.vt-push::view-transition-group(root),
+html.vt-pop::view-transition-group(root) {
+	animation-duration: 0.5s;
+	animation-timing-function: var(--ease-push);
+}
+html.vt-push::view-transition-old(root) {
+	animation: vt-under-out 0.5s var(--ease-push) both;
+}
+html.vt-push::view-transition-new(root) {
+	animation: vt-sheet-in 0.5s var(--ease-push) both;
+	box-shadow: -18px 0 48px rgba(43, 36, 28, 0.16);
+}
+html.vt-pop::view-transition-old(root) {
+	z-index: 2;
+	animation: vt-sheet-out 0.46s var(--ease-push) both;
+	box-shadow: -18px 0 48px rgba(43, 36, 28, 0.16);
+}
+html.vt-pop::view-transition-new(root) {
+	z-index: 1;
+	animation: vt-under-in 0.46s var(--ease-push) both;
+}
+/* A swipe has already moved the sheet part of the way, so the rest goes quicker. */
+html.vt-swipe::view-transition-old(root),
+html.vt-swipe::view-transition-new(root) {
+	animation-duration: 0.3s;
+}
+@keyframes vt-sheet-in {
+	from {
+		transform: translateX(100%);
 	}
-	::view-transition-group(*),
-	::view-transition-old(*),
-	::view-transition-new(*) {
+}
+@keyframes vt-sheet-out {
+	to {
+		transform: translateX(100%);
+	}
+}
+@keyframes vt-under-out {
+	to {
+		transform: translateX(-28%);
+		filter: brightness(0.92);
+	}
+}
+@keyframes vt-under-in {
+	from {
+		transform: translateX(-28%);
+		filter: brightness(0.92);
+	}
+}
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	/* No sliding or flying: a quick crossfade instead. */
+	::view-transition-group(*) {
 		animation: none !important;
 	}
+	::view-transition-old(*),
+	::view-transition-new(*),
+	html.vt-push::view-transition-old(root),
+	html.vt-push::view-transition-new(root),
+	html.vt-pop::view-transition-old(root),
+	html.vt-pop::view-transition-new(root) {
+		animation: none !important;
+		box-shadow: none;
+	}
+	::view-transition-old(root) {
+		animation: vt-fade-out 0.18s linear both !important;
+	}
+	::view-transition-new(root) {
+		animation: vt-fade-in 0.18s linear both !important;
+	}
+	.plate {
+		view-transition-name: none !important;
+	}
+}
+
+/* Swiping back from a project page (src/lib/swipe.js). Sideways overscroll is ours here,
+   so the browser's own history swipe doesn't fight it. */
+html.swipe-page,
+html.swipe-page body {
+	overscroll-behavior-x: none;
+}
+html.is-swiping [data-swipe-view] {
+	background: var(--canvas);
+	box-shadow: -18px 0 48px rgba(43, 36, 28, 0.16);
+	will-change: transform;
+}
+html.is-swiping body {
+	overflow-x: hidden;
+}
+[data-swipe-view].swipe-snap {
+	transition: transform 0.32s var(--ease-push);
+}
+.swipe-under {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	display: none;
+	align-items: center;
+	padding-left: 20px;
+	background: color-mix(in srgb, var(--canvas) 88%, #2b241c);
+	pointer-events: none;
+}
+html.is-swiping .swipe-under {
+	display: flex;
+}
+.swipe-under span {
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.72);
+	border: 1px solid rgba(43, 36, 28, 0.1);
+	font-size: 0.875rem;
+	color: var(--ink);
+	opacity: var(--swipe-p, 0);
+	transform: translateX(calc((var(--swipe-p, 0) - 1) * 24px));
+}
+[data-swipe-view] {
+	position: relative;
+	z-index: 1;
 }
 
 /* The first page's buttons and the top bar (src/lib/lead.js) */
@@ -561,6 +691,21 @@ html.scroll-y .scroll-edge-top {
 	opacity: 1;
 }
 html.at-end .scroll-edge-bottom,
+html.nav-jump {
+	scroll-behavior: auto;
+}
+html.nav-jump [data-reveal] {
+	transition: none !important;
+}
+/* While the opening scene shows, the page behind it can't scroll (src/lib/opener.js). */
+html.pond-open,
+html.pond-open body {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+html.pond-open body {
+	touch-action: none;
+}
 html.pond-open .scroll-edge {
 	opacity: 0;
 }

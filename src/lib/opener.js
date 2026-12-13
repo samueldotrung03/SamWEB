@@ -7,13 +7,47 @@ export function initOpener() {
 	if (!root || root.dataset.ready === 'on') return;
 	root.dataset.ready = 'on';
 	var html = document.documentElement;
-	if (html.classList.contains('pond-seen') || window.__pondOpened) {
-		root.remove();
+	// A visit that comes back to a section (/#work) skips the scene, here as well as on a full load.
+	if (html.classList.contains('pond-seen') || window.__pondOpened || location.hash.length > 1) {
+		// Hide it rather than remove it: Svelte still owns this element, and pulling it out
+		// of the page leaves the whole home page behind when you open a project.
+		root.hidden = true;
 		html.classList.remove('pond-open', 'pond-hold');
 		return;
 	}
+	// While the scene is up, the page underneath must not move: no wheel, trackpad, touch or
+	// keyboard scrolling reaches it. The scrollbar's width is kept as padding, so the page
+	// doesn't jump sideways when the scrollbar comes back.
+	var gutter = window.innerWidth - html.clientWidth;
 	html.classList.add('pond-open', 'pond-hold');
-	window.scrollTo(0, 0);
+	if (gutter > 0) html.style.paddingRight = gutter + 'px';
+	function toTop() {
+		if (window.scrollY || window.scrollX) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+	}
+	toTop();
+	var scrollKeys = { ' ': 1, Spacebar: 1, PageUp: 1, PageDown: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+	function stopScroll(e) {
+		e.preventDefault();
+	}
+	function stopKeys(e) {
+		if (!scrollKeys[e.key]) return;
+		// Space still presses the focused button (Skip, or the lotus).
+		var t = e.target;
+		if ((e.key === ' ' || e.key === 'Spacebar') && t && t.closest && t.closest('button, a, input, textarea, select')) return;
+		e.preventDefault();
+	}
+	window.addEventListener('wheel', stopScroll, { passive: false });
+	window.addEventListener('touchmove', stopScroll, { passive: false });
+	window.addEventListener('scroll', toTop);
+	document.addEventListener('keydown', stopKeys);
+	function unlock() {
+		window.removeEventListener('wheel', stopScroll);
+		window.removeEventListener('touchmove', stopScroll);
+		window.removeEventListener('scroll', toTop);
+		document.removeEventListener('keydown', stopKeys);
+		html.style.paddingRight = '';
+		toTop();
+	}
 
 	var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -94,8 +128,11 @@ export function initOpener() {
 			el.inert = false;
 		});
 		html.classList.remove('pond-open', 'pond-hold');
+		unlock();
 		window.__pondOpened = true;
-		root.remove();
+		// Hide it rather than remove it: Svelte still owns this element, and pulling it out
+		// of the page leaves the whole home page behind when you open a project.
+		root.hidden = true;
 		var h1 = document.getElementById('promise');
 		if (h1) {
 			h1.setAttribute('tabindex', '-1');
