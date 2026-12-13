@@ -42,9 +42,11 @@
 		<a class="back" href="{base}/#work"><span aria-hidden="true">←</span> All projects</a>
 		<p class="fig">Fig. 4.{i + 1} · {p.title}</p>
 		<h1>{p.title}</h1>
+		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
 		<p class="lede">{p.question}</p>
-		<dl class="meta">
+		<dl class="meta" class:four={!!p.team}>
 			<div><dt class="eyebrow">Kind</dt><dd>{p.eyebrow}</dd></div>
+			{#if p.team}<div><dt class="eyebrow">Team</dt><dd>{p.team}</dd></div>{/if}
 			<div><dt class="eyebrow">Built with</dt><dd>{p.tags.join(', ')}</dd></div>
 			<div>
 				<dt class="eyebrow">Code</dt>
@@ -88,6 +90,17 @@
 			</ol>
 		</section>
 
+		{#if p.page.numbers}
+			<section class="row" data-reveal>
+				<h2 class="fig">By the numbers</h2>
+				<dl class="numbers">
+					{#each p.page.numbers as [n, l], k}
+						<div data-reveal style="--d: {k * 60}ms"><dt>{n}</dt><dd>{l}</dd></div>
+					{/each}
+				</dl>
+			</section>
+		{/if}
+
 		<aside class="row" data-reveal>
 			<h2 class="fig">Good to know</h2>
 			<p class="text note">{p.page.trust}</p>
@@ -95,10 +108,17 @@
 
 		<section class="row" data-reveal>
 			<h2 class="fig">My role</h2>
+			{#if p.page.role}
+				<p class="text" class:placeholder={p.page.roleDraft}>
+					{#if p.page.roleDraft}<span class="ph">Draft for Samuel to check</span>{/if}
+					{p.page.role}
+				</p>
+			{:else}
 			<p class="text placeholder">
 				<span class="ph">For Samuel to write</span>
 				{#if team}What you did on the team, and who you built {p.title} with.{:else}What you designed and built yourself, and what you would do next.{/if}
 			</p>
+			{/if}
 		</section>
 
 		{#if p.page.screens.length}
@@ -179,6 +199,10 @@
 		margin: 12px 0 0;
 		max-width: 900px;
 	}
+	.meta.four {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		max-width: 1080px;
+	}
 	.meta div {
 		border-top: 1px solid var(--border);
 		padding-top: 12px;
@@ -254,6 +278,55 @@
 		color: var(--ink-muted);
 		padding-left: 20px;
 		border-left: 1.5px solid var(--sepia-soft);
+	}
+	.numbers {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px 32px;
+		margin: 0;
+		max-width: 40em;
+	}
+	.numbers div {
+		display: grid;
+		gap: 2px;
+		padding-top: 12px;
+		border-top: 1px solid var(--border);
+	}
+	.numbers dt {
+		font-size: 28px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--lapis);
+		line-height: 1.15;
+	}
+	.numbers dd {
+		margin: 0;
+		font-size: 15px;
+		color: var(--ink-muted);
+	}
+	@media (max-width: 640px) {
+		.numbers {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+	}
+	/* The finalist's mark, the same quiet lapis seal as on the card. */
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		width: fit-content;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--lapis-deep);
+		background: var(--lapis-tint);
+		border: 1px solid var(--lapis-wash);
+		border-radius: 999px;
+		padding: 5px 14px 5px 12px;
+	}
+	.star {
+		font-size: 12px;
+		color: var(--lapis);
 	}
 	/* Clearly unfinished: these are his to write. */
 	.placeholder {
@@ -379,7 +452,8 @@
 		.intro {
 			padding-top: 32px;
 		}
-		.meta {
+		.meta,
+		.meta.four {
 			grid-template-columns: 1fr;
 			gap: 0;
 		}

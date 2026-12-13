@@ -73,6 +73,48 @@ export const bearrokStack = {
 // One entry per project. `page` fills /projects/<slug>/; anything marked placeholder is for Samuel to write.
 export const projects = [
 	{
+		slug: 'nemo',
+		eyebrow: 'Team project · Hackathon · Dec 2026',
+		badge: 'Top 10 finalist',
+		title: 'Nemo',
+		team: 'Phong and Samuel',
+		question: 'Can a team of AI agents run a space company on its own?',
+		summary: 'Built in one day at a hackathon hosted by Durable Intelligence, Anthropic and Microsoft. A team of Claude agents runs a space company in a shared simulation, while plain code guards the money and the rockets. Our company reached orbit, and our team was a top 10 finalist.',
+		stats: [
+			['8', 'Claude agents run the company'],
+			['200', 'test flights before each launch']
+		],
+		tags: ['Python', 'Claude', 'SQLite', 'Orbital mechanics'],
+		link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
+		plate: 'orbit',
+		wide: true,
+		skills: ['Building with AI agents', 'Data analysis'],
+		page: {
+			what: 'Our team project for the Autonomous Space Program challenge in Space Race, a simulated world that every team shares. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade, with no person in the loop once it runs live. It uses more than one model: the CEO agent runs on Claude’s frontier model, and the CFO agent, which runs our Treasury, runs on Claude Fable 5.2.',
+			how: [
+				['Sense', 'A ground station records the live game stream into a local database, so every agent works from the same picture.'],
+				['Propose', 'Each department, such as Launch, Engineering or Treasury, can only propose the actions it owns.'],
+				['Decide', 'The CEO agent sets budgets and approves large spending. Any single spend over $150,000 waits for a person to approve it.'],
+				['Check', 'Plain code prices every plan, keeps $500,000 in reserve and freezes big spending after losses.'],
+				['Test, then fly', 'Each launch first flies 200 times in a local simulation. This test caught a failing launch program before the real flight.'],
+				['Learn', 'Every decision is graded against what happened next. The lessons go back into the rules and into each agent’s next briefing.']
+			],
+			numbers: [
+				['8', 'Claude agents: a CEO and seven departments'], ['2', 'Claude models: the frontier model for the CEO, Fable 5.2 for the CFO'],
+				['200', 'simulated flights before each launch'],
+				['$500,000', 'always kept in reserve'],
+				['$150,000', 'the most any single spend can be before a person approves it'],
+				['184.6 × 307.8 km', 'our first orbit, as the test predicted'],
+				['8', 'lessons from past mistakes in every agent briefing'],
+				['20 to 60', 'game ticks between department meetings, sooner on an alert'],
+				['423', 'automated tests in the code']
+			],
+			trust: 'The rules that protect the money and the rockets are plain code, so no agent can talk its way past them. In the live match, our company reached its first orbit just as the test predicted, then put up a satellite that started earning.',
+			role: 'I refined the AI models and ran the test runs. I did the swarm engineering: I built the multi-model agent system around our decision-matrix agent. I made the agents keep improving inside the game by learning from their mistakes. They watch live data all the time to learn which actions make a profit, and they run the simulation before they act, so the risk stays low.',
+			screens: []
+		}
+	},
+	{
 		slug: 'bearrok',
 		eyebrow: 'Team project · Nov 2026',
 		title: 'BearRok',

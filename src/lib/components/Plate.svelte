@@ -25,6 +25,28 @@
 	{:else if project.plate === 'sketch'}
 		<div class="sk"><Sketch svg={small} class="plate-sketch" amt={0.06} /></div>
 		<p class="hand">Claude leads, six workers build</p>
+	{:else if project.plate === 'orbit'}
+		<!-- Nemo's first orbit as a notebook drawing: Earth, the orbit, and its two heights. -->
+		<svg class="orbit-art" viewBox="0 0 640 360" role="img" aria-label="Drawing of the first orbit around Earth, 184.6 km at its lowest and 307.8 km at its highest">
+			<g class="construct">
+				<line x1="40" y1="180" x2="600" y2="180" />
+				<line x1="300" y1="30" x2="300" y2="330" />
+				<circle cx="300" cy="180" r="148" />
+			</g>
+			<circle class="earth" cx="300" cy="180" r="92" />
+			<g class="land">
+				<ellipse cx="300" cy="180" rx="38" ry="92" />
+				<ellipse cx="300" cy="180" rx="76" ry="92" />
+				<path d="M216 142h168M210 218h180" />
+			</g>
+			<ellipse class="path" cx="318" cy="180" rx="168" ry="122" />
+			<circle class="craft" cx="486" cy="180" r="7" />
+			<line class="tick" x1="150" y1="180" x2="208" y2="180" />
+			<line class="tick" x1="486" y1="180" x2="392" y2="180" />
+			<text class="hand-svg" x="140" y="174" text-anchor="end">184.6 km</text>
+			<text class="hand-svg" x="500" y="174">307.8 km</text>
+		</svg>
+		<p class="hand orbit-note">First orbit, tick 3151</p>
 	{:else}
 		<div class="type" aria-hidden="true">
 			<span class="big-n">100+</span>
@@ -92,6 +114,63 @@
 		font-weight: 500;
 		color: var(--ink-muted);
 		letter-spacing: 0.04em;
+	}
+	.orbit {
+		background: linear-gradient(160deg, var(--canvas) 30%, var(--lapis-tint));
+	}
+	.orbit-art {
+		width: 84%;
+		height: 76%;
+		margin-bottom: 9%;
+		overflow: visible;
+	}
+	.construct line,
+	.construct circle {
+		fill: none;
+		stroke: var(--sepia-soft);
+		stroke-width: 0.8;
+		stroke-dasharray: 2 6;
+	}
+	.earth {
+		fill: var(--lapis-wash);
+		stroke: var(--sepia);
+		stroke-width: 1.4;
+	}
+	.land ellipse,
+	.land path {
+		fill: none;
+		stroke: var(--sepia);
+		stroke-width: 1.1;
+		opacity: 0.7;
+	}
+	.path {
+		fill: none;
+		stroke: var(--lapis);
+		stroke-width: 1.8;
+		stroke-dasharray: 7 6;
+	}
+	.craft {
+		fill: var(--lapis);
+	}
+	.tick {
+		stroke: var(--sepia);
+		stroke-width: 1;
+	}
+	.hand-svg {
+		font-family: var(--hand);
+		font-style: italic;
+		font-size: 19px;
+		fill: var(--sepia);
+	}
+	@media (max-width: 640px) {
+		.hand-svg {
+			font-size: 30px;
+		}
+	}
+	.orbit-note {
+		position: absolute;
+		bottom: 12px;
+		right: 16px;
 	}
 	.big {
 		border-radius: 24px;

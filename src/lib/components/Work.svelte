@@ -14,10 +14,11 @@
 
 		<ul class="cards">
 			{#each projects as p, i}
-				<li class="cell" data-reveal="scale" style="--d: {i * 90}ms">
+				<li class="cell" class:wide={p.wide} data-reveal="scale" style="--d: {i * 90}ms">
 					<article class="card" aria-labelledby="card-{p.slug}">
 						<Plate project={p} />
 						<p class="eyebrow">{p.eyebrow}</p>
+						{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
 						<h3 id="card-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/">{p.title}</a></h3>
 						<p class="question">{p.question}</p>
 						<p class="body">{p.summary}</p>
@@ -182,6 +183,52 @@
 	.all {
 		display: inline-block;
 		margin-top: 32px;
+	}
+	/* A finalist's mark: a quiet lapis seal, not a control, so no glass. */
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		width: fit-content;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--lapis-deep);
+		background: var(--lapis-tint);
+		border: 1px solid var(--lapis-wash);
+		border-radius: 999px;
+		padding: 4px 12px 4px 10px;
+		margin-top: -4px;
+	}
+	.star {
+		font-size: 11px;
+		color: var(--lapis);
+	}
+	/* The newest project spans the row on wide screens: drawing left, story right. */
+	@media (min-width: 861px) {
+		.cell.wide {
+			grid-column: 1 / -1;
+		}
+		.wide .card {
+			display: grid;
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+			column-gap: 28px;
+			row-gap: 12px;
+			align-content: start;
+			padding: 16px 24px 16px 16px;
+		}
+		.wide .card :global(.plate) {
+			grid-column: 1;
+			grid-row: 1 / span 9;
+			align-self: start;
+			margin-bottom: 0;
+		}
+		.wide .card > :not(:global(.plate)) {
+			grid-column: 2;
+			margin-inline: 0;
+		}
+		.wide .eyebrow {
+			margin-top: 10px;
+		}
 	}
 	/* Cards lift a little under the pointer, the way a sheet comes off the desk. */
 	@media (hover: hover) {
