@@ -1,19 +1,29 @@
 <script>
+	import { base } from '$app/paths';
 	import { person, navLinks } from '$lib/content.js';
-	// On a project page, links lead back to the home page's sections.
-	// On the home page (lead), the bar waits above the first page and is built from its buttons.
-	let { home = '', lead = false } = $props();
+	// The same bar on every page. On the home page About scrolls to its section; elsewhere it
+	// leads back to it. `here` marks the page you are on.
+	let { home = '', here = '' } = $props();
+	const href = (s) => (s.href.startsWith('#') ? `${home}${s.href}` : `${base}/${s.href}`);
 </script>
 
-<header class="nav-wrap" class:lead-mode={lead} data-nav>
+<header class="nav-wrap" data-nav>
 	<nav class="nav glass" aria-label="Main">
 		<a class="name" href="{home}#top">{person.name}</a>
 		<ul>
 			{#each navLinks as s}
-				<li><a href="{home}#{s.id}" data-lead-target={s.id}>{s.label}</a></li>
+				<li>
+					<a
+						href={href(s)}
+						aria-current={here === s.id ? 'page' : undefined}
+						target={s.external ? '_blank' : undefined}
+						rel={s.external ? 'noopener' : undefined}
+						>{s.label}{#if s.external}<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span>{/if}</a
+					>
+				</li>
 			{/each}
 		</ul>
-		<a class="btn btn-secondary mail" href="mailto:{person.email}" data-lead-target="mail">Email me</a>
+		<a class="btn btn-secondary mail" href="mailto:{person.email}">Email me</a>
 		<span class="nav-progress" aria-hidden="true"></span>
 	</nav>
 </header>
@@ -102,28 +112,8 @@
 	.mail {
 		min-height: 40px;
 	}
-	/* Home page: the bar floats over the calm first page, hidden until the buttons rise into it. */
-	.nav-wrap.lead-mode {
-		position: fixed;
-		top: 16px;
-		left: 0;
-		right: 0;
-		transition:
-			opacity 0.45s var(--ease-soft),
-			visibility 0s linear 0s;
-	}
-	:global(html.js:not(.lead-docked)) .nav-wrap.lead-mode {
-		opacity: 0;
-		visibility: hidden;
-		transition:
-			opacity 0.35s var(--ease-soft),
-			visibility 0s linear 0.35s;
-	}
-	/* While the buttons fly, the bar's own links wait for them. */
-	:global(html.lead-flying) .nav-wrap.lead-mode ul a,
-	:global(html.lead-flying) .nav-wrap.lead-mode .mail {
-		opacity: 0;
-		transition: none;
+	.ext {
+		font-size: 0.85em;
 	}
 	/* Phones: the section links get their own row under the name. */
 	@media (max-width: 640px) {

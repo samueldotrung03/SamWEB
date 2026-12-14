@@ -2,12 +2,13 @@
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { projects, person, skills } from '$lib/content.js';
+	import { projects, person } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
 	import { photos } from '$lib/photos.js';
 	import { bearrokStack } from '$lib/content.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initSwipe } from '$lib/swipe.js';
+	import { initBackTarget } from '$lib/filters.js';
 	import Nav from '$lib/components/Nav.svelte';
 	import Plate from '$lib/components/Plate.svelte';
 	import Close from '$lib/components/Close.svelte';
@@ -17,8 +18,8 @@
 	const i = $derived(projects.findIndex((p) => p.slug === data.slug));
 	const p = $derived(projects[i]);
 	const next = $derived(projects[(i + 1) % projects.length]);
+	const prev = $derived(projects[(i - 1 + projects.length) % projects.length]);
 	const team = $derived(p.eyebrow.startsWith('Team'));
-	const skillId = Object.fromEntries(skills.map((k) => [k.name, k.id]));
 
 	// Captions and alt text for each screen, wherever they are written down.
 	const rok = Object.fromEntries(bearrokStack.screens.map((s) => [s.key, s]));
@@ -42,10 +43,11 @@
 	// Also put the swipe back at rest.
 	afterNavigate(() => {
 		swipe?.reset();
+		initBackTarget();
 		stopMotion = initMotion();
 	});
 
-	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});<\/script>`;
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});document.addEventListener('DOMContentLoaded', ${initBackTarget.toString()});<\/script>`;
 </script>
 
 <svelte:head>
@@ -59,8 +61,8 @@
 <Nav home="{base}/" />
 <main id="main" class="project">
 	<header class="wrap intro">
-		<a class="back" href="{base}/#work" data-back><span aria-hidden="true">←</span> All projects</a>
-		<p class="fig">Fig. 4.{i + 1} · {p.title}</p>
+		<a class="back" href="{base}/projects/" data-back data-in={p.filters.join(' ')}><span aria-hidden="true">←</span> My projects</a>
+		<p class="fig">Fig. 2.{i + 1} · {p.title}</p>
 		<h1>{p.title}</h1>
 		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
 		<p class="lede">{p.question}</p>
@@ -77,7 +79,7 @@
 			<div class="shows">
 				<p class="eyebrow" id="shows-title">Skills it shows</p>
 				<ul class="chips" aria-labelledby="shows-title">
-					{#each p.skills as name}<li><a href="{base}/#skill-{skillId[name]}">{name}</a></li>{/each}
+					{#each p.skills as name}<li><a href="{base}/story/#skills">{name}</a></li>{/each}
 				</ul>
 			</div>
 		{/if}
@@ -222,6 +224,11 @@
 			<span class="next-title">{next.title} <span aria-hidden="true">→</span></span>
 			<span class="next-q">{next.question}</span>
 		</a>
+		<nav class="pager" aria-label="More projects">
+			<a href="{base}/projects/{prev.slug}/"><span aria-hidden="true">←</span> {prev.title}</a>
+			<a class="all-link" href="{base}/projects/">All projects</a>
+			<a href="{base}/projects/{next.slug}/">{next.title} <span aria-hidden="true">→</span></a>
+		</nav>
 	</div>
 </main>
 <Close />
@@ -508,6 +515,24 @@
 			transform: translateY(-4px);
 			box-shadow: 0 24px 48px -28px rgba(61, 45, 28, 0.4);
 		}
+	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		gap: 16px;
+		align-items: center;
+		margin-top: 20px;
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.pager a {
+		width: fit-content;
+	}
+	.pager a:last-child {
+		justify-self: end;
+	}
+	.all-link {
+		color: var(--ink-muted);
 	}
 	@keyframes rise {
 		from {

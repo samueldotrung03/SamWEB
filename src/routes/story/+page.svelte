@@ -1,0 +1,304 @@
+<script>
+	import { base } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { story, skillGroups, experience, intro } from '$lib/content.js';
+	import { initMotion } from '$lib/motion.js';
+	import { initMirror } from '$lib/mirror.js';
+	import Nav from '$lib/components/Nav.svelte';
+	import About from '$lib/components/About.svelte';
+	import Close from '$lib/components/Close.svelte';
+
+	let stops = [];
+	afterNavigate(() => {
+		stops.forEach((f) => typeof f === 'function' && f());
+		stops = [initMotion(), initMirror()];
+	});
+	onMount(() => () => stops.forEach((f) => typeof f === 'function' && f()));
+
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initMirror.toString()});<\/script>`;
+</script>
+
+<svelte:head>
+	<title>{story.title} · Samuel Do</title>
+	<meta name="description" content="Samuel Do's story: from Viet Nam to community college to UC Berkeley, with his skills, highlights and experience." />
+	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
+</svelte:head>
+
+<a class="skip" href="#main">Skip to content</a>
+<Nav home="{base}/" here="story" />
+<main id="main" class="storyp">
+	<div class="wrap">
+		<header class="head" data-reveal>
+			<a class="back" href="{base}/#about"><span aria-hidden="true">←</span> {story.back}</a>
+			<h1 class="h2">{story.title}</h1>
+			<p class="lede">{intro.headline}</p>
+		</header>
+
+		<div class="layout">
+			<aside class="toc" aria-labelledby="toc-title">
+				<p class="eyebrow" id="toc-title">On this page</p>
+				<ol>
+					{#each story.toc as [id, label]}<li><a href="#{id}">{label}</a></li>{/each}
+				</ol>
+			</aside>
+
+			<div class="col">
+				<About id="story" fig="Fig. 1 · My story" bare />
+
+				<section id="skills" class="part" aria-labelledby="skills-title">
+					<h2 class="label" id="skills-title" data-reveal>Skills</h2>
+					<dl class="groups">
+						{#each skillGroups as [k, v], n}
+							<div data-reveal style="--d: {n * 50}ms">
+								<dt>{k}</dt>
+								<dd>{v}</dd>
+							</div>
+						{/each}
+					</dl>
+				</section>
+
+				<section id="highlights" class="part" aria-labelledby="hl-title">
+					<h2 class="label" id="hl-title" data-reveal>Highlights</h2>
+					<ol class="rows">
+						{#each story.highlights as [when, what], n}
+							<li data-reveal style="--d: {n * 50}ms">
+								<p class="when">{when}</p>
+								<p class="what">{what}</p>
+							</li>
+						{/each}
+					</ol>
+				</section>
+
+				<section id="experience" class="part" aria-labelledby="xp-title">
+					<h2 class="label" id="xp-title" data-reveal>Experience</h2>
+					<ol class="rows">
+						{#each experience as e, n}
+							<li data-reveal style="--d: {n * 60}ms">
+								<p class="when">{e.when}</p>
+								<div>
+									<h3>{e.title}</h3>
+									<p class="org">{e.org}</p>
+									{#if e.body}<p class="body">{e.body}</p>{/if}
+								</div>
+							</li>
+						{/each}
+					</ol>
+				</section>
+
+				<section id="leadership" class="part" aria-labelledby="ld-title">
+					<h2 class="label" id="ld-title" data-reveal>Leadership</h2>
+					<ol class="rows">
+						{#each story.leadership as e}
+							<li data-reveal>
+								<p class="when">{e.when}</p>
+								<div>
+									<h3>{e.title}</h3>
+									<p class="org">{e.org}</p>
+									{#if e.body}<p class="body">{e.body}</p>{/if}
+								</div>
+							</li>
+						{/each}
+					</ol>
+				</section>
+
+				<section id="certificates" class="part" aria-labelledby="ct-title">
+					<h2 class="label" id="ct-title" data-reveal>Certificates</h2>
+					<ol class="rows">
+						{#each story.certificates as [year, name, by], n}
+							<li data-reveal style="--d: {n * 40}ms">
+								<p class="when">{year}</p>
+								<p class="what">{name} <span class="org">· {by}</span></p>
+							</li>
+						{/each}
+					</ol>
+				</section>
+
+				<nav class="pager" aria-label="Keep exploring">
+					<a href="{base}/#about"><span aria-hidden="true">←</span> Back</a>
+					<a href="{base}/resume.pdf" target="_blank" rel="noopener">{story.resume} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+					<a class="next" href="{base}/projects/">Next: {story.next} <span aria-hidden="true">→</span></a>
+				</nav>
+			</div>
+		</div>
+	</div>
+</main>
+<Close />
+
+<style>
+	.storyp {
+		padding: 72px 0 96px;
+	}
+	.head {
+		display: grid;
+		gap: 14px;
+		max-width: 780px;
+		margin-bottom: 56px;
+	}
+	.back {
+		font-size: 14px;
+		font-weight: 500;
+		width: fit-content;
+	}
+	h1 {
+		margin: 0;
+	}
+	.lede {
+		margin: 0;
+		font-size: clamp(19px, 2vw, 23px);
+		line-height: 1.45;
+		color: var(--ink-muted);
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: 170px minmax(0, 1fr);
+		gap: clamp(32px, 5vw, 72px);
+		align-items: start;
+	}
+	.toc {
+		position: sticky;
+		top: 96px;
+		display: grid;
+		gap: 12px;
+	}
+	.toc ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 8px;
+		border-left: 1px solid var(--border);
+	}
+	.toc a {
+		display: block;
+		padding: 2px 0 2px 14px;
+		margin-left: -1px;
+		border-left: 1px solid transparent;
+		color: var(--ink-muted);
+		font-size: 15px;
+		text-decoration: none;
+	}
+	.toc a:hover {
+		color: var(--lapis);
+		border-left-color: var(--lapis);
+	}
+	.col {
+		display: grid;
+		gap: 88px;
+		min-width: 0;
+	}
+	.part {
+		display: grid;
+		gap: 20px;
+		scroll-margin-top: 96px;
+	}
+	.col :global(#story) {
+		scroll-margin-top: 96px;
+	}
+	.label {
+		margin: 0;
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--ink);
+		font: 600 13px/1 var(--sans);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 22px 40px;
+		margin: 0;
+	}
+	.groups dt {
+		font-weight: 600;
+		margin-bottom: 4px;
+	}
+	.groups dd {
+		margin: 0;
+		color: var(--ink-muted);
+	}
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.rows li {
+		display: grid;
+		grid-template-columns: 170px minmax(0, 1fr);
+		gap: 24px;
+		padding: 18px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.when {
+		margin: 0;
+		font-size: 14px;
+		color: var(--sepia);
+		font-variant-numeric: tabular-nums;
+	}
+	.what,
+	h3,
+	.org,
+	.body {
+		margin: 0;
+	}
+	h3 {
+		font-size: 18px;
+		font-weight: 600;
+	}
+	.org {
+		color: var(--ink-muted);
+	}
+	.body {
+		margin-top: 8px;
+	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		gap: 16px;
+		align-items: center;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+		font-weight: 500;
+	}
+	.pager a {
+		width: fit-content;
+	}
+	.pager .next {
+		justify-self: end;
+	}
+	@media (max-width: 900px) {
+		.layout {
+			grid-template-columns: 1fr;
+		}
+		.toc {
+			position: static;
+		}
+		.toc ol {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px 4px;
+			border-left: 0;
+		}
+		.toc a {
+			padding: 6px 12px;
+			margin: 0;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+		}
+	}
+	@media (max-width: 600px) {
+		.groups {
+			grid-template-columns: 1fr;
+		}
+		.rows li {
+			grid-template-columns: 1fr;
+			gap: 6px;
+		}
+		.pager {
+			grid-template-columns: 1fr;
+		}
+		.pager .next {
+			justify-self: start;
+		}
+	}
+</style>

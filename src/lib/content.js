@@ -8,38 +8,65 @@ export const person = {
 	github: 'https://github.com/samueldotrung03'
 };
 
-// The opening scene. His lotus pond: click the lotus and it opens into the first page.
+// The opening scene (Dec 14, his idea): a man fishing by a river at the edge of a forest.
+// A fish bites, the visitor reels it in (Space or tap), and a swordfish rises into the sky
+// before the first page. The clue buttons stay at the bottom for anyone in a hurry.
 export const opener = {
-	label: 'Opening scene: a lotus pond in a bamboo forest',
-	// His words (Dec 12): the greeting in the middle of the pond, drawn into the lotus as it opens.
+	label: 'Opening scene: a man fishing by a river at the edge of a forest',
+	loading: 'Getting the river ready',
 	welcome: 'Welcome to my personal space',
-	lotusLabel: 'Open the lotus and enter the site',
-	hint: 'Click the lotus',
-	hintTouch: 'Tap the lotus',
+	bite: 'Something is biting!',
+	reelKeys: 'Press Space again and again to reel it in',
+	reelTouch: 'Tap again and again to reel it in',
+	reel: 'Reel in',
+	effort: 'Your effort',
+	caught: 'You caught me. Let’s see what I’m worth.',
+	next: 'See my About',
+	cluesLabel: 'Or go straight to',
 	skip: 'Skip',
 	skipLabel: 'Skip the opening scene',
-	fig: 'Fig. 0 · The lotus pond, morning',
+	fig: 'Fig. 0 · Fishing by the river, morning',
+	clues: [
+		{ id: 'about', label: 'About me' },
+		{ id: 'projects', label: 'My projects' },
+		{ id: 'story', label: 'My story' },
+		{ id: 'resume', label: 'My resume' }
+	],
 	sound: 'Sound',
 	soundLabel: 'Play the Adagio from Bach’s Concerto in D minor, BWV 974'
 };
 
-export const hero = {
-	// The first page holds one line, his words (Dec 12): no full stop, his capitals.
-	line: 'Passionate, Patient and Resilient',
-	scroll: 'Scroll down'
+// The first page (Dec 14, his draft polished): portrait, one headline, his skills, and a way into his story.
+export const intro = {
+	heading: 'About',
+	headline: 'I’m Samuel, a product engineer working across software and data analysis. Currently looking for a summer 2027 internship.',
+	// His three words from the old first page, kept as a margin note by the portrait.
+	note: 'Passionate, Patient and Resilient',
+	skillsTitle: 'Skills',
+	story: 'My story'
 };
 
-// The section links: the glass buttons on the first page, and the top bar they become.
+// Skill groups, like Eric's layout. Only tools Samuel used: from his resume (Nov 2026) and his project repos.
+export const skillGroups = [
+	['Languages', 'Python, SQL, TypeScript, JavaScript, HTML / CSS'],
+	['Frontend', 'SvelteKit, React, Electron, Vite'],
+	['Backend and data', 'FastAPI, Node.js, SQLite, Power BI, Excel'],
+	['AI and agents', 'Claude Code, Claude API, Gemini API, Grok, PydanticAI, Ollama (Qwen3)'],
+	['Tools', 'Git, GitHub Actions, Vercel, Notion'],
+	['Design', 'Figma, Canva']
+];
+
+// The top bar and the clue buttons lead to the same four places.
+// `home` links point into the home page; the others are their own pages.
 export const navLinks = [
-	{ id: 'about', label: 'About' },
-	{ id: 'skills', label: 'Skills' },
-	{ id: 'work', label: 'Work' },
-	{ id: 'design', label: 'Design' },
-	{ id: 'experience', label: 'Experience' }
+	{ id: 'about', label: 'About', href: '#about' },
+	{ id: 'projects', label: 'My projects', href: 'projects/' },
+	{ id: 'story', label: 'My story', href: 'story/' },
+	{ id: 'resume', label: 'My resume', href: 'resume.pdf', external: true }
 ];
 
 export const about = {
-	fig: 'Fig. 2 · About',
+	fig: 'Fig. 1 · About',
 	title: 'From Viet Nam to California community college to UC Berkeley, my perspective on life has shifted',
 	body: 'I started out focused on material things and grew to value education and community, thanks to my mentors, professors and great friends. Now I study Cognitive Science with a minor in Data Science, turning data into human insights and applications.',
 	quote: 'Knowledge is a skyline that everyone can see but no one can fully reach.',
@@ -74,6 +101,10 @@ export const bearrokStack = {
 export const projects = [
 	{
 		slug: 'nemo',
+		kind: 'Hackathon project',
+		date: 'Dec 2026',
+		line: 'A team of Claude agents runs a space company on its own, while plain code guards the money and the rockets.',
+		filters: ['agents','team','hackathon'],
 		eyebrow: 'Team project · Hackathon · Dec 2026',
 		badge: 'Top 10 finalist',
 		title: 'Nemo',
@@ -131,6 +162,10 @@ export const projects = [
 	},
 	{
 		slug: 'bearrok',
+		kind: 'Team project',
+		date: 'Nov 2026',
+		line: 'One feed for every chance a student might miss, found and checked by a team of AI agents.',
+		filters: ['agents','team','design'],
 		eyebrow: 'Team project · Nov 2026',
 		title: 'BearRok',
 		question: 'Can one feed hold every chance a student would otherwise miss?',
@@ -168,6 +203,10 @@ export const projects = [
 	},
 	{
 		slug: 'bearplans',
+		kind: 'Personal project',
+		date: 'Oct 2026',
+		line: 'A planner on your own laptop that helps you start a task, and grows a forest while you focus.',
+		filters: ['personal','design'],
 		eyebrow: 'Personal project · 2026',
 		title: 'BearPlans',
 		question: 'Can a planner help me start, not just list?',
@@ -212,6 +251,10 @@ export const projects = [
 	},
 	{
 		slug: 'infiniteloop',
+		kind: 'Personal project',
+		date: 'Nov 2026',
+		line: 'A desktop workbench where Claude leads up to six Grok coding agents, and nothing merges without your approval.',
+		filters: ['agents','personal'],
 		eyebrow: 'Personal project · Nov 2026',
 		title: 'InfiniteLoop',
 		question: 'Can one model run a small team of coding agents safely?',
@@ -248,6 +291,10 @@ export const projects = [
 	},
 	{
 		slug: 'resume-evidence-audit',
+		kind: 'AI skill',
+		date: 'Oct 2026',
+		line: 'An AI skill that checks whether a resume shows real evidence for what a job asks for.',
+		filters: ['agents','personal','research'],
 		eyebrow: 'AI skill · 2026',
 		title: 'Resume Evidence Audit',
 		question: 'Does a resume actually show what the job asks for?',
@@ -284,13 +331,66 @@ export const projects = [
 	}
 ];
 
+// The all-projects page: one chip per group, with how many projects are in it.
+export const projectFilters = [
+	{ id: 'all', label: 'All' },
+	{ id: 'agents', label: 'AI agents' },
+	{ id: 'team', label: 'Team projects' },
+	{ id: 'hackathon', label: 'Hackathons' },
+	{ id: 'personal', label: 'Personal' },
+	{ id: 'design', label: 'Design' },
+	{ id: 'research', label: 'Research' }
+];
+
+// My story page (/story/). His story lines come from About; the highlights and rows from his resume (Nov 2026).
+export const story = {
+	title: 'My story',
+	back: 'About',
+	lede: 'Cognitive Science at UC Berkeley, with a minor in Data Science.',
+	toc: [
+		['story', 'Story'],
+		['skills', 'Skills'],
+		['highlights', 'Highlights'],
+		['experience', 'Experience'],
+		['leadership', 'Leadership'],
+		['certificates', 'Certificates']
+	],
+	highlights: [
+		['Dec 2026', 'Top 10 finalist at the Durable Intelligence hackathon, hosted with Anthropic and Microsoft, with Nemo'],
+		['2026', 'Selected to co-present institutional research at the RP Group California Conference'],
+		['2026', '$9,750 in scholarships across three awards, 32nd of 495 recipients by total amount'],
+		['2026', 'Associate Degree in Mathematics from Orange Coast College, 3.9 GPA'],
+		['2026', 'Resume Evidence Audit shared on Threads, where the posts drew 7,000 views']
+	],
+	leadership: [
+		{
+			when: 'May 2025 – May 2026',
+			title: 'VP of Marketing',
+			org: 'Iota Xi Honor Society, Orange Coast College',
+			body: 'Ran outreach for an inaugural hackathon that drew more than 120 applications and nearly 100 attendees.'
+		}
+	],
+	certificates: [
+		['2026', 'Machine Learning Specialization', 'DeepLearning.AI and Stanford'],
+		['2026', 'AI Foundation', 'CodePath'],
+		['2026', 'SQL for Business Analysts', 'DataCamp'],
+		['2025', 'Google Advanced Data Analytics', 'Google'],
+		['2025', 'Data Analyst Associate', 'DataCamp']
+	],
+	resume: 'My resume',
+	next: 'My projects'
+};
+
 export const sections = {
 	skills: { fig: 'Fig. 3 · Skills', title: 'What I can do, and where to see it' },
 	work: {
-		fig: 'Fig. 4 · Work',
-		title: "Things I've built, and the question behind each"
+		fig: 'Fig. 2 · My projects',
+		title: 'Featured work',
+		all: 'See all projects',
+		page: 'My projects',
+		pageLede: 'Everything I have built, newest first. Pick a group to narrow the list.'
 	},
-	design: { fig: 'Fig. 5 · Design', title: 'Calm glass over a quiet daylight scene' },
+	design: { fig: 'Fig. 3 · Design', title: 'Calm glass over a quiet daylight scene' },
 	experience: { fig: 'Fig. 6 · Experience', title: 'Where the questions came from' },
 	close: { title: "Let's talk about how people learn and decide" }
 };
@@ -302,12 +402,6 @@ export const experience = [
 		title: 'Institutional Research Intern',
 		org: 'Orange Coast College, Office of Institutional Effectiveness',
 		body: "Built the team's primary Power BI dashboard from Excel files and cloud SQL data for student equity reporting. Selected to co-present at the RP Group California Conference 2026."
-	},
-	{
-		when: 'May 2025 – May 2026',
-		title: 'VP of Marketing',
-		org: 'Iota Xi Honor Society, Orange Coast College',
-		body: 'Ran outreach for an inaugural hackathon that drew more than 120 applications and nearly 100 attendees.'
 	},
 	{ when: 'Jun 2025 – Jul 2026', title: 'Student Assistant', org: 'Pirate Cove, Orange Coast College' }
 ];
@@ -388,9 +482,9 @@ export const design = {
 		['Sketches in the margin', 'Sepia construction lines and mirror writing lead the eye. They sit beside the content, never behind it.'],
 		['Motion with a reason', 'Every movement shows what changed. With Reduce Motion on, the page holds still and nothing is lost.']
 	],
-	// Fig. 5a: his working prototype in a small window; the pictures stand in until it loads.
+	// Fig. 3a: his working prototype in a small window; the pictures stand in until it loads.
 	main: {
-		caption: 'Fig. 5a · BearPlans Atelier, a working prototype with sample data',
+		caption: 'Fig. 3a · BearPlans Atelier, a working prototype with sample data',
 		bar: 'BearPlans Atelier · live prototype',
 		hint: 'Click around, it works',
 		open: 'Open it larger',

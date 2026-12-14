@@ -1,23 +1,31 @@
-// The opening scene's controls: the lotus button, Skip, the hint, and the hand-over to the first page.
-// The 3D pond itself is loaded through window.__loadPond (set by +page.svelte on the real
-// site, and by the inlined pond script in the single-file preview).
+// The opening scene: a man fishing by a misty river (a Figma AI picture). After a light
+// loading screen the visitor takes in the view, a fish bites ("!" "!"), and the scene holds
+// still until they reel it in with Space or taps. The effort bar fills with each press and
+// slowly drains. At the top a swordfish rises into the sky, says its line, and the first
+// page (About) follows. Skip, Escape and the clue buttons leave at any step. With Reduce
+// Motion on, the catch is shown still, with a button to go on.
+// The water is live when WebGL can run it (src/lib/opener/river.js, through window.__loadRiver):
+// small waves, rings from the float, glints and the splash. The fishing line is a chain of
+// points that sags at rest, pulls tight as the visitor reels, and follows the fish up.
 // Self-contained (no imports, no outside variables): the preview ships it via toString().
 export function initOpener() {
 	var root = document.querySelector('[data-opener]');
 	if (!root || root.dataset.ready === 'on') return;
 	root.dataset.ready = 'on';
 	var html = document.documentElement;
-	// A visit that comes back to a section (/#work) skips the scene, here as well as on a full load.
-	if (html.classList.contains('pond-seen') || window.__pondOpened || location.hash.length > 1) {
-		// Hide it rather than remove it: Svelte still owns this element, and pulling it out
-		// of the page leaves the whole home page behind when you open a project.
+	var seen = false;
+	try {
+		seen = sessionStorage.getItem('scene-seen') === '1';
+	} catch (e) {}
+	// Seen once in this visit, or coming back to a section (/#about): no scene.
+	if (seen || html.classList.contains('pond-seen') || window.__pondOpened || location.hash.length > 1) {
+		// Hide it rather than remove it: Svelte still owns this element.
 		root.hidden = true;
 		html.classList.remove('pond-open', 'pond-hold');
 		return;
 	}
-	// While the scene is up, the page underneath must not move: no wheel, trackpad, touch or
-	// keyboard scrolling reaches it. The scrollbar's width is kept as padding, so the page
-	// doesn't jump sideways when the scrollbar comes back.
+	// While the scene is up, the page underneath must not move. The scrollbar's width is kept
+	// as padding, so the page doesn't jump sideways when the scrollbar comes back.
 	var gutter = window.innerWidth - html.clientWidth;
 	html.classList.add('pond-open', 'pond-hold');
 	if (gutter > 0) html.style.paddingRight = gutter + 'px';
@@ -25,42 +33,59 @@ export function initOpener() {
 		if (window.scrollY || window.scrollX) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 	}
 	toTop();
-	var scrollKeys = { ' ': 1, Spacebar: 1, PageUp: 1, PageDown: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+	var scrollKeys = { ' ': 1, Spacebar: 1, PageUp: 1, PageDown: 1, ArrowUp: 1, ArrowDown: 1, Home: 1, End: 1 };
 	function stopScroll(e) {
 		e.preventDefault();
 	}
 	function stopKeys(e) {
 		if (!scrollKeys[e.key]) return;
-		// Space still presses the focused button (Skip, or the lotus).
 		var t = e.target;
-		if ((e.key === ' ' || e.key === 'Spacebar') && t && t.closest && t.closest('button, a, input, textarea, select')) return;
+		if ((e.key === ' ' || e.key === 'Spacebar') && t && t.closest && t.closest('button, a')) return;
 		e.preventDefault();
 	}
 	window.addEventListener('wheel', stopScroll, { passive: false });
 	window.addEventListener('touchmove', stopScroll, { passive: false });
 	window.addEventListener('scroll', toTop);
 	document.addEventListener('keydown', stopKeys);
-	function unlock() {
-		window.removeEventListener('wheel', stopScroll);
-		window.removeEventListener('touchmove', stopScroll);
-		window.removeEventListener('scroll', toTop);
-		document.removeEventListener('keydown', stopKeys);
-		html.style.paddingRight = '';
-		toTop();
-	}
 
 	var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	var coarse = window.matchMedia('(pointer: coarse)').matches;
-	var stage = root.querySelector('.op-stage');
-	var lotus = root.querySelector('.op-lotus');
-	var hint = root.querySelector('.op-hint');
+	var cam = root.querySelector('.op-cam');
+	var world = root.querySelector('.op-world');
+	var plate = root.querySelector('.op-plate');
+	var fish = root.querySelector('.op-fish');
+	var fishImg = fish.querySelector('img');
+	var line = root.querySelector('.op-line');
+	var floatEl = root.querySelector('.op-float');
+	var floatBody = root.querySelector('.op-float-body');
+	var drops = root.querySelector('.op-drops');
+	var reel = root.querySelector('[data-reel]');
+	var reelBtn = root.querySelector('[data-reel-btn]');
+	var bar = reel.querySelector('.op-bar');
+	var caught = root.querySelector('[data-caught]');
+	var next = root.querySelector('[data-next]');
+	var say = root.querySelector('[data-say]');
 	var skip = root.querySelector('.op-skip');
-	var poster = root.querySelector('.op-poster');
-	var glowEl = root.querySelector('.op-glow');
-	var letters = root.querySelectorAll('.op-welcome .l');
-	var pond = null;
-	var opening = false;
-	var live = false;
+	var pct = root.querySelector('[data-load-pct]');
+	var loadBar = root.querySelector('[data-load-bar]');
+	var done = false;
+	var timers = [];
+	function later(fn, ms) {
+		timers.push(setTimeout(fn, ms));
+	}
+
+	// Points in the picture (pixels of the 1536 x 864 original).
+	var PW = 1536;
+	var PH = 864;
+	var BOBBER = [507, 660];
+	var TIP = [709, 241];
+	var MOUTH = [0.28, 0.31]; // where the line meets the swordfish, as parts of its picture
+	var FISH_AR = 975 / 1344;
+	var FLOAT = [505.5, 664]; // where the float meets the water
+	var river = null;
+
+	function phase(p) {
+		root.setAttribute('data-phase', p);
+	}
 
 	// Everything behind the scene waits until the scene is gone.
 	var behind = Array.prototype.filter.call(root.parentElement.children, function (el) {
@@ -70,187 +95,545 @@ export function initOpener() {
 		el.inert = true;
 	});
 
-	function place(r) {
-		var size = Math.max(88, r.r * 2.1);
-		lotus.style.left = r.x + 'px';
-		lotus.style.top = r.y + 'px';
-		lotus.style.width = size + 'px';
-		lotus.style.height = size * 0.8 + 'px';
-		hint.style.left = r.x + 'px';
-		hint.style.top = r.y + size * 0.4 + 14 + 'px';
-		if (glowEl) {
-			glowEl.style.left = r.x + 'px';
-			glowEl.style.top = r.y + 'px';
-			glowEl.style.width = r.r * 3.4 + 'px';
-			glowEl.style.height = r.r * 2.6 + 'px';
+	// The camera covers the screen with the picture. On a narrow screen it can only show a
+	// slice, so it looks at the man first and turns to the bobber when the fish bites.
+	var view = { s: 1, x: 0, y: 0, w: PW, h: PH, focus: 1060 };
+	function frame() {
+		var w = window.innerWidth;
+		var h = window.innerHeight;
+		var s = Math.max(w / PW, h / PH);
+		view.s = s;
+		view.w = PW * s;
+		view.h = PH * s;
+		view.y = (h - view.h) / 2;
+		view.x = Math.min(0, Math.max(w - view.w, w / 2 - view.focus * s));
+		cam.style.width = view.w + 'px';
+		cam.style.height = view.h + 'px';
+		cam.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px)';
+	}
+	function look(x) {
+		view.focus = x;
+		frame();
+	}
+	frame();
+	window.addEventListener('resize', function () {
+		if (!done) frame();
+	});
+
+	// The part of the picture the camera shows, in picture pixels.
+	function shown() {
+		var w = window.innerWidth;
+		var h = window.innerHeight;
+		return { x0: -view.x / view.s, x1: (w - view.x) / view.s, y0: -view.y / view.s, y1: (h - view.y) / view.s };
+	}
+
+	// Where the swordfish stops: high in the sky, in the middle of what is on screen.
+	function fishSpot() {
+		var r = shown();
+		var vis = r.x1 - r.x0;
+		var fw = Math.min(PW * 0.27, vis * 0.76);
+		var fh = fw * FISH_AR;
+		var cx = (r.x0 + r.x1) / 2;
+		var top = r.y0 + (r.y1 - r.y0) * 0.1;
+		return { w: fw, h: fh, x: cx - fw / 2, y: top };
+	}
+	function putFish(x, y, w, rot, alpha) {
+		fish.style.width = (w / PW) * 100 + '%';
+		fish.style.transform =
+			'translate(' + (x / PW) * view.w + 'px,' + (y / PH) * view.h + 'px) rotate(' + rot + 'deg)';
+		fish.style.opacity = alpha;
+		// The line now runs from the rod tip to the fish's mouth.
+		hook.x = x + w * MOUTH[0];
+		hook.y = y + w * FISH_AR * MOUTH[1];
+		hook.fish = true;
+	}
+
+	// ---- The fishing line: a chain of points under gravity, tied to the rod tip and the hook. ----
+	var NP = 26;
+	var px = [];
+	var py = [];
+	var ox = [];
+	var oy = [];
+	var hook = { x: FLOAT[0], y: FLOAT[1] - 18, fish: false };
+	var tension = 0; // 0 slack, 1 tight
+	var bob = { x: 0, y: 0 };
+	for (var i = 0; i < NP; i++) {
+		var k0 = i / (NP - 1);
+		px[i] = ox[i] = TIP[0] + (hook.x - TIP[0]) * k0;
+		py[i] = oy[i] = TIP[1] + (hook.y - TIP[1]) * k0 + Math.sin(k0 * Math.PI) * 30;
+	}
+	function lineStep(dt, wind) {
+		var ex = hook.fish ? hook.x : hook.x + bob.x;
+		var ey = hook.fish ? hook.y : hook.y + bob.y;
+		var dx = ex - TIP[0];
+		var dy = ey - TIP[1];
+		var span = Math.sqrt(dx * dx + dy * dy);
+		// a little longer than the straight distance, so it sags; reeling takes the slack out
+		var seg = (span * (1.022 - 0.019 * tension)) / (NP - 1);
+		var g = 900 * dt * dt;
+		for (var i = 1; i < NP - 1; i++) {
+			var vx = (px[i] - ox[i]) * 0.97;
+			var vy = (py[i] - oy[i]) * 0.97;
+			ox[i] = px[i];
+			oy[i] = py[i];
+			px[i] += vx + wind * dt * dt * Math.sin((i / NP) * Math.PI);
+			py[i] += vy + g;
+		}
+		px[0] = TIP[0];
+		py[0] = TIP[1];
+		px[NP - 1] = ex;
+		py[NP - 1] = ey;
+		for (var it = 0; it < 16; it++) {
+			for (var j = 0; j < NP - 1; j++) {
+				var ax = px[j + 1] - px[j];
+				var ay = py[j + 1] - py[j];
+				var L = Math.sqrt(ax * ax + ay * ay) || 1e-4;
+				var d = ((L - seg) / L) * 0.5;
+				if (j > 0) {
+					px[j] += ax * d;
+					py[j] += ay * d;
+				}
+				if (j + 1 < NP - 1) {
+					px[j + 1] -= ax * d;
+					py[j + 1] -= ay * d;
+				}
+			}
 		}
 	}
-	// Where the lotus sits in the still picture. The stills are the scene's own first frame at
-	// the photo's size (pond.js PLATES, drawn 1.05x larger): wide for landscape screens, tall
-	// for portrait ones (the same 4:5 switch as the <picture> in Opener.svelte).
-	function placeFromPoster() {
-		if (live) return;
-		var w = stage.clientWidth;
-		var h = stage.clientHeight;
-		var P = w / h < 0.8 ? { w: 864, h: 1536, x: 419.4, y: 971.7, r: 86 } : { w: 1536, h: 864, x: 759.6, y: 553.8, r: 77.7 };
-		var s = Math.max(w / P.w, h / P.h);
-		var ox = (w - P.w * s) / 2;
-		var oy = (h - P.h * s) / 2;
-		place({ x: ox + P.x * s, y: oy + P.y * s, r: P.r * s });
+	function drawLine() {
+		var d = 'M' + px[0].toFixed(1) + ' ' + py[0].toFixed(1);
+		for (var i = 1; i < NP - 1; i++) {
+			var mx = (px[i] + px[i + 1]) / 2;
+			var my = (py[i] + py[i + 1]) / 2;
+			d += ' Q' + px[i].toFixed(1) + ' ' + py[i].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+		}
+		d += ' L' + px[NP - 1].toFixed(1) + ' ' + py[NP - 1].toFixed(1);
+		line.setAttribute('d', d);
 	}
-	placeFromPoster();
-	window.addEventListener('resize', placeFromPoster);
-	// The greeting settles in over the still picture, before the live scene takes over.
-	setTimeout(function () {
-		root.classList.add('is-welcome');
-	}, reduced ? 0 : 450);
+	function settleLine() {
+		for (var i = 0; i < 240; i++) lineStep(1 / 60, 0);
+		drawLine();
+	}
 
-	// Aim each letter at the heart of the lotus; the letters nearest the middle leave first.
-	function aimLetters() {
-		var t = lotus.getBoundingClientRect();
-		var cx = t.left + t.width / 2;
-		var cy = t.top + t.height / 2;
-		var mid = (letters.length - 1) / 2;
-		Array.prototype.forEach.call(letters, function (el, i) {
-			var r = el.getBoundingClientRect();
-			el.style.setProperty('--dx', Math.round(cx - (r.left + r.width / 2)) + 'px');
-			el.style.setProperty('--dy', Math.round(cy - (r.top + r.height / 2)) + 'px');
-			el.style.setProperty('--o', String(Math.round(Math.abs(i - mid))));
+	// ---- The float: it rocks on the water, dips under when the fish bites, and tugs as it is reeled. ----
+	var nextRing = 0;
+	var tug = 0;
+	function floatStep(t, dt) {
+		var p = root.getAttribute('data-phase');
+		var y = Math.sin(t * 1.7) * 0.7 + Math.sin(t * 2.9) * 0.3;
+		var x = 0;
+		if (p === 'bite' || p === 'reel') {
+			// pulled under, bobbing as the fish fights
+			var under = p === 'bite' ? 7 : 4 + Math.sin(t * 9) * 1.6;
+			y += under + Math.sin(t * 13) * 1.2;
+			x = -Math.min(1, tension) * 7 + tug;
+		}
+		tug *= Math.max(0, 1 - dt * 6);
+		bob.x += (x - bob.x) * Math.min(1, dt * 10);
+		bob.y += (y - bob.y) * Math.min(1, dt * 10);
+		floatBody.setAttribute('transform', 'translate(' + bob.x.toFixed(2) + ' ' + bob.y.toFixed(2) + ')');
+		// rings from the float now and then: gently while it rests, quickly while the fish fights
+		if (river && t > nextRing && !hook.fish) {
+			var fight = p === 'bite' || p === 'reel';
+			river.ripple(FLOAT[0] + bob.x, FLOAT[1], fight ? 0.75 : 0.22);
+			nextRing = t + (fight ? 0.55 + Math.random() * 0.3 : 2.4 + Math.random() * 1.6);
+		}
+	}
+
+	// One loop moves the line and the float until the scene is gone.
+	var liveRaf = 0;
+	function live() {
+		var prev = performance.now();
+		var t = 0;
+		function step(now) {
+			if (done) return;
+			var dt = Math.min(0.05, (now - prev) / 1000);
+			prev = now;
+			t += dt;
+			floatStep(t, dt);
+			var wind = Math.sin(t * 0.7) * 120 + Math.sin(t * 1.9) * 60;
+			lineStep(dt / 2, wind);
+			lineStep(dt / 2, wind);
+			drawLine();
+			liveRaf = requestAnimationFrame(step);
+		}
+		liveRaf = requestAnimationFrame(step);
+	}
+	settleLine();
+
+	// A splash of drops where the fish leaves the water.
+	function splash() {
+		if (reduced) return;
+		if (river) return river.splash(FLOAT[0], FLOAT[1]);
+		for (var i = 0; i < 16; i++) {
+			var d = document.createElement('i');
+			drops.appendChild(d);
+			var a = (-Math.PI / 2) + (Math.random() - 0.5) * 2.2;
+			var v = 70 + Math.random() * 140;
+			var dx = Math.cos(a) * v;
+			var dy = Math.sin(a) * v;
+			var size = 3 + Math.random() * 6;
+			d.style.width = d.style.height = size + 'px';
+			d.animate(
+				[
+					{ transform: 'translate(0,0)', opacity: 1 },
+					{ transform: 'translate(' + dx * 0.6 + 'px,' + dy + 'px)', opacity: 0.9, offset: 0.45 },
+					{ transform: 'translate(' + dx + 'px,' + (dy + 160) + 'px)', opacity: 0 }
+				],
+				{ duration: 900 + Math.random() * 500, easing: 'cubic-bezier(0.2,0.6,0.4,1)', fill: 'forwards' }
+			);
+		}
+	}
+
+	// ---- 1. Load: the two pictures, and the fonts for the words. ----
+	var progress = 0;
+	var shownPct = 0;
+	function setPct(v) {
+		progress = Math.max(progress, v);
+	}
+	var tick = setInterval(function () {
+		shownPct += (progress - shownPct) * 0.25;
+		if (progress - shownPct < 0.5) shownPct = progress;
+		pct.textContent = Math.round(shownPct) + '%';
+		loadBar.style.transform = 'scaleX(' + Math.max(0.04, shownPct / 100) + ')';
+	}, 60);
+	function ready(img) {
+		return new Promise(function (res) {
+			if (img.complete && img.naturalWidth) return res();
+			img.addEventListener('load', res, { once: true });
+			img.addEventListener('error', res, { once: true });
+		}).then(function () {
+			return img.decode ? img.decode().catch(function () {}) : null;
 		});
 	}
+	// The live water: only with motion on and WebGL working. It is one more part of the load,
+	// but never holds the scene up for long.
+	function canGL() {
+		try {
+			var c = document.createElement('canvas');
+			return !!(c.getContext('webgl2') || c.getContext('webgl'));
+		} catch (e) {
+			return false;
+		}
+	}
+	var water = null;
+	if (!reduced && window.__loadRiver && canGL()) {
+		water = new Promise(function (res) {
+			var small = window.innerWidth < 700 || window.matchMedia('(pointer: coarse)').matches;
+			var big = (window.innerHeight * (PW / PH) * Math.min(window.devicePixelRatio || 1, 1.75)) > 1900;
+			window
+				.__loadRiver()
+				.then(function (startRiver) {
+					if (done) return res();
+					river = startRiver(world, {
+						plate: big ? world.getAttribute('data-plate2') : world.getAttribute('data-plate1'),
+						maps: world.getAttribute('data-maps'),
+						phone: small,
+						onReady: function () {
+							root.classList.add('has-gl');
+							res();
+						},
+						onFail: function () {
+							river = null;
+							root.classList.remove('has-gl');
+							res();
+						},
+						// Too slow to keep up: fade back to the still photo and let the reel stay quick.
+						onSlow: function () {
+							var r = river;
+							river = null;
+							root.classList.remove('has-gl');
+							var c = world.querySelector('.op-gl');
+							if (c) c.classList.remove('is-on');
+							setTimeout(function () {
+								if (r) r.dispose();
+							}, 900);
+						}
+					});
+					if (!river) res();
+				})
+				.catch(function () {
+					res();
+				});
+			setTimeout(res, 5000);
+		});
+	}
+	var parts = [ready(plate), ready(fishImg), document.fonts && document.fonts.ready ? document.fonts.ready : null, water];
+	var count = 0;
+	parts.forEach(function (p) {
+		Promise.resolve(p).then(function () {
+			count++;
+			setPct((count / parts.length) * 100);
+		});
+	});
+	// The picture is the largest part: let the bar creep while it arrives.
+	var creep = setInterval(function () {
+		if (progress < 70) setPct(progress + 4);
+	}, 120);
+	var t0 = Date.now();
+	var started = false;
+	function start() {
+		if (started || done) return;
+		started = true;
+		clearInterval(creep);
+		setPct(100);
+		// Keep the loading screen up long enough to read, and no longer.
+		later(
+			function () {
+				clearInterval(tick);
+				if (done) return;
+				reduced ? still() : viewScene();
+			},
+			Math.max(0, 650 - (Date.now() - t0))
+		);
+	}
+	Promise.all(parts.map(function (p) { return Promise.resolve(p); })).then(start);
+	// Never leave the visitor waiting on a slow network: go on after 8 seconds.
+	later(start, 8000);
 
-	function finish() {
-		if (pond) pond.dispose();
-		pond = null;
-		window.removeEventListener('resize', placeFromPoster);
+	// The picture shifts a few pixels with a mouse, near things more than far ones.
+	function onPoint(e) {
+		if (!river || e.pointerType !== 'mouse') return;
+		river.tilt((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+	}
+	window.addEventListener('pointermove', onPoint);
+
+	// ---- 2. The view: about two seconds to take it in. ----
+	function viewScene() {
+		phase('view');
+		live();
+		later(bite, 2600);
+	}
+
+	// ---- 3. The bite: "!" "!", the camera turns to the bobber, and the scene holds still. ----
+	function bite() {
+		if (done) return;
+		look(560);
+		phase('bite');
+		later(function () {
+			if (done) return;
+			phase('reel');
+			say.textContent = reel.querySelector('.op-bite').textContent + ' ' + reel.querySelector('.op-how').textContent;
+			reelBtn.focus({ preventScroll: true });
+			drain();
+		}, 900);
+	}
+
+	// ---- 4. The reel: each press adds effort, and it drains while the visitor rests. ----
+	var effort = 0;
+	var pulling = false;
+	var last = 0;
+	var raf = 0;
+	function show() {
+		bar.firstElementChild.style.setProperty('--effort', effort.toFixed(3));
+		bar.setAttribute('aria-valuenow', String(Math.round(effort * 100)));
+	}
+	function drain() {
+		var prev = performance.now();
+		function step(now) {
+			if (done || root.getAttribute('data-phase') !== 'reel') return;
+			var dt = Math.min(0.1, (now - prev) / 1000);
+			prev = now;
+			if (pulling) {
+				// It drains faster the closer it gets to the top, so the last stretch takes effort.
+				effort = Math.max(0, effort - dt * (0.1 + effort * 0.18));
+				show();
+				tension = Math.min(1, 0.35 + effort * 0.75);
+			}
+			raf = requestAnimationFrame(step);
+		}
+		raf = requestAnimationFrame(step);
+	}
+	function pull() {
+		if (done || root.getAttribute('data-phase') !== 'reel') return;
+		var now = performance.now();
+		if (now - last < 45) return; // one press is one press
+		last = now;
+		if (!pulling) {
+			pulling = true;
+			reel.classList.add('is-pulling');
+		}
+		effort = Math.min(1, effort + 0.085);
+		show();
+		tension = Math.min(1, 0.35 + effort * 0.75);
+		tug = -3;
+		if (river) river.ripple(FLOAT[0] + bob.x, FLOAT[1], 0.6 + effort * 1.1);
+		if (!reduced) {
+			world.animate(
+				[{ translate: '0 0' }, { translate: (Math.random() < 0.5 ? -3 : 3) + 'px 2px' }, { translate: '0 0' }],
+				{ duration: 140, easing: 'ease-out' }
+			);
+		}
+		if (effort >= 1) land();
+	}
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== ' ' && e.key !== 'Spacebar') return;
+		if (done || root.getAttribute('data-phase') !== 'reel') return;
+		var t = e.target;
+		// Space on Skip or a clue button means that button, not the reel.
+		if (t && t.closest && t.closest('a, button') && t !== reelBtn) return;
+		e.preventDefault();
+		if (e.repeat) return;
+		pull();
+	});
+	// Taps anywhere on the scene count, except on the buttons that lead away.
+	root.addEventListener('pointerdown', function (e) {
+		if (e.button) return;
+		var t = e.target;
+		if (t.closest && t.closest('a, button') && t !== reelBtn) return;
+		pull();
+	});
+	// A keyboard "click" on the reel button was already counted by its key press.
+	reelBtn.addEventListener('click', function (e) {
+		e.preventDefault();
+	});
+
+	// ---- 5. The catch: the swordfish leaves the water and stops in the sky. ----
+	function land() {
+		phase('caught');
+		cancelAnimationFrame(raf);
+		say.textContent = '';
+		var to = fishSpot();
+		var fromW = to.w * 0.12;
+		var from = { x: FLOAT[0] - fromW * MOUTH[0], y: FLOAT[1] - fromW * FISH_AR * MOUTH[1], w: fromW };
+		splash();
+		tension = 1;
+		floatEl.classList.add('is-gone');
+		// the camera leans in a little as the fish rises
+		if (!reduced && cam.animate) {
+			cam.style.transformOrigin = (-view.x + window.innerWidth / 2) + 'px ' + (-view.y + window.innerHeight * 0.2) + 'px';
+			cam.animate([{ scale: '1' }, { scale: '1.03' }], { duration: 1700, easing: 'cubic-bezier(0.3,0,0.2,1)', fill: 'forwards' });
+		}
+		var t1 = performance.now();
+		var D = 1500;
+		function ease(k) {
+			// Fast out of the water, a small rise past the spot, and back.
+			return k < 0.75 ? 1.08 * (1 - Math.pow(1 - k / 0.75, 3)) : 1.08 - 0.08 * Math.sin(((k - 0.75) / 0.25) * Math.PI / 2);
+		}
+		function step(now) {
+			if (done) return;
+			var k = Math.min(1, (now - t1) / D);
+			var e = ease(k);
+			var w = from.w + (to.w - from.w) * Math.min(1, e);
+			var x = from.x + (to.x - from.x) * Math.min(1, e);
+			var y = from.y + (to.y - from.y) * e;
+			putFish(x, y, w, (1 - Math.min(1, e)) * -18, Math.min(1, k * 4));
+			if (k < 1) requestAnimationFrame(step);
+			else arrived();
+		}
+		requestAnimationFrame(step);
+	}
+	function arrived() {
+		fish.classList.add('is-up');
+		var to = fishSpot();
+		putFish(to.x, to.y, to.w, 0, 1);
+		placeWords(to);
+		caught.classList.add('is-on');
+		say.textContent = caught.querySelector('.op-line-text').textContent;
+		later(function () {
+			next.focus({ preventScroll: true });
+		}, 300);
+		// Then the first page, unless the visitor goes on first.
+		later(function () {
+			leave(1100, 'intro-title');
+		}, 3600);
+	}
+	// The line sits just under the fish.
+	function placeWords(to) {
+		var y = view.y + ((to.y + to.h) / PH) * view.h + 8;
+		caught.style.top = Math.min(y, window.innerHeight - caught.offsetHeight - 92) + 'px';
+	}
+	window.addEventListener('resize', function () {
+		if (done || root.getAttribute('data-phase') !== 'caught' || !fish.classList.contains('is-up')) return;
+		var to = fishSpot();
+		putFish(to.x, to.y, to.w, 0, 1);
+		placeWords(to);
+	});
+
+	// ---- Reduce Motion: the catch, still, with a button to go on. ----
+	function still() {
+		look(560);
+		phase('caught');
+		fish.classList.add('is-up');
+		var to = fishSpot();
+		putFish(to.x, to.y, to.w, 0, 1);
+		floatEl.classList.add('is-gone');
+		tension = 1;
+		settleLine();
+		placeWords(to);
+		caught.classList.add('is-on');
+		later(function () {
+			next.focus({ preventScroll: true });
+		}, 80);
+	}
+
+	function release() {
+		window.removeEventListener('wheel', stopScroll);
+		window.removeEventListener('touchmove', stopScroll);
+		window.removeEventListener('scroll', toTop);
+		document.removeEventListener('keydown', stopKeys);
 		document.removeEventListener('keydown', onKey);
+		timers.forEach(clearTimeout);
+		clearInterval(tick);
+		clearInterval(creep);
+		cancelAnimationFrame(raf);
+		cancelAnimationFrame(liveRaf);
+		window.removeEventListener('pointermove', onPoint);
+		html.style.paddingRight = '';
 		behind.forEach(function (el) {
 			el.inert = false;
 		});
 		html.classList.remove('pond-open', 'pond-hold');
-		unlock();
 		window.__pondOpened = true;
-		// Hide it rather than remove it: Svelte still owns this element, and pulling it out
-		// of the page leaves the whole home page behind when you open a project.
+		try {
+			sessionStorage.setItem('scene-seen', '1');
+		} catch (e) {}
+	}
+	function finish(focusId) {
 		root.hidden = true;
-		var h1 = document.getElementById('promise');
-		if (h1) {
-			h1.setAttribute('tabindex', '-1');
-			h1.focus({ preventScroll: true });
+		if (river) river.dispose();
+		river = null;
+		toTop();
+		var el = focusId && document.getElementById(focusId);
+		if (el) {
+			el.setAttribute('tabindex', '-1');
+			el.focus({ preventScroll: true });
 		}
 	}
-	function open() {
-		if (opening) return;
-		opening = true;
-		aimLetters();
-		root.classList.add('is-opening');
-		if (window.__pondSound) window.__pondSound.firstGesture();
-		if (pond && !reduced) {
-			pond.open();
-			setTimeout(function () {
-				html.classList.remove('pond-hold');
-				root.classList.add('is-fading');
-			}, 800);
-			setTimeout(finish, 2450);
-		} else {
-			// The still picture: the lotus brightens, then the scene fades softly into the first page.
-			setTimeout(function () {
-				html.classList.remove('pond-hold');
-				root.classList.add('is-fading');
-			}, reduced ? 120 : 420);
-			setTimeout(finish, reduced ? 800 : 1700);
-		}
-	}
-	function doSkip() {
-		if (opening) return;
-		opening = true;
-		html.classList.remove('pond-hold');
-		root.classList.add('is-fading', 'is-skip');
-		setTimeout(finish, 500);
+	// Fade the scene away and land on the first page.
+	function leave(ms, focusId, quick) {
+		if (done) return;
+		done = true;
+		release();
+		root.classList.add('is-fading');
+		if (quick) root.classList.add('is-skip');
+		setTimeout(function () {
+			finish(focusId);
+		}, reduced ? 50 : ms);
 	}
 	function onKey(e) {
-		if (e.key === 'Escape') doSkip();
+		if (e.key === 'Escape') leave(500, 'intro-title', true);
 	}
-	lotus.addEventListener('click', open);
-	skip.addEventListener('click', doSkip);
 	document.addEventListener('keydown', onKey);
-	stage.addEventListener('pointerdown', function () {
-		if (window.__pondSound) window.__pondSound.firstGesture();
+	skip.addEventListener('click', function () {
+		leave(500, 'intro-title', true);
 	});
-	['pointerenter', 'focus'].forEach(function (ev) {
-		lotus.addEventListener(ev, function () {
-			if (pond) pond.setHover(true);
+	next.addEventListener('click', function () {
+		leave(900, 'intro-title');
+	});
+	Array.prototype.forEach.call(root.querySelectorAll('[data-clue]'), function (go) {
+		var id = go.getAttribute('data-clue');
+		go.addEventListener('click', function (e) {
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+			if (id === 'about') return leave(900, 'intro-title');
+			if (id === 'resume') return leave(900, 'intro-title');
+			// My projects and My story open their own pages: the scene steps aside at once.
+			if (done) return;
+			done = true;
+			release();
+			finish(null);
 		});
 	});
-	['pointerleave', 'blur'].forEach(function (ev) {
-		lotus.addEventListener(ev, function () {
-			if (pond) pond.setHover(false);
-		});
-	});
-
-	function still(delay) {
-		root.classList.add('is-still');
-		setTimeout(function () {
-			root.classList.add('is-glow');
-		}, delay);
-	}
-	if (reduced) {
-		still(0);
-		return;
-	}
-	var gl = false;
-	try {
-		var c = document.createElement('canvas');
-		gl = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-	} catch (e) {
-		gl = false;
-	}
-	if (!gl || !window.__loadPond) {
-		still(1600);
-		return;
-	}
-	// The still picture comes first: the live scene's code and photos wait until it has
-	// arrived, so on a slow connection they don't compete with the first thing you see.
-	function goLive() {
-		window
-			.__loadPond()
-			.then(function (startPond) {
-				if (opening) return;
-				pond = startPond(stage, {
-					// tablets (iPad) get the full scene; only small screens get the light one
-					phone: window.innerWidth < 760 || (coarse && Math.min(screen.width, screen.height) < 600),
-					onFrame: function (r) {
-						live = true;
-						place(r);
-					},
-					onReady: function () {
-						root.classList.add('is-live');
-						setTimeout(function () {
-							if (poster) poster.setAttribute('hidden', '');
-						}, 1400);
-					},
-					onGlow: function () {
-						root.classList.add('is-glow');
-					},
-					onFail: function () {
-						live = false;
-						if (poster) poster.removeAttribute('hidden');
-						root.classList.remove('is-live');
-						placeFromPoster();
-						still(0);
-					}
-				});
-			})
-			.catch(function () {
-				still(1600);
-			});
-	}
-	if (poster && !poster.complete) {
-		poster.addEventListener('load', goLive, { once: true });
-		poster.addEventListener('error', goLive, { once: true });
-	} else {
-		goLive();
-	}
 }
 
 // The Adagio: silent at first; it fades in when the visitor turns it on, or on the first

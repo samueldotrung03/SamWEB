@@ -29,7 +29,11 @@
 		const d = window.__projDepth;
 		if (!toProject) window.__projDepth = 0;
 		else if (nav.type === 'popstate') window.__projDepth = d == null ? null : Math.max(0, d + (nav.delta ?? 0));
-		else if (!isProject(nav.from?.url)) window.__projDepth = 1;
+		else if (!isProject(nav.from?.url)) {
+			window.__projDepth = 1;
+			// Where the visit into project pages started (the list, or the home page).
+			window.__projFrom = nav.from?.url?.pathname ?? null;
+		}
 		else window.__projDepth = d == null ? null : d + 1;
 	}
 

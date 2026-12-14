@@ -12,8 +12,13 @@
 		<script>
 			(function (d) {
 				d.classList.add('js');
-				// Coming back to a section (a link with #) skips the opening scene.
-				if (location.hash && location.hash.length > 1) d.classList.add('pond-seen');
+				// Coming back to a section (a link with #), or a second visit to the home page
+				// in the same tab, skips the opening scene.
+				var seen = false;
+				try {
+					seen = sessionStorage.getItem('scene-seen') === '1';
+				} catch (e) {}
+				if (seen || (location.hash && location.hash.length > 1)) d.classList.add('pond-seen');
 			})(document.documentElement);
 			// If the site's code can't load (most often a file that a newer version of the site
 			// replaced a moment ago), reload once to get the new version. If it still can't,

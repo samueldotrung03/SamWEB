@@ -570,69 +570,6 @@ html.is-swiping [data-swipe-view] {
 	z-index: 16;
 }
 
-/* The first page's buttons and the top bar (src/lib/lead.js) */
-html.js.lead-docked [data-lead] .pill {
-	opacity: 0;
-	visibility: hidden;
-	transition:
-		opacity 0.35s var(--ease-soft),
-		visibility 0s linear 0.35s;
-}
-html.lead-flying [data-lead] .pill {
-	opacity: 0;
-	transition: none;
-}
-html.lead-swap [data-lead] .pill,
-html.lead-swap [data-nav] ul a,
-html.lead-swap [data-nav] .mail {
-	transition: none !important;
-}
-/* Back at the top after a long jump: the buttons rise softly into their row, one after another. */
-html.lead-settle [data-lead] li .pill {
-	animation: lead-rise 0.55s var(--ease-out) both;
-}
-html.lead-settle [data-lead] li:nth-child(2) .pill { animation-delay: 0.03s; }
-html.lead-settle [data-lead] li:nth-child(3) .pill { animation-delay: 0.06s; }
-html.lead-settle [data-lead] li:nth-child(4) .pill { animation-delay: 0.09s; }
-html.lead-settle [data-lead] li:nth-child(5) .pill { animation-delay: 0.12s; }
-html.lead-settle [data-lead] li:nth-child(6) .pill { animation-delay: 0.15s; }
-@keyframes lead-rise {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-/* The flying copies: a glass skin and a word, moved by transforms only. */
-.lead-clone {
-	position: fixed !important;
-	left: 0 !important;
-	top: 0 !important;
-	margin: 0 !important;
-	min-height: 0 !important;
-	z-index: 40;
-	pointer-events: none;
-	box-sizing: border-box;
-	white-space: nowrap;
-	transform-origin: 0 0;
-	will-change: transform, opacity;
-	animation: none !important;
-	transition: none !important;
-}
-.lead-word {
-	display: block;
-	line-height: 1;
-	padding: 0;
-	z-index: 41;
-}
-/* At the end the real links are already underneath; the copies just fade away. */
-.lead-clone.is-leaving {
-	opacity: 0 !important;
-	transition: opacity 0.22s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
-}
 section[tabindex='-1']:focus {
 	outline: none;
 }

@@ -4,20 +4,23 @@
 	import frame from '$lib/assets/study-frame.svg?raw';
 	import portrait from '$lib/assets/portrait.webp';
 
+	// On My story it sits inside the page's own column: no outer margins, its own id.
+	let { id = 'about', fig = about.fig, bare = false } = $props();
+
 	// His quote, split into words of letters. It starts in mirror writing; lib/mirror.js turns it to read and back.
 	const quote = `“${about.quote}”`;
 	const qwords = quote.split(' ');
 </script>
 
-<section class="about" id="about" aria-labelledby="about-title">
-	<div class="wrap grid">
+<section class="about" class:bare {id} aria-labelledby="{id}-title">
+	<div class={bare ? 'grid' : 'wrap grid'}>
 		<figure class="portrait" data-reveal="scale" data-breathe style="--amt: 0.06">
 			<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
 			<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" loading="lazy" />
 		</figure>
 		<div class="notes">
-			<p class="fig" data-reveal="wipe">{about.fig}</p>
-			<h2 class="h2" id="about-title" data-reveal style="--d: 80ms">{about.title}</h2>
+			<p class="fig" data-reveal="wipe">{fig}</p>
+			<h2 class="h2" id="{id}-title" data-reveal style="--d: 80ms">{about.title}</h2>
 			<p class="body" data-reveal style="--d: 160ms">{about.body}</p>
 			<div class="quote" data-reveal style="--d: 220ms">
 				<blockquote id="quote-text">
@@ -43,6 +46,9 @@
 <style>
 	.about {
 		padding: 112px 0;
+	}
+	.about.bare {
+		padding: 0;
 	}
 	.grid {
 		display: grid;

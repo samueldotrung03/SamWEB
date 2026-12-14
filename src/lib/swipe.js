@@ -17,7 +17,7 @@ export function initSwipe() {
 	var under = document.createElement('div');
 	under.className = 'swipe-under';
 	under.setAttribute('aria-hidden', 'true');
-	under.innerHTML = '<span>← All projects</span>';
+	under.innerHTML = '<span>← My projects</span>';
 	document.body.insertBefore(under, document.body.firstChild);
 
 	var x = 0;
@@ -191,19 +191,23 @@ export function initSwipe() {
 	window.addEventListener('touchend', onTouchEnd);
 	window.addEventListener('touchcancel', onTouchCancel);
 
-	// The back link returns to the very place you left on the home page, when you came
-	// from there: it steps back through history instead of opening the page again.
+	// The back link always leads to the all-projects page. When you came from there, it
+	// steps back through history instead, so the list is just as you left it (same group,
+	// same scroll). From anywhere else it opens the list, with the group you last picked.
 	function onBack(e) {
 		if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		var list = /\/projects\/(index\.html)?$/;
 		var d = window.__projDepth;
-		if (d == null) {
+		var from = window.__projFrom;
+		if (d == null || from == null) {
+			d = null;
 			try {
 				var r = document.referrer ? new URL(document.referrer) : null;
-				if (r && r.origin === location.origin && !/\/projects\//.test(r.pathname) && history.length > 1) d = 1;
+				if (r && r.origin === location.origin && list.test(r.pathname) && history.length > 1) d = 1;
 			} catch (err) {
 				d = null;
 			}
-		}
+		} else if (!list.test(from)) d = 0;
 		if (d > 0) {
 			e.preventDefault();
 			history.go(-d);
