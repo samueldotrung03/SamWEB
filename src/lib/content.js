@@ -86,10 +86,12 @@ export const projects = [
 		],
 		tags: ['Python', 'Claude', 'SQLite', 'Orbital mechanics'],
 		link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
-		plate: 'orbit',
+		plate: 'poster',
 		wide: true,
 		skills: ['Building with AI agents', 'Data analysis'],
 		page: {
+			why: 'Nemo was an amazing opportunity to learn swarm engineering.',
+			photos: ['nemoTeam', 'nemoTalk'],
 			what: 'Our team project for the Autonomous Space Program challenge in Space Race, a simulated world that every team shares. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade, with no person in the loop once it runs live. It uses more than one model: the CEO agent runs on Claude’s frontier model, and the CFO agent, which runs our Treasury, runs on Claude Fable 5.2.',
 			swarm: {
 				title: 'How the agent swarm runs',

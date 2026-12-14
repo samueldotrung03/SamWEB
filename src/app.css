@@ -561,9 +561,13 @@ html.is-swiping .swipe-under {
 	opacity: var(--swipe-p, 0);
 	transform: translateX(calc((var(--swipe-p, 0) - 1) * 24px));
 }
+/* No stacking layer at rest, so the top bar inside stays above the scroll-edge blur (z 15).
+   While a swipe moves the page, it lifts above the blur and the dimmed page under it. */
 [data-swipe-view] {
 	position: relative;
-	z-index: 1;
+}
+html.is-swiping [data-swipe-view] {
+	z-index: 16;
 }
 
 /* The first page's buttons and the top bar (src/lib/lead.js) */
@@ -690,7 +694,6 @@ section[tabindex='-1']:focus {
 html.scroll-y .scroll-edge-top {
 	opacity: 1;
 }
-html.at-end .scroll-edge-bottom,
 html.nav-jump {
 	scroll-behavior: auto;
 }
@@ -706,6 +709,7 @@ html.pond-open body {
 html.pond-open body {
 	touch-action: none;
 }
+html.at-end .scroll-edge-bottom,
 html.pond-open .scroll-edge {
 	opacity: 0;
 }

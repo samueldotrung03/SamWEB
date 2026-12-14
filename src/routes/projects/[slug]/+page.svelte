@@ -4,6 +4,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { projects, person, skills } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
+	import { photos } from '$lib/photos.js';
 	import { bearrokStack } from '$lib/content.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initSwipe } from '$lib/swipe.js';
@@ -150,6 +151,28 @@
 			</p>
 			{/if}
 		</section>
+
+		{#if p.page.photos}
+			<section class="gallery-wrap" aria-labelledby="photos-title">
+				<h2 class="fig" id="photos-title" data-reveal>At the hackathon</h2>
+				<ul class="gallery even photos">
+					{#each p.page.photos as k, n}
+						{@const ph = photos[k]}
+						<li data-reveal="scale" style="--d: {n * 80}ms">
+							<figure>
+								<div class="shot">
+									<picture>
+										<source type="image/webp" srcset={ph.webp} sizes="(min-width: 900px) 600px, 92vw" />
+										<img src={ph.src} srcset={ph.jpg} sizes="(min-width: 900px) 600px, 92vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async" />
+									</picture>
+								</div>
+								<figcaption>{ph.caption}</figcaption>
+							</figure>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		{#if p.page.screens.length}
 			<section class="gallery-wrap" aria-labelledby="screens-title">
@@ -437,6 +460,9 @@
 		border: 1px solid var(--border);
 		background: var(--surface);
 		box-shadow: 0 24px 60px -36px rgba(61, 45, 28, 0.4);
+	}
+	.shot picture {
+		display: block;
 	}
 	.shot img {
 		width: 100%;
