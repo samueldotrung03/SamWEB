@@ -357,9 +357,16 @@ export function initLead() {
 	docked = row.getBoundingClientRect().top < limit();
 	html.classList.toggle('lead-docked', docked);
 	if (window.scrollY > 8) html.classList.add('has-scrolled');
-	window.addEventListener('scroll', onScroll, { passive: true });
-	window.addEventListener('resize', function () {
+	function onResize() {
 		clear();
 		evaluate();
-	});
+	}
+	window.addEventListener('scroll', onScroll, { passive: true });
+	window.addEventListener('resize', onResize);
+	// Leaving the home page: stop listening, so a later visit doesn't leave an old copy
+	// of this script steering the bar from a page that is gone.
+	return function () {
+		window.removeEventListener('scroll', onScroll);
+		window.removeEventListener('resize', onResize);
+	};
 }

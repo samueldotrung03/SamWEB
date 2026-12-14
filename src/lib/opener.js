@@ -209,38 +209,48 @@ export function initOpener() {
 		still(1600);
 		return;
 	}
-	window
-		.__loadPond()
-		.then(function (startPond) {
-			if (opening) return;
-			pond = startPond(stage, {
-				// tablets (iPad) get the full scene; only small screens get the light one
-				phone: window.innerWidth < 760 || (coarse && Math.min(screen.width, screen.height) < 600),
-				onFrame: function (r) {
-					live = true;
-					place(r);
-				},
-				onReady: function () {
-					root.classList.add('is-live');
-					setTimeout(function () {
-						if (poster) poster.setAttribute('hidden', '');
-					}, 1400);
-				},
-				onGlow: function () {
-					root.classList.add('is-glow');
-				},
-				onFail: function () {
-					live = false;
-					if (poster) poster.removeAttribute('hidden');
-					root.classList.remove('is-live');
-					placeFromPoster();
-					still(0);
-				}
+	// The still picture comes first: the live scene's code and photos wait until it has
+	// arrived, so on a slow connection they don't compete with the first thing you see.
+	function goLive() {
+		window
+			.__loadPond()
+			.then(function (startPond) {
+				if (opening) return;
+				pond = startPond(stage, {
+					// tablets (iPad) get the full scene; only small screens get the light one
+					phone: window.innerWidth < 760 || (coarse && Math.min(screen.width, screen.height) < 600),
+					onFrame: function (r) {
+						live = true;
+						place(r);
+					},
+					onReady: function () {
+						root.classList.add('is-live');
+						setTimeout(function () {
+							if (poster) poster.setAttribute('hidden', '');
+						}, 1400);
+					},
+					onGlow: function () {
+						root.classList.add('is-glow');
+					},
+					onFail: function () {
+						live = false;
+						if (poster) poster.removeAttribute('hidden');
+						root.classList.remove('is-live');
+						placeFromPoster();
+						still(0);
+					}
+				});
+			})
+			.catch(function () {
+				still(1600);
 			});
-		})
-		.catch(function () {
-			still(1600);
-		});
+	}
+	if (poster && !poster.complete) {
+		poster.addEventListener('load', goLive, { once: true });
+		poster.addEventListener('error', goLive, { once: true });
+	} else {
+		goLive();
+	}
 }
 
 // The Adagio: silent at first; it fades in when the visitor turns it on, or on the first

@@ -11,6 +11,29 @@
 				// Coming back to a section (a link with #) skips the opening scene.
 				if (location.hash && location.hash.length > 1) d.classList.add('pond-seen');
 			})(document.documentElement);
+			// If the site's code can't load (most often a file that a newer version of the site
+			// replaced a moment ago), reload once to get the new version. If it still can't,
+			// show the plain page rather than an opening picture whose buttons do nothing.
+			(function (d) {
+				function failed() {
+					if (window.__siteUp) return;
+					var k = 'site-retry';
+					var t = 0;
+					try {
+						t = +sessionStorage.getItem(k) || 0;
+						if (Date.now() - t > 60000) {
+							sessionStorage.setItem(k, String(Date.now()));
+							location.reload();
+							return;
+						}
+					} catch (e) {}
+					d.classList.remove('js', 'pond-open', 'pond-hold', 'motion');
+				}
+				addEventListener('unhandledrejection', function (e) {
+					var m = String((e.reason && e.reason.message) || e.reason || '');
+					if (/dynamically imported module|Importing a module script failed|Load failed|Failed to fetch/i.test(m)) failed();
+				});
+			})(document.documentElement);
 			// The plain-HTML preview moves between separate pages. Give those page changes the
 			// same direction as the site: into a project slides in from the right, back slides out.
 			(function (d) {

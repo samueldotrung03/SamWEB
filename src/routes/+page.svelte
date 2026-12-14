@@ -22,10 +22,9 @@
 		window.__loadPond = () => import('$lib/pond/pond.js').then((m) => m.startPond);
 		initSound();
 		initOpener();
-		initMotion();
-		initMirror();
-		initAtelier();
-		initLead();
+		const stops = [initMotion(), initMirror(), initAtelier(), initLead()];
+		// Leaving for a project page: stop this page's scroll and resize listeners.
+		return () => stops.forEach((f) => typeof f === 'function' && f());
 	});
 
 	// Used only by the single-file preview, which ships without the Svelte runtime.

@@ -29,13 +29,21 @@
 	});
 
 	let swipe = null;
+	let stopMotion = null;
 	onMount(() => {
-		initMotion();
 		swipe = initSwipe();
-		return () => swipe?.destroy();
+		return () => {
+			stopMotion?.();
+			swipe?.destroy();
+		};
 	});
-	// Moving to the next project keeps this page; put the swipe back at rest.
-	afterNavigate(() => swipe?.reset());
+	// Runs on arrival, and again when Next project moves to another project: that keeps this
+	// page but draws new sections, so the motion code starts over and watches them too.
+	// Also put the swipe back at rest.
+	afterNavigate(() => {
+		swipe?.reset();
+		stopMotion = initMotion();
+	});
 
 	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});<\/script>`;
 </script>

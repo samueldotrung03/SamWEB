@@ -15,6 +15,8 @@
 	// Safari's own swipe-back already animates the page; don't animate it a second time.
 	let uaSwiped = false;
 	onMount(() => {
+		// The site's code is running: app.html's load-failure fallback stands down.
+		window.__siteUp = true;
 		if (!isProject(location)) window.__projDepth = 0;
 		const onPop = (e) => (uaSwiped = !!e.hasUAVisualTransition);
 		window.addEventListener('popstate', onPop, true);

@@ -18,6 +18,7 @@ export function initAtelier() {
 	var W = 960;
 	var H = 600;
 	var frame = null;
+	var onMessage = null;
 
 	function look() {
 		return night && night.checked ? 'dark' : 'light';
@@ -109,9 +110,10 @@ export function initAtelier() {
 			shut();
 		});
 		// Escape pressed inside the prototype: the framed page asks the window to close.
-		window.addEventListener('message', function (e) {
+		onMessage = function (e) {
 			if (big && e.source === big.contentWindow && e.data && e.data.bearplansClose) shut();
-		});
+		};
+		window.addEventListener('message', onMessage);
 		dlg.addEventListener('close', function () {
 			document.documentElement.classList.remove('atelier-open');
 			opener.focus({ preventScroll: true });
@@ -141,4 +143,10 @@ export function initAtelier() {
 	} else {
 		load();
 	}
+	// Leaving the home page: stop listening for this page's window.
+	return function () {
+		window.removeEventListener('resize', fit);
+		if (onMessage) window.removeEventListener('message', onMessage);
+		if (io) io.disconnect();
+	};
 }

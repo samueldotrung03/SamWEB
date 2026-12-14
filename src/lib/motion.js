@@ -1,10 +1,22 @@
 // One small motion engine for the whole page.
 // It must stay self-contained (no imports, no outside variables): the single-file
 // preview ships it as plain text via initMotion.toString().
+// The site swaps pages without reloading, so each page starts its own run and stops the
+// last one. (It used to run once per visit: every page opened after the first kept its
+// sections invisible, because nothing was watching them scroll into view.)
+// Returns a function that stops this run.
 export function initMotion() {
 	var root = document.documentElement;
-	if (root.dataset.motion === 'on') return;
-	root.dataset.motion = 'on';
+	if (window.__motionStop) window.__motionStop();
+	var undo = [];
+	function stop() {
+		undo.forEach(function (f) {
+			f();
+		});
+		undo = [];
+		if (window.__motionStop === stop) window.__motionStop = null;
+	}
+	window.__motionStop = stop;
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -46,9 +58,12 @@ export function initMotion() {
 		});
 	}
 	window.addEventListener('scroll', onScroll, { passive: true });
+	undo.push(function () {
+		window.removeEventListener('scroll', onScroll);
+	});
 	onScroll();
 
-	if (!('IntersectionObserver' in window)) return;
+	if (!('IntersectionObserver' in window)) return stop;
 
 	// Nav: mark the section in view, so the underline slides to it.
 	var links = Array.prototype.slice.call(document.querySelectorAll('.nav ul a[href^="#"]'));
@@ -64,12 +79,15 @@ export function initMotion() {
 		},
 		{ rootMargin: '-45% 0px -50% 0px' }
 	);
+	undo.push(function () {
+		spy.disconnect();
+	});
 	links.forEach(function (a) {
 		var s = document.getElementById(a.getAttribute('href').slice(1));
 		if (s) spy.observe(s);
 	});
 
-	if (reduce) return;
+	if (reduce) return stop;
 
 	// Count a number up from zero the first time it scrolls into view.
 	function countUp(el) {
@@ -106,15 +124,21 @@ export function initMotion() {
 		},
 		{ rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
 	);
+	undo.push(function () {
+		io.disconnect();
+	});
 	document.querySelectorAll('[data-reveal]').forEach(function (el) {
 		io.observe(el);
 	});
 	breathers = Array.prototype.slice.call(document.querySelectorAll('[data-breathe]'));
 	window.addEventListener('resize', onScroll, { passive: true });
+	undo.push(function () {
+		window.removeEventListener('resize', onScroll);
+	});
 	onScroll();
 
 	// A gentle tilt that follows the pointer, on screens with a mouse only.
-	if (!finePointer) return;
+	if (!finePointer) return stop;
 	document.querySelectorAll('[data-tilt]').forEach(function (el) {
 		var frame = 0;
 		el.addEventListener('pointermove', function (ev) {
@@ -133,4 +157,5 @@ export function initMotion() {
 			el.style.setProperty('--ry', '0deg');
 		});
 	});
+	return stop;
 }

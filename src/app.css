@@ -638,8 +638,9 @@ section[tabindex='-1']:focus {
 }
 
 /* Scroll edges: a soft blur and a faint wash of the canvas at the top and bottom of the
-   screen, stronger at the very edge and gone a short way in. Two blur layers make the
-   blur grow gradually instead of starting at a hard line. */
+   screen, stronger at the very edge and gone a short way in. One blur layer, faded out by
+   its mask: a second, stronger layer made scrolling stutter (about one frame in four
+   dropped in tests), because every blur is redrawn on each frame the page moves. */
 .scroll-edge {
 	position: fixed;
 	left: 0;
@@ -648,8 +649,7 @@ section[tabindex='-1']:focus {
 	pointer-events: none;
 	transition: opacity 0.5s var(--ease-soft);
 }
-.scroll-edge::before,
-.scroll-edge::after {
+.scroll-edge::before {
 	content: '';
 	position: absolute;
 	inset: 0;
@@ -667,28 +667,16 @@ section[tabindex='-1']:focus {
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
 	.scroll-edge::before {
-		-webkit-backdrop-filter: blur(2px);
-		backdrop-filter: blur(2px);
-	}
-	.scroll-edge::after {
-		-webkit-backdrop-filter: blur(7px);
-		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(5px);
+		backdrop-filter: blur(5px);
 	}
 	.scroll-edge-top::before {
-		-webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
-		mask-image: linear-gradient(to bottom, #000 35%, transparent);
-	}
-	.scroll-edge-top::after {
-		-webkit-mask-image: linear-gradient(to bottom, #000, transparent 55%);
-		mask-image: linear-gradient(to bottom, #000, transparent 55%);
+		-webkit-mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.55) 40%, transparent);
+		mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.55) 40%, transparent);
 	}
 	.scroll-edge-bottom::before {
-		-webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
-		mask-image: linear-gradient(to top, #000 35%, transparent);
-	}
-	.scroll-edge-bottom::after {
-		-webkit-mask-image: linear-gradient(to top, #000, transparent 55%);
-		mask-image: linear-gradient(to top, #000, transparent 55%);
+		-webkit-mask-image: linear-gradient(to top, #000, rgb(0 0 0 / 0.55) 40%, transparent);
+		mask-image: linear-gradient(to top, #000, rgb(0 0 0 / 0.55) 40%, transparent);
 	}
 }
 html.scroll-y .scroll-edge-top {
@@ -714,8 +702,7 @@ html.pond-open .scroll-edge {
 	opacity: 0;
 }
 @media (prefers-reduced-transparency: reduce) {
-	.scroll-edge::before,
-	.scroll-edge::after {
+	.scroll-edge::before {
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
