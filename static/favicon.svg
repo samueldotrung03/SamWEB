@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <radialGradient id="bg-16b" cx="50%" cy="38%" r="74%">
+      <stop offset="0%" stop-color="#FFFEFA"/><stop offset="62%" stop-color="#F7F1E5"/><stop offset="100%" stop-color="#EAE0CE"/>
+    </radialGradient>
+    <linearGradient id="rim-16b" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B88728" stop-opacity="0.82"/><stop offset="50%" stop-color="#8B631B" stop-opacity="0.48"/><stop offset="100%" stop-color="#9E711F" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="agold-16b" x1="84" y1="24" x2="172" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFB252"/><stop offset="44%" stop-color="#B58425"/><stop offset="82%" stop-color="#7D5611"/><stop offset="100%" stop-color="#593B08"/>
+    </linearGradient>
+    <radialGradient id="blush-16b" cx="128" cy="134" r="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF4E8"/><stop offset="54%" stop-color="#F7EBD2"/><stop offset="86%" stop-color="#EED194"/><stop offset="100%" stop-color="#DFB45B"/>
+    </radialGradient>
+    <radialGradient id="abullion-16b" cx="128" cy="134" r="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E4A0E"/><stop offset="28%" stop-color="#B58426"/><stop offset="68%" stop-color="#E6BF69"/><stop offset="100%" stop-color="#FBE8B4"/>
+    </radialGradient>
+  </defs>
+  <g class="badge-frame">
+    <rect x="0" y="0" width="256" height="256" rx="58" fill="url(#bg-16b)"/>
+    <rect x="1.5" y="1.5" width="253" height="253" rx="57" fill="none" stroke="url(#rim-16b)" stroke-width="6"/>
+    
+  </g>
+  <g transform="translate(0, 9)">
+    <path d="M 36 158 A 98.06 98.06 0 1 1 220 158 A 94.77 94.77 0 1 0 36 158 Z" fill="url(#agold-16b)"/>
+    <g transform="translate(128, 128) scale(1.04) translate(-128, -124)">
+      <path d="M 128 134 C 101 144, 104 164, 128 180 C 152 164, 155 144, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 108 155, 86 160, 68 158 C 78 144, 98 136, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 148 155, 170 160, 188 158 C 178 144, 158 136, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 118 151, 104 158, 92 158 C 99 147, 110 139, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 138 151, 152 158, 164 158 C 157 147, 146 139, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 92 149, 58 144, 38 126 C 60 112, 90 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 164 149, 198 144, 218 126 C 196 112, 166 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 72 124, 54 100, 62 78 C 78 90, 94 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 184 124, 202 100, 194 78 C 178 90, 162 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 78 122, 71 84, 88 58 C 105 79, 108 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 178 122, 185 84, 168 58 C 151 79, 148 114, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 104 146, 78 146, 64 138 C 80 133, 102 132, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 152 146, 178 146, 192 138 C 176 133, 154 132, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 84 139, 56 122, 49 98 C 74 113, 100 125, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 172 139, 200 122, 207 98 C 182 113, 156 125, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 128 134 C 90 126, 101 76, 128 50 C 155 76, 166 126, 128 134 Z" fill="url(#agold-16b)" stroke="#FFFBF1" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
