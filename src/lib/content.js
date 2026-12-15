@@ -62,7 +62,7 @@ export const navLinks = [
 	{ id: 'about', label: 'About', href: '#about' },
 	{ id: 'projects', label: 'My projects', href: 'projects/' },
 	{ id: 'story', label: 'My story', href: 'story/' },
-	{ id: 'resume', label: 'My resume', href: 'resume.pdf', external: true }
+	{ id: 'resume', label: 'My resume', href: 'resume/' }
 ];
 
 export const about = {
@@ -103,7 +103,9 @@ export const projects = [
 		slug: 'nemo',
 		kind: 'Hackathon project',
 		date: 'Dec 2026',
-		line: 'A team of Claude agents runs a space company on its own, while plain code guards the money and the rockets.',
+		prefix: "Hackathon Finalist",
+		line: "Runs a space company with eight Claude agents, while plain code guards the money and the rockets.",
+		when: "One day, Dec 12, 2026",
 		filters: ['agents','team','hackathon'],
 		eyebrow: 'Team project · Hackathon · Dec 2026',
 		badge: 'Top 10 finalist',
@@ -123,7 +125,7 @@ export const projects = [
 		page: {
 			why: 'Nemo was an amazing opportunity to learn swarm engineering.',
 			photos: ['nemoTeam', 'nemoTalk'],
-			what: 'Our team project for the Autonomous Space Program challenge in Space Race, a simulated world that every team shares. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade, with no person in the loop once it runs live. It uses more than one model: the CEO agent runs on Claude’s frontier model, and the CFO agent, which runs our Treasury, runs on Claude Fable 5.2.',
+			what: 'Our team project for the Autonomous Space Program challenge at the Durable Intelligence hackathon. Nemo is a space company run by an organization of Claude agents. A CEO agent sets the budgets, and seven departments design rockets, launch them, run satellites and trade.',
 			swarm: {
 				title: 'How the agent swarm runs',
 				diagram: true,
@@ -155,7 +157,8 @@ export const projects = [
 				['20 to 60', 'game ticks between department meetings, sooner on an alert'],
 				['423', 'automated tests in the code']
 			],
-			trust: 'The rules that protect the money and the rockets are plain code, so no agent can talk its way past them. In the live match, our company reached its first orbit just as the test predicted, then put up a satellite that started earning.',
+			problem: {"lead": "In Space Race, a simulated world that every team shares, each company has to design rockets, launch them and earn money on its own, with no person steering once it runs live. A company run by AI agents can fail in three ways:", "points": [["An agent overspends", "One confident plan can spend the money the company needs to survive. Plain code prices every plan, keeps $500,000 in reserve and freezes big spending after losses."], ["A rocket fails in the live game", "A bad launch program wastes money and time that cannot come back. Every launch first flies 200 times in a local simulation."], ["Agents lose track of each other", "Eight agents acting at once can repeat or undo each other’s work. They all write to one shared board of memos, lessons and past decisions."]]},
+			decisions: ["The rules that protect the money and the rockets are plain code instead of prompts, so no agent can talk its way past them. Each department can only propose the actions it owns, so one agent’s mistake stays inside its own area. The CEO agent runs on Claude’s frontier model, and the CFO agent that runs the Treasury runs on Claude Fable 5.2.", "Every decision goes into one shared record, so we can audit it, rewind it and recover from a mistake. In the live match, our company reached its first orbit just as the test predicted, then put up a satellite that started earning."],
 			role: 'I refined the AI models and ran the test runs. I did the swarm engineering: I built the multi-model agent system around our decision-matrix agent. I made the agents keep improving inside the game by learning from their mistakes. They watch live data all the time to learn which actions make a profit, and they run the simulation before they act, so the risk stays low.',
 			screens: []
 		}
@@ -164,7 +167,9 @@ export const projects = [
 		slug: 'bearrok',
 		kind: 'Team project',
 		date: 'Nov 2026',
-		line: 'One feed for every chance a student might miss, found and checked by a team of AI agents.',
+		prefix: "Student Opportunities",
+		line: "Gathers internships, events, clubs, research and scholarships into one checked feed for each student.",
+		when: "Nov 2026",
 		filters: ['agents','team','design'],
 		eyebrow: 'Team project · Nov 2026',
 		title: 'BearRok',
@@ -179,7 +184,7 @@ export const projects = [
 		plate: 'roadmap',
 		skills: ['Building with AI agents', 'Front-end development', 'Product and interface design'],
 		page: {
-			what: 'A student hears about internships, events, clubs, research, scholarships and careers in different places. Deadlines live on organizer pages, and a closed posting is easy to miss. BearRok keeps one feed, one roadmap and one list of applications for that student.',
+			what: "BearRok keeps one feed, one roadmap toward a career goal and one list of applications for each student. A team of AI agents searches and reviews the postings, and plain code has the final say.",
 			how: [
 				['Plan', 'Plain code plans four search slots. A Master agent writes the brief and the focus.'],
 				['Search', 'Each search manager runs up to seven jobs. Scouts return the title and link of each lead.'],
@@ -197,7 +202,8 @@ export const projects = [
 				['52', 'sample postings in the offline demo catalog'],
 				['15', 'feed cards from one offline demo run, in about 29 seconds']
 			],
-			trust: 'Each live agent is one model call, checked against a schema. With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog, and the app says so with a Simulated agents badge.',
+			problem: {"lead": "A student hears about internships, events, clubs, research and scholarships in different places, and each deadline lives on the organizer’s own page. Keeping up by hand goes wrong in three ways:", "points": [["A closed posting still looks open", "The student spends time on a chance that is already gone. Code drops any card that is closed, expired or has no working link."], ["A deadline is wrong or made up", "A model can guess a date. A deadline is kept only when its words are found on the organizer’s page, and never when the date has passed."], ["The right chances get lost", "A long list hides the few that fit. A reviewer scores each match from 0 to 100, and anything under 30 is dropped."]]},
+			decisions: ["The Host that plans each search and keeps or drops each card is plain code, not a model, so the final say never rests on a model’s guess. Each live agent is one model call, checked against a schema, so a broken answer is caught before it reaches the feed.", "With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog. The app then shows a Simulated agents badge, so a demo is never mistaken for a live run."],
 			screens: ['feed', 'dashboard', 'roadmap', 'discovery', 'agents']
 		}
 	},
@@ -205,10 +211,13 @@ export const projects = [
 		slug: 'bearplans',
 		kind: 'Personal project',
 		date: 'Oct 2026',
-		line: 'A planner on your own laptop that helps you start a task, and grows a forest while you focus.',
+		prefix: "Study Planner",
+		line: "Plans your week and times each task on your own laptop, growing a tree for every focus session.",
+		when: "Oct to Nov 2026",
 		filters: ['personal','design'],
 		eyebrow: 'Personal project · 2026',
 		title: 'BearPlans',
+		team: 'Me',
 		question: 'Can a planner help me start, not just list?',
 		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
 		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
@@ -239,7 +248,8 @@ export const projects = [
 				['155', 'dated review records'],
 				['10 of 15', 'roadmap milestones built, 2 more in part']
 			],
-			trust: 'Finishing a timer never completes a task for you. A task with subtasks is done only when every subtask is.',
+			problem: {"lead": "A to-do list shows what is due, but it does not help you start, and the time you really put in is easy to lose. BearPlans is built against three common failures:", "points": [["Planning without starting", "The plan stays on paper. Any task can start a countdown, and each countdown grows a tree for your forest."], ["Focus time that disappears", "A crash or a restart can erase a running timer. Checkpoints save the countdown, and after a restart only confirmed time counts."], ["Progress that is not real", "Finishing a timer can look like finishing the work. A timer never completes a task for you, and a task with subtasks is done only when every subtask is."]]},
+			decisions: ["Everything is stored on your own laptop, and the core works offline without AI or any account, so a lost connection never stops your planning. The day you plan a task is kept apart from its due date, so moving work never changes a real deadline.", "The built-in assistant shows each change as a card, and nothing changes until you press Apply, with Undo after. Coins and trees reward the time you spend, and a pause or a missed day never costs you anything."],
 			// Real screens: the app itself run locally with demo data and no AI model (Dec 13). The Atelier design below stays a labeled concept.
 			screens: ['plannerWeek', 'plannerToday', 'plannerTrack', 'plannerForest'],
 			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects'],
@@ -253,10 +263,13 @@ export const projects = [
 		slug: 'infiniteloop',
 		kind: 'Personal project',
 		date: 'Nov 2026',
-		line: 'A desktop workbench where Claude leads up to six Grok coding agents, and nothing merges without your approval.',
+		prefix: "Developer Tool",
+		line: "Splits coding work across up to six Grok agents under Claude, and merges nothing without your approval.",
+		when: "Nov 2026",
 		filters: ['agents','personal'],
 		eyebrow: 'Personal project · Nov 2026',
 		title: 'InfiniteLoop',
+		team: 'Me',
 		question: 'Can one model run a small team of coding agents safely?',
 		summary: 'A desktop workbench where Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree. Nothing merges until the checks pass and you approve.',
 		stats: [
@@ -285,7 +298,8 @@ export const projects = [
 				['98%', 'of hidden tests passed by accepted runs'],
 				['3', 'retries before a rate-limited worker is retired']
 			],
-			trust: 'The desktop app is built on the open-source Agent Orchestrator, and the model calls go through PydanticAI. The repository is private, so there is no public link yet.',
+			problem: {"lead": "Running several AI coding agents at once is fast, but they can step on each other’s files and leave changes that no one checked. InfiniteLoop guards against three failures:", "points": [["Agents edit the same files", "Each Grok worker owns an exact set of files and works in its own Git worktree. A change outside its files is refused."], ["Unchecked code lands", "Every change runs the checks you approved, then Claude reviews the combined diff. Nothing reaches your project until you merge it yourself."], ["A worker runs out of quota mid-task", "Each worker has its own budget. When one stops, the manager writes a hand-off note and another worker takes over the task."]]},
+			decisions: ["You approve the brief’s scope and its exact commands before any worker runs, and commands that workers propose are never run, so nothing runs that you did not see. Accepted work stays on its own branch as a patch, so your project changes only when you merge it.", "The desktop app is built on the open-source Agent Orchestrator, and the model calls go through PydanticAI instead of custom code. The repository is private, so there is no public link yet."],
 			screens: []
 		}
 	},
@@ -293,10 +307,13 @@ export const projects = [
 		slug: 'resume-evidence-audit',
 		kind: 'AI skill',
 		date: 'Oct 2026',
-		line: 'An AI skill that checks whether a resume shows real evidence for what a job asks for.',
+		prefix: "AI Skill",
+		line: "Checks whether a resume shows real evidence for each thing a job description asks for.",
+		when: "Oct 2026",
 		filters: ['agents','personal','research'],
 		eyebrow: 'AI skill · 2026',
 		title: 'Resume Evidence Audit',
+		team: 'Me',
 		question: 'Does a resume actually show what the job asks for?',
 		summary: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100 checks across nine scored areas, in English and Vietnamese. Shared on Threads, where the posts drew 7,000 views.',
 		stats: [
@@ -325,7 +342,8 @@ export const projects = [
 				['5', 'groups each job description is split into'],
 				['2', 'languages: English and Vietnamese']
 			],
-			trust: 'Polished wording cannot hide missing evidence, and a formatting problem is never counted as a missing qualification. It works in English and Vietnamese.',
+			problem: {"lead": "Many applicants spend months reworking a resume’s wording and layout without knowing whether it shows what one job asks for. A resume review can go wrong in three ways:", "points": [["Polish hides missing evidence", "Smooth wording can cover a requirement the resume never shows. Each requirement is matched to the exact line that supports it, or marked as missing."], ["A format problem looks like a missing skill", "If a section cannot be read correctly, a skill seems to be absent. Document problems are kept apart from qualification gaps."], ["Choices become demands", "A job that asks for “Python or R” can be read as asking for both. The audit keeps them as one group with two options."]]},
+			decisions: ["The audit keeps three questions apart: can the document be read, does it show evidence for each requirement, and does it explain that evidence well. That way, polished wording cannot hide missing evidence, and a formatting problem is never counted as a missing qualification.", "The AI reads the documents, while a small Python tool only checks the rubric IDs and adds up the scores, so every number comes from a recorded observation. Facts the AI could not confirm stay apart from the edits you can use. It works in English and Vietnamese."],
 			screens: ['auditSheet']
 		}
 	}
@@ -355,13 +373,8 @@ export const story = {
 		['leadership', 'Leadership'],
 		['certificates', 'Certificates']
 	],
-	highlights: [
-		['Dec 2026', 'Top 10 finalist at the Durable Intelligence hackathon, hosted with Anthropic and Microsoft, with Nemo'],
-		['2026', 'Selected to co-present institutional research at the RP Group California Conference'],
-		['2026', '$9,750 in scholarships across three awards, 32nd of 495 recipients by total amount'],
-		['2026', 'Associate Degree in Mathematics from Orange Coast College, 3.9 GPA'],
-		['2026', 'Resume Evidence Audit shared on Threads, where the posts drew 7,000 views']
-	],
+	// Two photos he sent (Dec 15), left then right; captions live in photos.js.
+	highlights: ['honorsNight', 'rpGroup'],
 	leadership: [
 		{
 			when: 'May 2025 – May 2026',
@@ -497,4 +510,85 @@ export const design = {
 		nightAlt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass over a dark page, with lighter lapis Start buttons'
 	},
 	link: 'See BearPlans'
+};
+
+// My resume page (/resume/): the same words as static/resume.pdf, line for line, so people can scan it here.
+// Contact is his email, LinkedIn and GitHub only. No phone number and no home address, ever.
+export const resume = {
+	title: 'My resume',
+	lede: 'The same resume as the PDF, laid out to scan on screen.',
+	download: 'Download PDF',
+	file: 'Samuel-Do-Resume.pdf',
+	education: [
+		{
+			school: 'University of California, Berkeley',
+			place: 'Berkeley, CA',
+			lines: [['Bachelor of Arts in Cognitive Science | Minor: Data Science', 'Expected graduation: 2028']]
+		},
+		{
+			school: 'Orange Coast College',
+			place: 'Costa Mesa, CA',
+			lines: [
+				['Associate Degree in Mathematics | GPA: 3.9', ''],
+				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded, 2026', '2026']
+			]
+		}
+	],
+	experience: [
+		{
+			title: 'Institutional Research Intern',
+			when: '10/2025 – 07/2026',
+			org: 'The Office of Institutional Effectiveness, Orange Coast College',
+			points: [
+				'Built the team’s primary Power BI dashboard, integrating Excel files and SQL-sourced cloud data to support student equity reporting for the President’s Office and Chancellor’s Office.',
+				'Collaborated with a senior researcher to address ethnicity-reporting challenges, creating a separate table and linking three datasets so percentage measures updated consistently with Power BI dashboard filters.',
+				'Authored dashboard documentation that enabled senior staff to evaluate, maintain, and extend the reporting system independently.',
+				'Selected to co-present institutional research findings at the RP Group California Conference 2026.'
+			]
+		},
+		{
+			title: 'Student Assistant',
+			when: '06/2025 – 07/2026',
+			org: 'Pirate Cove, Orange Coast College',
+			points: [
+				'Collaborated with a team of 10 student coordinators to support students by distributing resources and helping maintain an inclusive study environment.'
+			]
+		}
+	],
+	leadership: [
+		{
+			title: 'VP of Marketing',
+			when: '05/2025 – 05/2026',
+			org: 'Iota Xi Honor Society, Orange Coast College',
+			points: [
+				'Designed an outreach campaign and coordinated cross-departmental promotion for an inaugural hackathon, helping the team attract more than 120 applications and nearly 100 attendees.',
+				'Engaged school board members to seek sponsorship support and event collaboration, while coordinating event logistics with cross-departmental teams.'
+			]
+		}
+	],
+	projects: [
+		{
+			title: 'Resume Evaluation Plugins',
+			org: 'Applied AI Skills | GitHub',
+			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
+			points: [
+				'Developed AI-powered resume-evaluation plugins to help undergraduate students assess alignment with target roles and identify gaps in experience, presentation, and positioning.',
+				'Synthesized ATS guidance and resume-screening research into a 100-point, role-specific evaluation framework, applying 100+ checks across nine categories to generate tailored revision priorities.',
+				'Promoted the plugins to Berkeley students and Vietnamese undergraduate communities through Threads, generating 7,000 post views; recorded 20+ GitHub clones and shared materials through Google Drive for nontechnical access.'
+			]
+		}
+	],
+	certifications: [
+		'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)',
+		'AI Foundation (CodePath, 2026)',
+		'SQL for Business Analysts (DataCamp, 2026)',
+		'Google Advanced Data Analytics (Google, 2025)',
+		'Data Analyst Associate (DataCamp, 2025)'
+	],
+	skills: [
+		['Programming', 'Python, SQL'],
+		['Tools & Platforms', 'Git, Power BI, Notion, Canva, Vercel'],
+		['AI/LLM', 'Claude Code, Claude API, Gemini API'],
+		['Business', 'Microsoft Office, Google Workspace, Stakeholder communication, documentation']
+	]
 };

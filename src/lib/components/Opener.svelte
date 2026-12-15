@@ -6,13 +6,18 @@
 	import plate2 from '$lib/assets/scene/plate-2x.webp';
 	import fish1 from '$lib/assets/scene/swordfish-1x.webp';
 	import fish2 from '$lib/assets/scene/swordfish-2x.webp';
+	// The man, cut from the same photo so he can move (src/lib/opener/angler.js). The photo
+	// above has had him and his rod painted out; at rest these pieces sit where he stood.
+	import manBody from '$lib/assets/scene/man-body.webp';
+	import manLegL from '$lib/assets/scene/man-legL.webp';
+	import manLegR from '$lib/assets/scene/man-legR.webp';
 	// For the live water (src/lib/opener/river.js): red = depth, green = where the water is.
 	import maps from '$lib/assets/scene/maps.png';
 
 	// The phase is set by src/lib/opener.js; it starts at loading. (Kept as a value, not plain
 	// text, so the styles for the later phases are kept.)
 	let phase = 'loading';
-	const href = { projects: `${base}/projects/`, story: `${base}/story/`, resume: `${base}/resume.pdf` };
+	const href = { projects: `${base}/projects/`, story: `${base}/story/`, resume: `${base}/resume/` };
 </script>
 
 <div class="opener" data-opener data-phase={phase} role="region" aria-label={opener.label}>
@@ -31,6 +36,19 @@
 			<div class="op-mist"><i></i><i></i><i></i></div>
 			<svg class="op-lines" viewBox="0 0 1536 864" preserveAspectRatio="none">
 				<clipPath id="op-above"><rect x="-30" y="-60" width="60" height="60" /></clipPath>
+				<radialGradient id="op-shade"><stop offset="0" stop-color="#1c2412" stop-opacity="0.55" /><stop offset="1" stop-color="#1c2412" stop-opacity="0" /></radialGradient>
+				<!-- The man: two legs, then the body with the drawn rod in his hand. -->
+				<g class="op-man">
+					<ellipse class="op-shadow" cx="1176" cy="757" rx="40" ry="6" fill="url(#op-shade)" opacity="0.32" />
+					<image class="op-legL" href={manLegL} x="1126.0" y="548.0" width="57.0" height="216.0" preserveAspectRatio="none" />
+					<image class="op-legR" href={manLegR} x="1173.0" y="548.0" width="53.0" height="205.0" preserveAspectRatio="none" />
+					<g class="op-upper">
+						<path class="op-rod" d="M1093.3 480.6 Q910.1 343.5 706.9 238.2" />
+						<path class="op-rod-low" d="M1093.3 480.6 Q1001.7 412.1 905.1 351.5" />
+						<path class="op-cork" d="M1096.5 483.0 L1072.5 465.0" />
+						<image href={manBody} x="1069.0" y="323.0" width="174.0" height="251.0" preserveAspectRatio="none" />
+					</g>
+				</g>
 				<!-- The float, drawn here so it can rock, dip and leave with the line. -->
 				<g class="op-float" transform="translate(505.5 664)">
 					<g class="op-float-refl" transform="scale(1 -0.75)" opacity="0.32">
@@ -84,8 +102,7 @@
 			{#if c.id === 'about'}
 				<button type="button" class="op-pin glass" data-clue="about" style="--n: {n}">{c.label}</button>
 			{:else}
-				<a class="op-pin glass" data-clue={c.id} style="--n: {n}" href={href[c.id]} {...c.id === 'resume' ? { target: '_blank', rel: 'noopener' } : {}}
-					>{c.label}{#if c.id === 'resume'}<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span>{/if}</a
+				<a class="op-pin glass" data-clue={c.id} style="--n: {n}" href={href[c.id]}>{c.label}</a
 				>
 			{/if}
 		{/each}
@@ -342,6 +359,25 @@
 		height: 100%;
 		overflow: visible;
 		pointer-events: none;
+	}
+	/* The rod, drawn so it can bend: a thin dark blank, thicker toward the cork handle. */
+	.op-rod,
+	.op-rod-low,
+	.op-cork {
+		fill: none;
+		stroke-linecap: round;
+	}
+	.op-rod {
+		stroke: #1f2533;
+		stroke-width: 1.5;
+	}
+	.op-rod-low {
+		stroke: #1b2232;
+		stroke-width: 2.7;
+	}
+	.op-cork {
+		stroke: #8f6037;
+		stroke-width: 3.8;
 	}
 	.op-line {
 		fill: none;

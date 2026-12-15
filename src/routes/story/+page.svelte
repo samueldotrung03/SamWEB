@@ -5,6 +5,8 @@
 	import { story, skillGroups, experience, intro } from '$lib/content.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initMirror } from '$lib/mirror.js';
+	import { initToc } from '$lib/toc.js';
+	import { photos } from '$lib/photos.js';
 	import Nav from '$lib/components/Nav.svelte';
 	import About from '$lib/components/About.svelte';
 	import Close from '$lib/components/Close.svelte';
@@ -12,11 +14,11 @@
 	let stops = [];
 	afterNavigate(() => {
 		stops.forEach((f) => typeof f === 'function' && f());
-		stops = [initMotion(), initMirror()];
+		stops = [initMotion(), initMirror(), initToc()];
 	});
 	onMount(() => () => stops.forEach((f) => typeof f === 'function' && f()));
 
-	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initMirror.toString()});<\/script>`;
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initMirror.toString()});document.addEventListener('DOMContentLoaded', ${initToc.toString()});<\/script>`;
 </script>
 
 <svelte:head>
@@ -60,14 +62,22 @@
 
 				<section id="highlights" class="part" aria-labelledby="hl-title">
 					<h2 class="label" id="hl-title" data-reveal>Highlights</h2>
-					<ol class="rows">
-						{#each story.highlights as [when, what], n}
-							<li data-reveal style="--d: {n * 50}ms">
-								<p class="when">{when}</p>
-								<p class="what">{what}</p>
+					<ul class="photos">
+						{#each story.highlights as k, n}
+							{@const ph = photos[k]}
+							<li data-reveal="scale" style="--d: {n * 80}ms">
+								<figure>
+									<div class="shot">
+										<picture>
+											<source type="image/webp" srcset={ph.webp} sizes="(min-width: 1100px) 420px, (min-width: 601px) 45vw, 92vw" />
+											<img src={ph.src} srcset={ph.jpg} sizes="(min-width: 1100px) 420px, (min-width: 601px) 45vw, 92vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async" />
+										</picture>
+									</div>
+									<figcaption>{ph.caption}</figcaption>
+								</figure>
 							</li>
 						{/each}
-					</ol>
+					</ul>
 				</section>
 
 				<section id="experience" class="part" aria-labelledby="xp-title">
@@ -116,7 +126,7 @@
 
 				<nav class="pager" aria-label="Keep exploring">
 					<a href="{base}/#about"><span aria-hidden="true">←</span> Back</a>
-					<a href="{base}/resume.pdf" target="_blank" rel="noopener">{story.resume} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+					<a href="{base}/resume/">{story.resume}</a>
 					<a class="next" href="{base}/projects/">Next: {story.next} <span aria-hidden="true">→</span></a>
 				</nav>
 			</div>
@@ -181,6 +191,20 @@
 	.toc a:hover {
 		color: var(--lapis);
 		border-left-color: var(--lapis);
+	}
+	/* The part being read: lapis, underlined, with the side bar lit. Wide screens only (toc.js). */
+	.toc a:global([aria-current='location']) {
+		color: var(--lapis);
+		font-weight: 500;
+		border-left-color: var(--lapis);
+		text-decoration: underline;
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 5px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.toc a {
+			transition: color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+		}
 	}
 	.col {
 		display: grid;
@@ -251,6 +275,38 @@
 	.body {
 		margin-top: 8px;
 	}
+	.photos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	figure {
+		margin: 0;
+		display: grid;
+		gap: 10px;
+	}
+	.shot {
+		border-radius: 16px;
+		overflow: hidden;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		box-shadow: 0 24px 60px -36px rgba(61, 45, 28, 0.4);
+	}
+	.shot picture,
+	.shot img {
+		display: block;
+	}
+	.shot img {
+		width: 100%;
+		height: auto;
+	}
+	figcaption {
+		font-size: 14px;
+		color: var(--ink-muted);
+	}
 	.pager {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
@@ -287,7 +343,8 @@
 		}
 	}
 	@media (max-width: 600px) {
-		.groups {
+		.groups,
+		.photos {
 			grid-template-columns: 1fr;
 		}
 		.rows li {

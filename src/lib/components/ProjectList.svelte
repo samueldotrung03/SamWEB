@@ -1,7 +1,7 @@
 <script>
 	import { base } from '$app/paths';
 	import Plate from './Plate.svelte';
-	// One row per project, like Eric's list: its picture, a label and month, the name and one sentence.
+	// One row per project, like Eric's list: its picture, "Label: Name", the month and one sentence on what it does.
 	// Clicking the name (or anywhere on the row) opens the project's page.
 	let { items, filters = false } = $props();
 </script>
@@ -12,13 +12,8 @@
 			<article aria-labelledby="row-{p.slug}">
 				<div class="thumb"><Plate project={p} /></div>
 				<div class="words">
-					<p class="meta">
-						<span class="kind">{p.kind}</span>
-						<span class="dot" aria-hidden="true">·</span>
-						<time>{p.date}</time>
-						{#if p.badge}<span class="badge"><span aria-hidden="true">✦</span> {p.badge}</span>{/if}
-					</p>
-					<h3 id="row-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/">{p.title}</a></h3>
+					<h3 id="row-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/"><span class="kind">{p.prefix}:</span> {p.title}</a></h3>
+					<p class="meta"><time>{p.date}</time></p>
 					<p class="line">{p.line}</p>
 				</div>
 				<span class="go" aria-hidden="true">→</span>
@@ -79,15 +74,6 @@
 	}
 	.kind {
 		color: var(--sepia);
-		font-weight: 500;
-	}
-	.badge {
-		margin-left: 4px;
-		padding: 3px 10px;
-		border-radius: var(--r-control);
-		background: var(--lapis-tint);
-		color: var(--lapis);
-		font-size: 13px;
 		font-weight: 500;
 	}
 	h3 {

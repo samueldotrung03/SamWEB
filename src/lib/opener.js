@@ -82,6 +82,15 @@ export function initOpener() {
 	var FISH_AR = 975 / 1344;
 	var FLOAT = [505.5, 664]; // where the float meets the water
 	var river = null;
+	// The man on the bank: he panics at the bite and answers every press (opener/angler.js).
+	var angler = window.__createAngler ? window.__createAngler(root.querySelector('.op-lines')) : null;
+	function rodTip() {
+		if (!angler) return;
+		var tp = angler.tip();
+		TIP[0] = tp[0];
+		TIP[1] = tp[1];
+	}
+	rodTip();
 
 	function phase(p) {
 		root.setAttribute('data-phase', p);
@@ -110,6 +119,9 @@ export function initOpener() {
 		cam.style.width = view.w + 'px';
 		cam.style.height = view.h + 'px';
 		cam.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px)';
+	}
+	function narrow() {
+		return window.innerWidth / view.s < 1000;
 	}
 	function look(x) {
 		view.focus = x;
@@ -251,6 +263,10 @@ export function initOpener() {
 			prev = now;
 			t += dt;
 			floatStep(t, dt);
+			if (angler) {
+				angler.update(dt, t, { tension: tension, effort: effort || 0 });
+				rodTip();
+			}
 			var wind = Math.sin(t * 0.7) * 120 + Math.sin(t * 1.9) * 60;
 			lineStep(dt / 2, wind);
 			lineStep(dt / 2, wind);
@@ -410,9 +426,12 @@ export function initOpener() {
 		if (done) return;
 		look(560);
 		phase('bite');
+		if (angler) angler.startle();
 		later(function () {
 			if (done) return;
 			phase('reel');
+			// On a narrow screen the bobber and the man don't fit together: watch the man reel.
+			if (narrow()) look(1090);
 			say.textContent = reel.querySelector('.op-bite').textContent + ' ' + reel.querySelector('.op-how').textContent;
 			reelBtn.focus({ preventScroll: true });
 			drain();
@@ -454,6 +473,7 @@ export function initOpener() {
 			reel.classList.add('is-pulling');
 		}
 		effort = Math.min(1, effort + 0.085);
+		if (angler) angler.act();
 		show();
 		tension = Math.min(1, 0.35 + effort * 0.75);
 		tug = -3;
@@ -491,6 +511,8 @@ export function initOpener() {
 	// ---- 5. The catch: the swordfish leaves the water and stops in the sky. ----
 	function land() {
 		phase('caught');
+		if (angler) angler.win();
+		if (narrow()) look(560);
 		cancelAnimationFrame(raf);
 		say.textContent = '';
 		var to = fishSpot();
@@ -626,8 +648,7 @@ export function initOpener() {
 		go.addEventListener('click', function (e) {
 			if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
 			if (id === 'about') return leave(900, 'intro-title');
-			if (id === 'resume') return leave(900, 'intro-title');
-			// My projects and My story open their own pages: the scene steps aside at once.
+			// My projects, My story and My resume open their own pages: the scene steps aside at once.
 			if (done) return;
 			done = true;
 			release();

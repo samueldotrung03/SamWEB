@@ -20,6 +20,8 @@
 	const next = $derived(projects[(i + 1) % projects.length]);
 	const prev = $derived(projects[(i - 1 + projects.length) % projects.length]);
 	const team = $derived(p.eyebrow.startsWith('Team'));
+	// Eric's frame: Type, Team, Duration, Tools, Link. The type is the eyebrow without its date.
+	const type = $derived(p.eyebrow.replace(/\s*·\s*([A-Z][a-z]{2} )?\d{4}$/, ''));
 
 	// Captions and alt text for each screen, wherever they are written down.
 	const rok = Object.fromEntries(bearrokStack.screens.map((s) => [s.key, s]));
@@ -65,13 +67,14 @@
 		<p class="fig">Fig. 2.{i + 1} · {p.title}</p>
 		<h1>{p.title}</h1>
 		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
-		<p class="lede">{p.question}</p>
-		<dl class="meta" class:four={!!p.team}>
-			<div><dt class="eyebrow">Kind</dt><dd>{p.eyebrow}</dd></div>
+		<p class="lede">{p.line}</p>
+		<dl class="meta">
+			<div><dt class="eyebrow">Type</dt><dd>{type}</dd></div>
 			{#if p.team}<div><dt class="eyebrow">Team</dt><dd>{p.team}</dd></div>{/if}
-			<div><dt class="eyebrow">Built with</dt><dd>{p.tags.join(', ')}</dd></div>
+			<div><dt class="eyebrow">Duration</dt><dd>{p.when}</dd></div>
+			<div><dt class="eyebrow">Tools</dt><dd>{p.tags.join(', ')}</dd></div>
 			<div>
-				<dt class="eyebrow">Code</dt>
+				<dt class="eyebrow">Link</dt>
 				<dd>{#if p.link}<a href={p.link}>View on GitHub</a>{:else}{p.note}{/if}</dd>
 			</div>
 		</dl>
@@ -91,8 +94,29 @@
 
 	<div class="wrap body">
 		<section class="row" data-reveal>
-			<h2 class="fig">What it is</h2>
+			<h2 class="fig" id="overview">Overview</h2>
 			<p class="text">{p.page.what}</p>
+		</section>
+
+		<section class="row" data-reveal>
+			<h2 class="fig" id="problem">The problem</h2>
+			<div class="problem">
+				<p class="text">{p.page.problem.lead}</p>
+				<ul class="steps fails">
+					{#each p.page.problem.points as [name, text], n}
+						<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
+					{/each}
+				</ul>
+			</div>
+		</section>
+
+		<section class="row" data-reveal>
+			<h2 class="fig" id="how">How it works</h2>
+			<ol class="steps">
+				{#each p.page.how as [name, text], n}
+					<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
+				{/each}
+			</ol>
 		</section>
 
 		{#if p.page.swarm}
@@ -110,25 +134,14 @@
 			</section>
 		{/if}
 
-		<section class="row" data-reveal>
-			<h2 class="fig">Why it matters to me</h2>
-			{#if p.page.why}
-				<p class="text">{p.page.why}</p>
-			{:else}
-			<p class="text placeholder">
-				<span class="ph">For Samuel to write</span>
-				In your own words: why you built {p.title}, who it is for and what it means to you.
-			</p>
-			{/if}
-		</section>
+
+
 
 		<section class="row" data-reveal>
-			<h2 class="fig">How it works</h2>
-			<ol class="steps">
-				{#each p.page.how as [name, text], n}
-					<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
-				{/each}
-			</ol>
+			<h2 class="fig" id="decisions">Design decisions</h2>
+			<div class="text prose">
+				{#each p.page.decisions as para}<p>{para}</p>{/each}
+			</div>
 		</section>
 
 		{#if p.page.numbers}
@@ -142,10 +155,17 @@
 			</section>
 		{/if}
 
-		<aside class="row" data-reveal>
-			<h2 class="fig">Good to know</h2>
-			<p class="text note">{p.page.trust}</p>
-		</aside>
+		<section class="row" data-reveal>
+			<h2 class="fig">Why it matters to me</h2>
+			{#if p.page.why}
+				<p class="text">{p.page.why}</p>
+			{:else}
+			<p class="text placeholder">
+				<span class="ph">For Samuel to write</span>
+				In your own words: why you built {p.title}, who it is for and what it means to you.
+			</p>
+			{/if}
+		</section>
 
 		<section class="row" data-reveal>
 			<h2 class="fig">My role</h2>
@@ -268,9 +288,20 @@
 		margin: 12px 0 0;
 		max-width: 900px;
 	}
-	.meta.four {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+	.meta {
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 		max-width: 1080px;
+	}
+	.problem {
+		display: grid;
+		gap: 18px;
+	}
+	.prose {
+		display: grid;
+		gap: 14px;
+	}
+	.prose p {
+		margin: 0;
 	}
 	.meta div {
 		border-top: 1px solid var(--border);
@@ -433,6 +464,11 @@
 	.step {
 		font-weight: 600;
 	}
+	/* The problem: each failure reads as its name, then what goes wrong and what guards against it. */
+	.fails li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+	}
 	.swarm {
 		display: grid;
 		gap: 18px;
@@ -544,8 +580,7 @@
 		.intro {
 			padding-top: 32px;
 		}
-		.meta,
-		.meta.four {
+		.meta {
 			grid-template-columns: 1fr;
 			gap: 0;
 		}

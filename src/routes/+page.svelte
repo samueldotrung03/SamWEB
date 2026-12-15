@@ -11,11 +11,13 @@
 	import { initMotion } from '$lib/motion.js';
 	import { initAtelier } from '$lib/atelier.js';
 	import { initOpener, initSound } from '$lib/opener.js';
+	import { createAngler } from '$lib/opener/angler.js';
 
 	onMount(() => {
 		initSound();
 		// The live water for the opening scene loads in its own file, only when it runs.
 		window.__loadRiver = () => import('$lib/opener/river.js').then((m) => m.startRiver);
+		window.__createAngler = createAngler;
 		initOpener();
 		const stops = [initMotion(), initAtelier()];
 		// Leaving for a project page: stop this page's scroll and resize listeners.
@@ -27,6 +29,7 @@
 document.addEventListener('DOMContentLoaded', ${initMotion.toString()});
 document.addEventListener('DOMContentLoaded', ${initAtelier.toString()});
 document.addEventListener('DOMContentLoaded', ${initSound.toString()});
+window.__createAngler = ${createAngler.toString()};
 document.addEventListener('DOMContentLoaded', ${initOpener.toString()});
 <\/script>`;
 </script>

@@ -12,7 +12,7 @@
 <section class="intro" class:compact id="about" aria-labelledby="intro-title">
 	<div class="wrap">
 		{#if link}
-			<h2 class="label" data-reveal><a href="{base}/story/">{intro.heading} <span aria-hidden="true">→</span></a></h2>
+			<h2 class="label" data-reveal>{intro.heading}</h2>
 		{/if}
 		<div class="grid">
 			<figure class="portrait" data-reveal="scale">
@@ -56,18 +56,6 @@
 		font-size: clamp(32px, 2.4vw + 18px, 48px);
 		font-weight: 500;
 		letter-spacing: -0.02em;
-	}
-	.label a {
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.label a span {
-		display: inline-block;
-		color: var(--sepia);
-		transition: transform 0.35s var(--ease-out);
-	}
-	.label a:hover span {
-		transform: translateX(6px);
 	}
 	.grid {
 		display: grid;
