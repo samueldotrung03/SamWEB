@@ -5,7 +5,6 @@
 
 	const planDay = shots.atelierPlan;
 	const planNight = shots.atelierPlanNight;
-	const numerals = ['I', 'II', 'III', 'IV', 'V'];
 	const app = `${base}/bearplans-atelier/index.html`;
 </script>
 
@@ -14,27 +13,20 @@
 		<header class="head" data-reveal>
 			<p class="fig">{sections.design.fig}</p>
 			<h2 class="h2" id="design-title">{sections.design.title}</h2>
-			<p class="lede">{design.lede}</p>
+			<p class="lede">
+				{design.lede}
+				{design.hig.before}<a class="hig" href={design.hig.href} target="_blank" rel="noopener">{design.hig.word}<span class="sr-only"> (opens in a new tab)</span></a>{design.hig.after}
+			</p>
 		</header>
 
 		<div class="grid">
-			<ol class="rules">
-				{#each design.rules as [name, text], i}
-					<li data-reveal style="--d: {i * 70}ms">
-						<span class="num" aria-hidden="true">{numerals[i]}</span>
-						<div>
-							<h3>{name}</h3>
-							<p>{text}</p>
-						</div>
-					</li>
-				{/each}
-			</ol>
-
 			<!-- The Day and Night switch sits on top and works with no script: two radio buttons,
 			     and the window follows the checked one. lib/atelier.js loads the live prototype. -->
 			<figure class="main" data-reveal="scale">
-				<input class="sr-only" type="radio" name="atelier-look" id="look-day" checked />
-				<input class="sr-only" type="radio" name="atelier-look" id="look-night" />
+				<div class="look" role="radiogroup" aria-label={design.main.lookLabel}>
+					<input class="sr-only" type="radio" name="atelier-look" id="look-day" checked />
+					<input class="sr-only" type="radio" name="atelier-look" id="look-night" />
+				</div>
 				<div class="top">
 					<div class="seg glass" role="presentation">
 						<label for="look-day">{design.main.day}</label>
@@ -86,52 +78,33 @@
 	.design {
 		padding: 112px 0;
 	}
+	/* The heading and the prototype sit in the middle of the page. */
 	.head {
 		display: grid;
+		justify-items: center;
 		gap: 12px;
 		max-width: 760px;
-		margin-bottom: 48px;
+		margin: 0 auto 40px;
+		text-align: center;
 	}
 	.lede {
 		color: var(--ink-muted);
-		font-size: 18px;
+		font-size: 1.125rem;
 		max-width: 640px;
+	}
+	/* HIG links to Apple's guidelines: lapis, underlined, so it reads as a link. */
+	.hig {
+		color: var(--lapis);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		font-weight: 500;
+	}
+	.hig:hover {
+		text-decoration-thickness: 2px;
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: clamp(32px, 5vw, 72px);
-		align-items: start;
-	}
-	.rules {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 22px;
-	}
-	.rules li {
-		display: grid;
-		grid-template-columns: 44px minmax(0, 1fr);
-		gap: 8px;
-		padding-top: 18px;
-		border-top: 1px solid var(--border);
-	}
-	.num {
-		font-family: var(--hand);
-		font-style: italic;
-		color: var(--sepia);
-		font-size: 22px;
-		line-height: 1.2;
-	}
-	.rules h3 {
-		margin: 0 0 4px;
-		font-size: 18px;
-		font-weight: 600;
-	}
-	.rules p {
-		color: var(--ink-muted);
-		font-size: 16px;
+		justify-items: center;
 	}
 	figure {
 		margin: 0;
@@ -149,12 +122,11 @@
 	}
 	figcaption {
 		margin-top: 12px;
-		font-size: 16px;
+		font-size: 1rem;
 	}
 	.main {
-		max-width: 800px;
-		position: sticky;
-		top: 110px;
+		width: 100%;
+		max-width: 880px;
 		display: grid;
 		gap: 14px;
 	}
@@ -169,7 +141,7 @@
 		font-family: var(--hand);
 		font-style: italic;
 		color: var(--sepia);
-		font-size: 16px;
+		font-size: 1rem;
 	}
 	.win:not(.is-live) ~ figcaption .hint {
 		visibility: hidden;
@@ -186,7 +158,7 @@
 		align-items: center;
 		gap: 6px;
 		min-height: 44px;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		font-weight: 500;
 	}
 
@@ -230,7 +202,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		height: 48px;
+		height: 56px;
 		padding: 0 6px 0 16px;
 		border-bottom: 1px solid var(--border);
 		background: rgba(255, 255, 255, 0.85);
@@ -238,7 +210,7 @@
 	.dlg-title {
 		flex: 1;
 		text-align: center;
-		font-size: 13px;
+		font-size: 0.8125rem;
 		font-weight: 500;
 		color: var(--ink-muted);
 		white-space: nowrap;
@@ -248,8 +220,8 @@
 	.dlg-close {
 		display: grid;
 		place-items: center;
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		border: 1px solid transparent;
 		border-radius: var(--r-control);
 		background: transparent;
@@ -309,8 +281,8 @@
 	@media (max-width: 760px) {
 		/* Phones: nearly full screen, so the app stays usable. */
 		.app-dialog {
-			width: calc(100vw - 16px);
-			height: calc(100dvh - 24px);
+			width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+			height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 			min-width: 0;
 			min-height: 0;
 		}
@@ -359,7 +331,7 @@
 		flex: 1;
 		text-align: center;
 		margin-right: 39px;
-		font-size: 12px;
+		font-size: 0.75rem;
 		font-weight: 500;
 		color: var(--ink-muted);
 	}
@@ -380,10 +352,10 @@
 	.win-body .night {
 		opacity: 0;
 	}
-	#look-night:checked ~ .win .night {
+	.main:has(#look-night:checked) .win .night {
 		opacity: 1;
 	}
-	#look-night:checked ~ .win .day {
+	.main:has(#look-night:checked) .win .day {
 		opacity: 0;
 	}
 	.win-body :global(.win-app) {
@@ -412,9 +384,9 @@
 		display: grid;
 		place-items: center;
 		min-width: 88px;
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0 16px;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		font-weight: 500;
 		color: var(--ink-muted);
 		cursor: pointer;
@@ -434,37 +406,30 @@
 		box-shadow: 0 1px 2px rgba(29, 27, 24, 0.08), 0 6px 16px -8px rgba(61, 45, 28, 0.35);
 		transition: transform var(--dur-screen) var(--ease-out);
 	}
-	#look-day:checked ~ .top .seg label[for='look-day'],
-	#look-night:checked ~ .top .seg label[for='look-night'] {
+	.main:has(#look-day:checked) .top .seg label[for='look-day'],
+	.main:has(#look-night:checked) .top .seg label[for='look-night'] {
 		color: var(--ink);
 	}
-	#look-night:checked ~ .top .seg .lens {
+	.main:has(#look-night:checked) .top .seg .lens {
 		transform: translateX(100%);
 	}
-	#look-day:focus-visible ~ .top .seg label[for='look-day'],
-	#look-night:focus-visible ~ .top .seg label[for='look-night'] {
+	.main:has(#look-day:focus-visible) .top .seg label[for='look-day'],
+	.main:has(#look-night:focus-visible) .top .seg label[for='look-night'] {
 		outline: 2px solid var(--lapis);
 		outline-offset: 3px;
 	}
 
 	.more {
-		display: inline-flex;
+		display: flex;
+		justify-content: center;
+		width: fit-content;
 		align-items: center;
 		gap: 6px;
 		min-height: 44px;
-		margin-top: 24px;
+		margin: 24px auto 0;
 		font-weight: 500;
 	}
 
-	@media (max-width: 960px) {
-		.grid {
-			grid-template-columns: 1fr;
-		}
-		.main {
-			position: static;
-			grid-row: 1;
-		}
-	}
 	@media (max-width: 860px) {
 		.design {
 			padding: 80px 0;
@@ -474,6 +439,34 @@
 		.lens,
 		.win-body img {
 			transition: none;
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		/* The open prototype sits above the page, so it takes the brighter elevated color. */
+		.app-dialog::backdrop {
+			background: rgba(5, 7, 12, 0.55);
+		}
+		.dlg {
+			background: var(--elevated);
+			border-color: rgba(255, 255, 255, 0.1);
+			box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 0.8);
+		}
+		.dlg-bar {
+			background: rgba(36, 42, 53, 0.94);
+		}
+		.dlg-close:hover {
+			background: rgba(255, 255, 255, 0.08);
+		}
+		.win-bar {
+			background: rgba(30, 34, 44, 0.8);
+		}
+		.dot {
+			background: rgba(201, 167, 127, 0.35);
+		}
+		.lens {
+			background: linear-gradient(rgba(70, 78, 96, 0.95), rgba(52, 58, 72, 0.9));
+			border-color: rgba(255, 255, 255, 0.14);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
 		}
 	}
 </style>

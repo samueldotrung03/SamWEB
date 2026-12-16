@@ -31,7 +31,7 @@
 		gap: 20px;
 	}
 	h2 {
-		font-size: clamp(32px, 4.4vw, 48px);
+		font-size: clamp(2rem, 4.4vw, 3rem);
 		line-height: 1.08;
 		font-weight: 600;
 		letter-spacing: -0.03em;
@@ -39,7 +39,7 @@
 	}
 	.body {
 		color: var(--ink-muted);
-		font-size: 19px;
+		font-size: 1.1875rem;
 		max-width: 34em;
 	}
 	.actions {
@@ -57,7 +57,7 @@
 		margin-top: 96px;
 		padding-top: 22px;
 		border-top: 1px solid var(--border);
-		font-size: 13px;
+		font-size: 0.8125rem;
 		color: var(--ink-muted);
 	}
 	@media (max-width: 640px) {
@@ -65,7 +65,7 @@
 			padding: 72px 0 32px;
 		}
 		.body {
-			font-size: 17px;
+			font-size: 1.0625rem;
 		}
 		.foot {
 			margin-top: 64px;

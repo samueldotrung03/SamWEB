@@ -85,7 +85,7 @@
 		max-width: 680px;
 	}
 	.body {
-		font-size: 19px;
+		font-size: 1.1875rem;
 		color: var(--ink-muted);
 	}
 	.quote {
@@ -100,7 +100,7 @@
 		border-left: 1.5px solid var(--sepia-soft);
 		font-family: var(--hand);
 		font-style: italic;
-		font-size: 24px;
+		font-size: 1.5rem;
 		line-height: 1.35;
 		color: var(--ink);
 	}
@@ -130,17 +130,17 @@
 	}
 	.mirror-btn {
 		margin-left: 20px;
-		font: 500 12px/1 var(--sans);
+		font: 500 0.875rem/1 var(--sans);
 		color: var(--sepia);
 		background: transparent;
 		border: 1px solid var(--sepia-soft);
 		border-radius: var(--r-control);
 		padding: 8px 12px;
-		min-height: 32px;
+		min-height: 36px;
 		cursor: pointer;
 		transition:
 			background-color 0.25s var(--ease-soft),
-			transform 0.35s var(--ease-press);
+			transform 0.3s var(--ease-out);
 	}
 	.mirror-btn:hover {
 		background: rgba(139, 107, 74, 0.08);
@@ -173,7 +173,7 @@
 	}
 	dd {
 		margin: 0;
-		font-size: 15px;
+		font-size: 0.9375rem;
 	}
 	@media (max-width: 820px) {
 		.about {
@@ -186,10 +186,10 @@
 			width: min(260px, 72vw);
 		}
 		.body {
-			font-size: 17px;
+			font-size: 1.0625rem;
 		}
 		blockquote {
-			font-size: 21px;
+			font-size: 1.3125rem;
 		}
 		.facts {
 			grid-template-columns: 1fr;
@@ -199,6 +199,17 @@
 		.facts .wide {
 			grid-column: auto;
 			padding: 12px 0;
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		.portrait {
+			background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(160, 180, 230, 0.16), rgba(160, 180, 230, 0.06) 70%, transparent);
+		}
+		.photo {
+			filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+		}
+		.mirror-btn:hover {
+			background: rgba(201, 167, 127, 0.12);
 		}
 	}
 </style>

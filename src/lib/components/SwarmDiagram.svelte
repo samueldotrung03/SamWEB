@@ -170,7 +170,7 @@
 	.t-hub-s {
 		fill: var(--on-lapis);
 		opacity: 0.86;
-		font-size: 13px;
+		font-size: 14px;
 	}
 	.node {
 		fill: var(--canvas);
@@ -196,7 +196,7 @@
 	}
 	.t-node-s {
 		fill: var(--ink-muted);
-		font-size: 12.5px;
+		font-size: 14px;
 	}
 	.cfo-t {
 		fill: var(--lapis);

@@ -3,7 +3,7 @@
 	import Plate from './Plate.svelte';
 	// One row per project, like Eric's list: its picture, "Label: Name", the month and one sentence on what it does.
 	// Clicking the name (or anywhere on the row) opens the project's page.
-	let { items, filters = false } = $props();
+	let { items, filters = false, level = 3 } = $props();
 </script>
 
 <ol class="plist" data-plist>
@@ -12,7 +12,7 @@
 			<article aria-labelledby="row-{p.slug}">
 				<div class="thumb"><Plate project={p} /></div>
 				<div class="words">
-					<h3 id="row-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/"><span class="kind">{p.prefix}:</span> {p.title}</a></h3>
+					<svelte:element this={'h' + level} class="row-title" id="row-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/"><span class="kind">{p.prefix}:</span> {p.title}</a></svelte:element>
 					<p class="meta"><time>{p.date}</time></p>
 					<p class="line">{p.line}</p>
 				</div>
@@ -69,16 +69,17 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px 8px;
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--ink-muted);
 	}
 	.kind {
 		color: var(--sepia);
 		font-weight: 500;
 	}
-	h3 {
+	.row-title {
 		margin: 0;
-		font-size: clamp(22px, 1vw + 16px, 28px);
+		font-size: clamp(1.375rem, 1vw + 1rem, 1.75rem);
+		line-height: 1.15;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 	}
@@ -102,12 +103,12 @@
 	.line {
 		margin: 0;
 		color: var(--ink-muted);
-		font-size: 17px;
+		font-size: 1.0625rem;
 		line-height: 1.5;
 		max-width: 62ch;
 	}
 	.go {
-		font-size: 22px;
+		font-size: 1.375rem;
 		color: var(--sepia);
 		transition: transform 0.35s var(--ease-out), color 0.3s var(--ease-soft);
 	}
@@ -127,6 +128,11 @@
 		}
 		.go {
 			display: none;
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		article:hover {
+			background: rgb(255 255 255 / 0.05);
 		}
 	}
 </style>

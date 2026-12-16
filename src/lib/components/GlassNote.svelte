@@ -19,14 +19,14 @@
 		gap: 6px;
 	}
 	.value {
-		font-size: 26px;
+		font-size: 1.625rem;
 		line-height: 1.15;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		color: var(--ink);
 	}
 	.detail {
-		font-size: 15px;
+		font-size: 0.9375rem;
 		line-height: 1.5;
 		color: var(--ink-muted);
 	}
@@ -36,7 +36,7 @@
 		border-top: 1px solid rgba(139, 107, 74, 0.2);
 		font-family: var(--hand);
 		font-style: italic;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		color: var(--sepia);
 	}
 </style>

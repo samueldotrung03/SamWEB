@@ -70,9 +70,16 @@ export function initMotion() {
 	var spy = new IntersectionObserver(
 		function (entries) {
 			entries.forEach(function (e) {
-				if (!e.isIntersecting) return;
+				var mine = '#' + e.target.id;
+				if (!e.isIntersecting) {
+					// Leaving the section clears its mark, so nothing is marked between sections.
+					links.forEach(function (a) {
+						if (a.getAttribute('href') === mine) a.removeAttribute('aria-current');
+					});
+					return;
+				}
 				links.forEach(function (a) {
-					if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'location');
+					if (a.getAttribute('href') === mine) a.setAttribute('aria-current', 'location');
 					else a.removeAttribute('aria-current');
 				});
 			});
@@ -129,6 +136,19 @@ export function initMotion() {
 	});
 	document.querySelectorAll('[data-reveal]').forEach(function (el) {
 		io.observe(el);
+	});
+	// Keyboard focus never lands on something still hidden: show it at once.
+	function onFocus(e) {
+		var r = e.target.closest && e.target.closest('[data-reveal]:not(.in)');
+		if (!r) return;
+		r.classList.add('in');
+		io.unobserve(r);
+		if (r.hasAttribute('data-count')) countUp(r);
+		r.querySelectorAll('[data-count]').forEach(countUp);
+	}
+	document.addEventListener('focusin', onFocus);
+	undo.push(function () {
+		document.removeEventListener('focusin', onFocus);
 	});
 	breathers = Array.prototype.slice.call(document.querySelectorAll('[data-breathe]'));
 	window.addEventListener('resize', onScroll, { passive: true });

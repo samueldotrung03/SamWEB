@@ -13,11 +13,12 @@
 //   opts.plate   the photo's URL (the painted line and float already removed)
 //   opts.maps    the maps' URL: red = depth (1 = near), green = water
 //   opts.phone   a lighter scene for small screens
+//   opts.night   start with the night look (moonlit glints and spray)
 //   opts.onReady called once the first frame is on screen
 //   opts.onFail  called if the pictures can't load or WebGL stops working
 //   opts.onSlow  called if the device can't draw the water smoothly (the photo stays)
-// It returns { ripple(x, y, strength), splash(x, y), tilt(x, y), dispose() }; x and y are
-// pixels of the 1536 x 864 picture.
+// It returns { ripple(x, y, strength), splash(x, y), tilt(x, y), setPlate(url, night, ms),
+// dispose() }; x and y are pixels of the 1536 x 864 picture.
 import * as THREE from 'three';
 
 const PW = 1536;
@@ -35,6 +36,9 @@ const FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uPlate;
+uniform sampler2D uPlateB; // the other look (day or night), faded in by uMix
+uniform float uMix;
+uniform float uNight; // 0 by day, 1 at night: the glints turn to soft moonlight
 uniform sampler2D uMaps;
 uniform float uTime;
 uniform vec2 uPar;
@@ -90,15 +94,20 @@ void main() {
 			glint += max(wave, 0.0) * 0.35;
 		}
 		disp *= water;
-		// glints: where a wave tilts toward the sun (upper left), on the bright reflections
+		// glints: where a wave tilts toward the sun (upper left), on the bright reflections;
+		// at night the moon sits in the same corner, so the glints stay and only soften
 		vec3 nn = normalize(vec3(-n * 1.6, 1.0));
 		float s = max(dot(nn, normalize(vec3(-0.45, -0.75, 0.5))), 0.0);
 		glint += pow(s, 28.0) * 0.9 * near;
 	}
 	vec2 sq = q + disp;
 	vec3 col = texture2D(uPlate, vec2(sq.x, 1.0 - sq.y)).rgb;
+	if (uMix > 0.0) col = mix(col, texture2D(uPlateB, vec2(sq.x, 1.0 - sq.y)).rgb, uMix);
 	float lum = dot(col, vec3(0.299, 0.587, 0.114));
-	col += vec3(1.0, 0.97, 0.9) * glint * water * smoothstep(0.35, 0.85, lum) * 0.55;
+	// by day: warm sun glints on the bright reflections; at night: fewer, silver, on the
+	// moonlit water (the night picture is darker, so the glints look for less light)
+	float lit = mix(smoothstep(0.35, 0.85, lum), smoothstep(0.18, 0.5, lum), uNight);
+	col += mix(vec3(1.0, 0.97, 0.9), vec3(0.78, 0.85, 1.0), uNight) * glint * water * lit * mix(0.55, 0.32, uNight);
 	gl_FragColor = vec4(col, uFade);
 }
 `.replace('HORIZON_Y', HORIZON.toFixed(3));
@@ -118,13 +127,16 @@ void main() {
 const DROP_FRAG = /* glsl */ `
 precision mediump float;
 varying float vAlpha;
+uniform float uNight;
 void main() {
 	vec2 p = gl_PointCoord - 0.5;
 	float r = length(p);
 	float a = smoothstep(0.5, 0.15, r) * vAlpha;
 	// a bright rim and a soft middle, like a drop with light behind it
 	vec3 c = mix(vec3(0.86, 0.9, 0.93), vec3(1.0), smoothstep(0.1, 0.4, r));
-	gl_FragColor = vec4(c, a);
+	// at night the spray catches only the moon: dimmer and bluer
+	c *= mix(vec3(1.0), vec3(0.62, 0.7, 0.86), uNight);
+	gl_FragColor = vec4(c, a * mix(1.0, 0.8, uNight));
 }
 `;
 
@@ -156,6 +168,9 @@ export function startRiver(host, opts = {}) {
 	for (let i = 0; i < RINGS; i++) rings.push(new THREE.Vector4(0, 0, 0, 0));
 	const uni = {
 		uPlate: { value: null },
+		uPlateB: { value: null },
+		uMix: { value: 0 },
+		uNight: { value: opts.night ? 1 : 0 },
 		uMaps: { value: null },
 		uTime: { value: 0 },
 		uPar: { value: new THREE.Vector2() },
@@ -179,7 +194,7 @@ export function startRiver(host, opts = {}) {
 	geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 	geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
 	geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
-	const dropUni = { uScale: { value: 1 } };
+	const dropUni = { uScale: { value: 1 }, uNight: uni.uNight };
 	const drops = new THREE.Points(
 		geo,
 		new THREE.ShaderMaterial({
@@ -330,17 +345,65 @@ export function startRiver(host, opts = {}) {
 		geo.dispose();
 		drops.material.dispose();
 		uni.uPlate.value && uni.uPlate.value.dispose();
+		uni.uPlateB.value && uni.uPlateB.value.dispose();
 		uni.uMaps.value && uni.uMaps.value.dispose();
 		gl.dispose();
 		canvas.remove();
 	}
 
+	function prep(tex) {
+		tex.minFilter = THREE.LinearFilter;
+		tex.generateMipmaps = false;
+		tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+		return tex;
+	}
+	// Change the look (day or night): load the other picture, then fade to it over `ms`.
+	// Resolves when the new picture is fully on screen; rejects if it can't load.
+	let fading = null;
+	function setPlate(url, night, ms) {
+		return loadTex(url).then((tex) => {
+			if (dead) return;
+			prep(tex);
+			if (fading) fading();
+			uni.uPlateB.value = tex;
+			const n0 = uni.uNight.value;
+			const n1 = night ? 1 : 0;
+			return new Promise((res) => {
+				const t0 = performance.now();
+				let stop = false;
+				function end() {
+					const old = uni.uPlate.value;
+					uni.uPlate.value = tex;
+					uni.uPlateB.value = null;
+					uni.uMix.value = 0;
+					uni.uNight.value = n1;
+					if (old && old !== tex) old.dispose();
+					fading = null;
+					res();
+				}
+				fading = () => {
+					stop = true;
+					end();
+				};
+				function step() {
+					if (stop || dead) return;
+					const k = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1;
+					const e = k * k * (3 - 2 * k);
+					uni.uMix.value = e;
+					uni.uNight.value = n0 + (n1 - n0) * e;
+					// a hidden tab draws nothing: finish there and then
+					if (k < 1 && !document.hidden && running) requestAnimationFrame(step);
+					else end();
+				}
+				step();
+			});
+		});
+	}
+
 	Promise.all([loadTex(opts.plate), loadTex(opts.maps)])
 		.then(([plate, maps]) => {
 			if (dead) return;
-			plate.minFilter = THREE.LinearFilter;
-			plate.generateMipmaps = false;
-			plate.wrapS = plate.wrapT = THREE.ClampToEdgeWrapping;
+			prep(plate);
 			maps.minFilter = THREE.LinearFilter;
 			maps.generateMipmaps = false;
 			maps.wrapS = maps.wrapT = THREE.ClampToEdgeWrapping;
@@ -348,7 +411,9 @@ export function startRiver(host, opts = {}) {
 			uni.uMaps.value = maps;
 			// the photo is drawn as is: its colours are passed straight through
 			gl.toneMapping = THREE.NoToneMapping;
-			const plate0 = host.querySelector('.op-plate');
+			// just above the photo (which may sit inside a <picture>)
+			let plate0 = host.querySelector('.op-plate');
+			while (plate0 && plate0.parentNode !== host) plate0 = plate0.parentNode;
 			if (plate0 && plate0.nextSibling) host.insertBefore(canvas, plate0.nextSibling);
 			else host.appendChild(canvas);
 			document.addEventListener('visibilitychange', onVis);
@@ -367,6 +432,7 @@ export function startRiver(host, opts = {}) {
 			tx = x * 0.0035;
 			ty = y * 0.0022;
 		},
+		setPlate,
 		dispose
 	};
 }

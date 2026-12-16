@@ -34,9 +34,23 @@ export function initOpener() {
 	}
 	toTop();
 	var scrollKeys = { ' ': 1, Spacebar: 1, PageUp: 1, PageDown: 1, ArrowUp: 1, ArrowDown: 1, Home: 1, End: 1 };
+	// After the catch, a tap on the scene or a scroll or swipe down takes the visitor on.
+	var goOn = false;
+	var swipeY = null;
 	function stopScroll(e) {
 		e.preventDefault();
+		if (!goOn) return;
+		if (e.type === 'wheel' && e.deltaY > 12) leave(900, 'intro-title');
+		if (e.type === 'touchmove' && e.touches[0] && swipeY !== null && swipeY - e.touches[0].clientY > 40)
+			leave(900, 'intro-title');
 	}
+	window.addEventListener(
+		'touchstart',
+		function (e) {
+			swipeY = e.touches[0] ? e.touches[0].clientY : null;
+		},
+		{ passive: true }
+	);
 	function stopKeys(e) {
 		if (!scrollKeys[e.key]) return;
 		var t = e.target;
@@ -78,8 +92,49 @@ export function initOpener() {
 	var PH = 864;
 	var BOBBER = [507, 660];
 	var TIP = [709, 241];
-	var MOUTH = [0.28, 0.31]; // where the line meets the swordfish, as parts of its picture
+	var MOUTH = [0.28, 0.31]; // where the line meets the fish, as parts of its picture
 	var FISH_AR = 975 / 1344;
+	var FISH_W = 1;
+	// Each visit catches one of the river's fish, picked at random with even odds. The list,
+	// with each picture's mouth and shape, comes from Opener.svelte. ?fish=<id> picks one.
+	var catches = [];
+	try {
+		catches = JSON.parse(fish.getAttribute('data-catches') || '[]');
+	} catch (e) {}
+	var want = /[?&]fish=([a-z-]+)/.exec(location.search);
+	var pick = null;
+	for (var c = 0; want && c < catches.length; c++) if (catches[c].id === want[1]) pick = catches[c];
+	if (!pick && catches.length) pick = catches[Math.floor(Math.random() * catches.length)];
+	if (pick) {
+		MOUTH = pick.mouth;
+		FISH_AR = pick.ar;
+		FISH_W = pick.size;
+		fish.setAttribute('data-fish', pick.id);
+		fish.style.transformOrigin = MOUTH[0] * 100 + '% ' + MOUTH[1] * 100 + '%';
+	}
+	// ---- Day or night: the scene follows the light or dark setting, and changes with it. ----
+	// The photo is picked by the browser (a <picture> in Opener.svelte); the man, the grass,
+	// the fish and the words are set here.
+	var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+	var night = darkMq.matches;
+	var lit = root.querySelectorAll('[data-night-href]');
+	var fig = root.querySelector('.op-fig');
+	function fishSrc(n, two) {
+		return pick ? (n ? (two ? pick.n2 : pick.n1) : two ? pick.s2 : pick.s1) : '';
+	}
+	function setLook(n) {
+		night = n;
+		root.classList.toggle('is-night', n);
+		Array.prototype.forEach.call(lit, function (el) {
+			el.setAttribute('href', el.getAttribute(n ? 'data-night-href' : 'data-day-href'));
+		});
+		if (pick) {
+			fishImg.srcset = fishSrc(n) + ' 700w, ' + fishSrc(n, true) + ' 1300w';
+			fishImg.src = fishSrc(n);
+		}
+		if (fig) fig.textContent = fig.getAttribute(n ? 'data-night' : 'data-day');
+	}
+	setLook(night);
 	var FLOAT = [505.5, 664]; // where the float meets the water
 	var river = null;
 	// The man on the bank: he panics at the bite and answers every press (opener/angler.js).
@@ -143,7 +198,7 @@ export function initOpener() {
 	function fishSpot() {
 		var r = shown();
 		var vis = r.x1 - r.x0;
-		var fw = Math.min(PW * 0.27, vis * 0.76);
+		var fw = Math.min(PW * 0.27, vis * 0.76) * FISH_W;
 		var fh = fw * FISH_AR;
 		var cx = (r.x0 + r.x1) / 2;
 		var top = r.y0 + (r.y1 - r.y0) * 0.1;
@@ -333,16 +388,21 @@ export function initOpener() {
 		}
 	}
 	var water = null;
+	// The larger photo for the water on big, sharp screens.
+	var big = window.innerHeight * (PW / PH) * Math.min(window.devicePixelRatio || 1, 1.75) > 1900;
+	function plateFor(n) {
+		return world.getAttribute('data-plate' + (big ? '2' : '1') + (n ? 'n' : ''));
+	}
 	if (!reduced && window.__loadRiver && canGL()) {
 		water = new Promise(function (res) {
 			var small = window.innerWidth < 700 || window.matchMedia('(pointer: coarse)').matches;
-			var big = (window.innerHeight * (PW / PH) * Math.min(window.devicePixelRatio || 1, 1.75)) > 1900;
 			window
 				.__loadRiver()
 				.then(function (startRiver) {
 					if (done) return res();
 					river = startRiver(world, {
-						plate: big ? world.getAttribute('data-plate2') : world.getAttribute('data-plate1'),
+						plate: plateFor(night),
+						night: night,
 						maps: world.getAttribute('data-maps'),
 						phone: small,
 						onReady: function () {
@@ -407,6 +467,118 @@ export function initOpener() {
 	// Never leave the visitor waiting on a slow network: go on after 8 seconds.
 	later(start, 8000);
 
+	// ---- The setting changes while the scene is open: change with it, and say so. ----
+	// A small note at the top shows what is happening and how far along it is; the new
+	// pictures load first, then the scene fades from one look to the other.
+	var sw = root.querySelector('[data-switch]');
+	var swText = root.querySelector('[data-switch-text]');
+	var swBar = root.querySelector('[data-switch-bar]');
+	var swTurn = 0;
+	var swHide = 0;
+	function note(text, part, isDone) {
+		clearTimeout(swHide);
+		sw.hidden = false;
+		sw.classList.toggle('is-done', !!isDone);
+		swText.textContent = text;
+		swBar.style.transform = 'scaleX(' + Math.max(0.05, part) + ')';
+		requestAnimationFrame(function () {
+			sw.classList.add('is-on');
+		});
+	}
+	function noteAway(ms) {
+		swHide = setTimeout(function () {
+			sw.classList.remove('is-on');
+			swHide = setTimeout(function () {
+				sw.hidden = true;
+			}, 320);
+		}, ms);
+	}
+	function loadOne(url) {
+		return new Promise(function (res) {
+			if (!url) return res();
+			var im = new Image();
+			im.onload = im.onerror = function () {
+				(im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(res);
+			};
+			im.src = url;
+		});
+	}
+	function switchLook(n) {
+		if (done || n === night) return;
+		var turn = ++swTurn;
+		// Still loading: the loading screen covers the change, so just swap.
+		if (!started) {
+			setLook(n);
+			// the water may still be loading its first photo: give it the new one once it's up
+			Promise.resolve(water).then(function () {
+				if (river && !done) river.setPlate(plateFor(night), night, 0).catch(function () {});
+			});
+			return;
+		}
+		// Hold the old photo on top until the new pictures are ready, then fade it away.
+		var pic = plate.parentNode;
+		var old = world.querySelector('.op-plate-old');
+		if (!old) {
+			old = document.createElement('img');
+			old.className = 'op-plate-old';
+			old.alt = '';
+			old.src = plate.currentSrc || plate.src;
+			pic.parentNode.insertBefore(old, pic.nextSibling);
+		}
+		old.style.transition = 'none';
+		old.style.opacity = '1';
+		var words = sw.getAttribute(n ? 'data-to-night' : 'data-to-day');
+		var urls = [plateFor(n), fishSrc(n)];
+		Array.prototype.forEach.call(lit, function (el) {
+			urls.push(el.getAttribute(n ? 'data-night-href' : 'data-day-href'));
+		});
+		// the photo the page itself shows, at the size the browser picked
+		var still = plate.currentSrc || plate.src;
+		var two = ['data-plate2', 'data-plate2n'].some(function (a) {
+			return new URL(world.getAttribute(a), location.href).href === still;
+		});
+		urls.push(world.getAttribute('data-plate' + (two ? '2' : '1') + (n ? 'n' : '')));
+		urls = urls.filter(function (u, i) {
+			return u && urls.indexOf(u) === i;
+		});
+		var got = 0;
+		note(words + ' 0%', 0);
+		Promise.all(
+			urls.map(function (u) {
+				return loadOne(u).then(function () {
+					got++;
+					if (turn === swTurn) note(words + ' ' + Math.round((got / urls.length) * 100) + '%', got / urls.length);
+				});
+			})
+		).then(function () {
+			if (turn !== swTurn || done) return;
+			var ms = reduced ? 0 : 900;
+			if (river) river.setPlate(plateFor(n), n, ms).catch(function () {});
+			// the man, the fish and the words change halfway through the fade
+			setTimeout(function () {
+				if (turn === swTurn) setLook(n);
+			}, ms / 2);
+			requestAnimationFrame(function () {
+				old.style.transition = ms ? 'opacity ' + ms + 'ms cubic-bezier(0.4, 0, 0.2, 1)' : 'none';
+				old.style.opacity = '0';
+			});
+			setTimeout(function () {
+				if (turn !== swTurn) return;
+				if (old.parentNode) old.parentNode.removeChild(old);
+				var on = sw.getAttribute(n ? 'data-night-on' : 'data-day-on');
+				note(on, 1, true);
+				say.textContent = on;
+				noteAway(1400);
+			}, ms + 60);
+		});
+	}
+	if (darkMq.addEventListener) darkMq.addEventListener('change', function (e) {
+		switchLook(e.matches);
+	});
+	else if (darkMq.addListener) darkMq.addListener(function (e) {
+		switchLook(e.matches);
+	});
+
 	// The picture shifts a few pixels with a mouse, near things more than far ones.
 	function onPoint(e) {
 		if (!river || e.pointerType !== 'mouse') return;
@@ -432,7 +604,7 @@ export function initOpener() {
 			phase('reel');
 			// On a narrow screen the bobber and the man don't fit together: watch the man reel.
 			if (narrow()) look(1090);
-			say.textContent = reel.querySelector('.op-bite').textContent + ' ' + reel.querySelector('.op-how').textContent;
+			say.textContent = reel.querySelector('.op-bite').innerText + ' ' + reel.querySelector('.op-how').innerText;
 			reelBtn.focus({ preventScroll: true });
 			drain();
 		}, 900);
@@ -463,7 +635,7 @@ export function initOpener() {
 		}
 		raf = requestAnimationFrame(step);
 	}
-	function pull() {
+	function pull(step) {
 		if (done || root.getAttribute('data-phase') !== 'reel') return;
 		var now = performance.now();
 		if (now - last < 45) return; // one press is one press
@@ -472,7 +644,7 @@ export function initOpener() {
 			pulling = true;
 			reel.classList.add('is-pulling');
 		}
-		effort = Math.min(1, effort + 0.085);
+		effort = Math.min(1, effort + (step || 0.085));
 		if (angler) angler.act();
 		show();
 		tension = Math.min(1, 0.35 + effort * 0.75);
@@ -493,6 +665,7 @@ export function initOpener() {
 		// Space on Skip or a clue button means that button, not the reel.
 		if (t && t.closest && t.closest('a, button') && t !== reelBtn) return;
 		e.preventDefault();
+		lastInput = performance.now();
 		if (e.repeat) return;
 		pull();
 	});
@@ -501,11 +674,15 @@ export function initOpener() {
 		if (e.button) return;
 		var t = e.target;
 		if (t.closest && t.closest('a, button') && t !== reelBtn) return;
+		lastInput = performance.now();
 		pull();
 	});
-	// A keyboard "click" on the reel button was already counted by its key press.
+	// Space and taps were already counted above. Any other press of the button (Enter,
+	// VoiceOver, Switch Control, Voice Control) counts as a bigger pull, so three land the fish.
+	var lastInput = 0;
 	reelBtn.addEventListener('click', function (e) {
 		e.preventDefault();
+		if (performance.now() - lastInput > 400) pull(0.34);
 	});
 
 	// ---- 5. The catch: the swordfish leaves the water and stops in the sky. ----
@@ -555,10 +732,8 @@ export function initOpener() {
 		later(function () {
 			next.focus({ preventScroll: true });
 		}, 300);
-		// Then the first page, unless the visitor goes on first.
-		later(function () {
-			leave(1100, 'intro-title');
-		}, 3600);
+		// No timer: the visitor goes on when they are ready (button, tap, scroll or a key).
+		goOn = true;
 	}
 	// The line sits just under the fish.
 	function placeWords(to) {
@@ -584,9 +759,11 @@ export function initOpener() {
 		settleLine();
 		placeWords(to);
 		caught.classList.add('is-on');
+		say.textContent = caught.querySelector('.op-line-text').textContent;
 		later(function () {
 			next.focus({ preventScroll: true });
 		}, 80);
+		goOn = true;
 	}
 
 	function release() {
@@ -641,6 +818,11 @@ export function initOpener() {
 		leave(500, 'intro-title', true);
 	});
 	next.addEventListener('click', function () {
+		leave(900, 'intro-title');
+	});
+	root.addEventListener('click', function (e) {
+		if (!goOn || done) return;
+		if (e.target.closest && e.target.closest('a, button, input, label')) return;
 		leave(900, 'intro-title');
 	});
 	Array.prototype.forEach.call(root.querySelectorAll('[data-clue]'), function (go) {

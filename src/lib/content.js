@@ -26,6 +26,12 @@ export const opener = {
 	skip: 'Skip',
 	skipLabel: 'Skip the opening scene',
 	fig: 'Fig. 0 · Fishing by the river, morning',
+	figNight: 'Fig. 0 · Fishing by the river, night',
+	// Shown while the scene changes with the light or dark setting.
+	toNight: 'Switching to the night scene',
+	toDay: 'Switching to the day scene',
+	nightOn: 'The night scene is on',
+	dayOn: 'The day scene is on',
 	clues: [
 		{ id: 'about', label: 'About me' },
 		{ id: 'projects', label: 'My projects' },
@@ -34,6 +40,14 @@ export const opener = {
 	],
 	sound: 'Sound',
 	soundLabel: 'Play the Adagio from Bach’s Concerto in D minor, BWV 974'
+};
+
+// A small note while the site changes with the light or dark setting (src/lib/scheme.js).
+export const scheme = {
+	toDark: 'Switching to dark mode',
+	toLight: 'Switching to light mode',
+	darkOn: 'Dark mode is on',
+	lightOn: 'Light mode is on'
 };
 
 // The first page (Dec 14, his draft polished): portrait, one headline, his skills, and a way into his story.
@@ -222,7 +236,7 @@ export const projects = [
 		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
 		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
 		link: 'https://github.com/samueldotrung03/episteme_bearplan',
-		// The card shows the real app (Plan › Week, demo data); the Atelier look stays in the Design section as a concept.
+		// The card and the page show the new interface (Plan › Week), drawn from the working prototype (his comment, Dec 15).
 		plate: 'planner',
 		skills: ['Product and interface design', 'Front-end development', 'Human-centered research'],
 		stats: [
@@ -250,9 +264,10 @@ export const projects = [
 			],
 			problem: {"lead": "A to-do list shows what is due, but it does not help you start, and the time you really put in is easy to lose. BearPlans is built against three common failures:", "points": [["Planning without starting", "The plan stays on paper. Any task can start a countdown, and each countdown grows a tree for your forest."], ["Focus time that disappears", "A crash or a restart can erase a running timer. Checkpoints save the countdown, and after a restart only confirmed time counts."], ["Progress that is not real", "Finishing a timer can look like finishing the work. A timer never completes a task for you, and a task with subtasks is done only when every subtask is."]]},
 			decisions: ["Everything is stored on your own laptop, and the core works offline without AI or any account, so a lost connection never stops your planning. The day you plan a task is kept apart from its due date, so moving work never changes a real deadline.", "The built-in assistant shows each change as a card, and nothing changes until you press Apply, with Undo after. Coins and trees reward the time you spend, and a pause or a missed day never costs you anything."],
-			// Real screens: the app itself run locally with demo data and no AI model (Dec 13). The Atelier design below stays a labeled concept.
-			screens: ['plannerWeek', 'plannerToday', 'plannerTrack', 'plannerForest'],
-			concept: ['atelierPlan', 'atelierFeedDay', 'atelierFeedNight', 'atelierTrack', 'atelierProjects'],
+			// The new interface (his comment, Dec 15: update to "our new app ui/ux"), from the working prototype with sample data.
+			screens: ['newWeek', 'atelierPlan', 'newTrack', 'newForest'],
+			screensNote: 'The new BearPlans interface, from my working prototype with sample data.',
+			concept: ['atelierFeedDay', 'atelierFeedNight', 'atelierProjects'],
 			// His words (Dec 13), polished; model names from the repo's docs/LOCAL_ASSISTANT.md.
 			why: 'BearPlans is my first personal project. My ambition is for it to run independently on local AI models: Qwen3 4B and 8B, through Ollama.',
 			// His four words (Dec 13) lead; the sentence after them is drafted from the repo (build plan, roadmap, AGENTS.md, docs/reviews) for him to check.
@@ -403,7 +418,7 @@ export const sections = {
 		page: 'My projects',
 		pageLede: 'Everything I have built, newest first. Pick a group to narrow the list.'
 	},
-	design: { fig: 'Fig. 3 · Design', title: 'Calm glass over a quiet daylight scene' },
+	design: { fig: 'Fig. 3 · Design', title: 'Liquid-Glass and Minimalism' },
 	experience: { fig: 'Fig. 6 · Experience', title: 'Where the questions came from' },
 	close: { title: "Let's talk about how people learn and decide" }
 };
@@ -485,16 +500,16 @@ export const skills = [
 	}
 ];
 
-// Fig. 5. His design rules, shown on his BearPlans concept.
+// Fig. 3. The Design section: his BearPlans Atelier prototype in the middle of the page.
 export const design = {
-	lede: 'My style joins Apple-inspired glass with the notebooks of Leonardo da Vinci. These five rules guide every screen I design, including this website.',
-	rules: [
-		['Glass for controls', 'Buttons, menus and the navigation float on glass. Words and data sit on plain surfaces, so they are easy to read.'],
-		['One accent color', 'Lapis blue, the ultramarine of Renaissance painters, at full strength only on the main action.'],
-		['A living scene', 'A slow daylight sky stays behind the glass, with one warm light from the upper left.'],
-		['Sketches in the margin', 'Sepia construction lines and mirror writing lead the eye. They sit beside the content, never behind it.'],
-		['Motion with a reason', 'Every movement shows what changed. With Reduce Motion on, the page holds still and nothing is lost.']
-	],
+	lede: 'My style joins Apple-inspired glass with the notebooks of Leonardo da Vinci.',
+	// His line (Dec 15): the word HIG links to Apple's guidelines.
+	hig: {
+		before: 'I always follow Apple’s Human Interface Guidelines (',
+		word: 'HIG',
+		after: ').',
+		href: 'https://developer.apple.com/design/human-interface-guidelines'
+	},
 	// Fig. 3a: his working prototype in a small window; the pictures stand in until it loads.
 	main: {
 		caption: 'Fig. 3a · BearPlans Atelier, a working prototype with sample data',
@@ -506,6 +521,8 @@ export const design = {
 		close: 'Close the prototype',
 		day: 'Day',
 		night: 'Night',
+		// Read out by VoiceOver for the Day and Night switch.
+		lookLabel: 'Prototype look',
 		dayAlt: 'BearPlans Atelier concept, Plan Today screen: events and tasks on plain panels, lapis Start buttons, a streak card on the right and sepia sketch lines in the margin',
 		nightAlt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass over a dark page, with lighter lapis Start buttons'
 	},
@@ -530,7 +547,7 @@ export const resume = {
 			place: 'Costa Mesa, CA',
 			lines: [
 				['Associate Degree in Mathematics | GPA: 3.9', ''],
-				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded, 2026', '2026']
+				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded', '2026']
 			]
 		}
 	],

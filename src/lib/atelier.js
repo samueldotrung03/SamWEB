@@ -14,6 +14,8 @@ export function initAtelier() {
 	var body = win.querySelector('.win-body');
 	var night = document.getElementById('look-night');
 	var day = document.getElementById('look-day');
+	// At night the prototype opens in its own night look too; the switch still changes it.
+	if (night && day && day.checked && window.matchMedia('(prefers-color-scheme: dark)').matches) night.checked = true;
 	var src = win.getAttribute('data-src');
 	var W = 960;
 	var H = 600;
@@ -42,6 +44,8 @@ export function initAtelier() {
 		frame.width = String(W);
 		frame.height = String(H);
 		frame.setAttribute('loading', 'lazy');
+		// The small preview is a picture to look at; the larger window is the one to use.
+		frame.tabIndex = -1;
 		frame.src = src + '?look=' + look();
 		frame.addEventListener('load', function () {
 			tell();
@@ -55,6 +59,8 @@ export function initAtelier() {
 	var opener = document.querySelector('[data-atelier-open]');
 	var dlg = document.querySelector('[data-atelier-dialog]');
 	if (opener && dlg && typeof dlg.showModal === 'function') {
+		opener.setAttribute('role', 'button');
+		opener.setAttribute('aria-haspopup', 'dialog');
 		var dbody = dlg.querySelector('[data-atelier-dialog-body]');
 		var big = null;
 		var closing = false;

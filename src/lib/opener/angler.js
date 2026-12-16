@@ -1,4 +1,5 @@
-// The man on the bank, as a puppet cut from the Figma photo (scripts/angler).
+// The man on the bank, as a puppet: a Figma AI picture of a fisherman in chest waders
+// (scripts/newman), cut into pieces.
 //
 // The photo under him has had him and his rod painted out, so he can move. He is three
 // pieces (body with arms and reel, left leg, right leg) and a rod drawn here, so it can bend.
@@ -14,12 +15,12 @@
 
 export function createAngler(svg) {
 	// Kept inside the function: the single-file preview copies it into the page as text.
-	const H = [1093.3, 480.6]; // the hand on the rod
-	const ROD_L = 456.1; // hand to tip
-	const ROD_A = -143.2; // the rod's angle at the hand, in degrees (y down)
+	const H = [1094.2, 447.0]; // the hand on the rod
+	const ROD_L = 439.9; // hand to tip
+	const ROD_A = -146.9; // the rod's angle at the hand, in degrees (y down)
 	const DROOP = -4.7; // how far the tip hangs below that line at rest
-	const FEET = [1176, 757]; // where he stands
-	const WAIST = [1176, 566];
+	const FEET = [1176, 767]; // where he stands
+	const WAIST = [1190, 498];
 	const MIN_X = -115; // how far he can go toward the water, and back toward the trees
 	const MAX_X = 60;
 
@@ -102,8 +103,8 @@ export function createAngler(svg) {
 		const liftL = run * Math.max(0, s) * 13;
 		const liftR = run * Math.max(0, -s) * 13;
 		const sp = spread.x;
-		legL.setAttribute('transform', 'translate(' + (-sp * 6).toFixed(2) + ' ' + (-liftL).toFixed(2) + ') rotate(' + (-sp * 4).toFixed(2) + ' 1158 560)');
-		legR.setAttribute('transform', 'translate(' + (sp * 6).toFixed(2) + ' ' + (-liftR).toFixed(2) + ') rotate(' + (sp * 4).toFixed(2) + ' 1196 560)');
+		legL.setAttribute('transform', 'translate(' + (-sp * 6).toFixed(2) + ' ' + (-liftL).toFixed(2) + ') rotate(' + (-sp * 4).toFixed(2) + ' 1162 506)');
+		legR.setAttribute('transform', 'translate(' + (sp * 6).toFixed(2) + ' ' + (-liftR).toFixed(2) + ') rotate(' + (sp * 4).toFixed(2) + ' 1213 506)');
 		const up = Math.max(0, -y.x);
 		shadow.setAttribute('opacity', (0.32 - Math.min(0.2, up / 80)).toFixed(3));
 		// the shadow stays on the ground while he is in the air

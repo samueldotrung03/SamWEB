@@ -12,7 +12,7 @@
 <section class="intro" class:compact id="about" aria-labelledby="intro-title">
 	<div class="wrap">
 		{#if link}
-			<h2 class="label" data-reveal>{intro.heading}</h2>
+			<p class="label" data-reveal>{intro.heading}</p>
 		{/if}
 		<div class="grid">
 			<figure class="portrait" data-reveal="scale">
@@ -23,7 +23,7 @@
 			<div class="text">
 				<h1 id="intro-title" class="headline" data-reveal style="--d: 80ms">{intro.headline}</h1>
 				<div class="skills" data-reveal style="--d: 160ms">
-					<h3 class="skills-title" id="skills">{intro.skillsTitle}</h3>
+					<h2 class="skills-title" id="skills">{intro.skillsTitle}</h2>
 					<dl>
 						{#each skillGroups as [k, v]}
 							<div>
@@ -53,7 +53,8 @@
 	}
 	.label {
 		margin: 0 0 40px;
-		font-size: clamp(32px, 2.4vw + 18px, 48px);
+		font-size: clamp(2rem, 2.4vw + 1.125rem, 3rem);
+		line-height: 1.15;
 		font-weight: 500;
 		letter-spacing: -0.02em;
 	}
@@ -90,7 +91,7 @@
 		right: 0;
 		bottom: -34px;
 		text-align: center;
-		font: italic 17px/1.3 var(--hand);
+		font: italic 1.0625rem/1.3 var(--hand);
 		color: var(--sepia);
 	}
 	.text {
@@ -99,7 +100,7 @@
 	}
 	.headline {
 		margin: 0;
-		font-size: clamp(28px, 1.9vw + 16px, 46px);
+		font-size: clamp(1.75rem, 1.9vw + 1rem, 2.875rem);
 		line-height: 1.18;
 		font-weight: 500;
 		letter-spacing: -0.022em;
@@ -109,7 +110,7 @@
 		margin: 0 0 18px;
 		padding-bottom: 12px;
 		border-bottom: 1px solid var(--ink);
-		font: 500 14px/1 var(--sans);
+		font: 500 0.875rem/1 var(--sans);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		scroll-margin-top: 96px;
@@ -121,13 +122,13 @@
 		gap: 22px 40px;
 	}
 	dt {
-		font-size: 15px;
+		font-size: 0.9375rem;
 		color: var(--ink-muted);
 		margin-bottom: 4px;
 	}
 	dd {
 		margin: 0;
-		font-size: 18px;
+		font-size: 1.125rem;
 		line-height: 1.45;
 		color: var(--ink);
 	}
@@ -139,7 +140,7 @@
 	.story-btn {
 		min-height: 52px;
 		padding: 0 30px;
-		font-size: 16px;
+		font-size: 1rem;
 		letter-spacing: 0.04em;
 	}
 	@media (max-width: 860px) {
@@ -161,10 +162,18 @@
 			gap: 16px;
 		}
 		dd {
-			font-size: 17px;
+			font-size: 1.0625rem;
 		}
 		.label {
 			margin-bottom: 24px;
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		.portrait {
+			background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(160, 180, 230, 0.16), rgba(160, 180, 230, 0.06) 70%, transparent);
+		}
+		.photo {
+			filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
 		}
 	}
 </style>

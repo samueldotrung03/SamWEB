@@ -31,7 +31,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <Nav home="{base}/" here="resume" />
-<main id="main" class="resp">
+<main id="main" tabindex="-1" class="resp">
 	<div class="wrap">
 		<header class="head" data-reveal>
 			<div class="who">
@@ -124,7 +124,7 @@
 	.lede {
 		margin: 0;
 		color: var(--ink-muted);
-		font-size: 17px;
+		font-size: 1.0625rem;
 	}
 	.contact {
 		list-style: none;
@@ -133,7 +133,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px 20px;
-		font-size: 15px;
+		font-size: 0.9375rem;
+	}
+	.contact a,
+	.sub a {
+		overflow-wrap: anywhere;
+		position: relative;
+	}
+	/* A 44pt tap area around a short text link, without moving the text. */
+	.contact a::before,
+	.sub a::before {
+		content: '';
+		position: absolute;
+		inset: -12px -6px;
 	}
 	.dl {
 		gap: 8px;
@@ -171,7 +183,7 @@
 		justify-content: space-between;
 		gap: 4px 24px;
 		flex-wrap: wrap;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1.5;
 	}
 	.row strong {
@@ -190,8 +202,9 @@
 		padding-left: 20px;
 		display: grid;
 		gap: 6px;
-		font-size: 15.5px;
+		font-size: 0.9688rem;
 		line-height: 1.55;
+		max-width: 66ch;
 	}
 	.skills {
 		margin: 0;
@@ -218,6 +231,11 @@
 		gap: 16px;
 		font-weight: 500;
 	}
+	.pager a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
 	.pager a:first-child {
 		width: fit-content;
 	}
@@ -225,6 +243,10 @@
 		justify-self: end;
 	}
 	@media (max-width: 600px) {
+		/* Body-size reading text on phones. */
+		.points {
+			font-size: 1.0625rem;
+		}
 		.head {
 			align-items: start;
 		}

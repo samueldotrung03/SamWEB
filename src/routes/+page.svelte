@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', ${initOpener.toString()});
 <Opener />
 <a class="skip" href="#main">Skip to content</a>
 <Nav />
-<main id="main">
+<main id="main" tabindex="-1">
 	<Intro />
 	<Featured />
 	<Design />

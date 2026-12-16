@@ -80,3 +80,30 @@ body {
 	border: 1px solid rgb(230 223 210 / 0.9);
 	border-radius: var(--r-card);
 }
+
+/* Night: the same scene after sunset. A deep blue sky, faint clouds and cool moonlight
+   from the upper left. Follows the visitor's light or dark setting. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--lapis-pale: #1c2742;
+		--light-warm: rgb(150 172 235 / 0.16);
+		--scene-scrim: rgb(18 21 28 / 0.35);
+		--grain-opacity: 0.07;
+	}
+	.sky {
+		background: linear-gradient(175deg, #0d1426 0%, var(--canvas) 55%, #17161e 100%);
+	}
+	.sky-haze {
+		background: radial-gradient(ellipse 60% 50% at 70% 10%, rgb(52 74 132 / 0.45), transparent 70%);
+	}
+	.cloud {
+		background: radial-gradient(ellipse at 50% 55%, rgb(170 186 225 / 0.13), rgb(170 186 225 / 0) 68%);
+	}
+	.scene-grain {
+		mix-blend-mode: screen;
+	}
+	.surface {
+		background: rgb(27 31 40 / 0.88);
+		border-color: rgb(255 255 255 / 0.08);
+	}
+}

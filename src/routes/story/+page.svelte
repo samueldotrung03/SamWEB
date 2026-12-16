@@ -29,7 +29,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <Nav home="{base}/" here="story" />
-<main id="main" class="storyp">
+<main id="main" tabindex="-1" class="storyp">
 	<div class="wrap">
 		<header class="head" data-reveal>
 			<a class="back" href="{base}/#about"><span aria-hidden="true">←</span> {story.back}</a>
@@ -69,8 +69,8 @@
 								<figure>
 									<div class="shot">
 										<picture>
-											<source type="image/webp" srcset={ph.webp} sizes="(min-width: 1100px) 420px, (min-width: 601px) 45vw, 92vw" />
-											<img src={ph.src} srcset={ph.jpg} sizes="(min-width: 1100px) 420px, (min-width: 601px) 45vw, 92vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async" />
+											<source type="image/webp" srcset={ph.webp} sizes="(min-width: 1100px) 465px, (min-width: 601px) 45vw, 92vw" />
+											<img src={ph.src} srcset={ph.jpg} sizes="(min-width: 1100px) 465px, (min-width: 601px) 45vw, 92vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async" />
 										</picture>
 									</div>
 									<figcaption>{ph.caption}</figcaption>
@@ -146,7 +146,10 @@
 		margin-bottom: 56px;
 	}
 	.back {
-		font-size: 14px;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		width: fit-content;
 	}
@@ -155,7 +158,7 @@
 	}
 	.lede {
 		margin: 0;
-		font-size: clamp(19px, 2vw, 23px);
+		font-size: clamp(1.1875rem, 2vw, 1.4375rem);
 		line-height: 1.45;
 		color: var(--ink-muted);
 	}
@@ -176,16 +179,18 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 8px;
+		gap: 0;
 		border-left: 1px solid var(--border);
 	}
 	.toc a {
-		display: block;
-		padding: 2px 0 2px 14px;
+		display: flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 0 0 14px;
 		margin-left: -1px;
 		border-left: 1px solid transparent;
 		color: var(--ink-muted);
-		font-size: 15px;
+		font-size: 0.9375rem;
 		text-decoration: none;
 	}
 	.toc a:hover {
@@ -200,6 +205,12 @@
 		text-decoration: underline;
 		text-decoration-thickness: 1.5px;
 		text-underline-offset: 5px;
+	}
+	/* Touch screens (an iPad held sideways shows the side list): full 44pt rows. */
+	@media (pointer: coarse) {
+		.toc a {
+			min-height: 44px;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.toc a {
@@ -223,7 +234,7 @@
 		margin: 0;
 		padding-bottom: 10px;
 		border-bottom: 1px solid var(--ink);
-		font: 600 13px/1 var(--sans);
+		font: 600 0.8125rem/1 var(--sans);
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 	}
@@ -255,7 +266,7 @@
 	}
 	.when {
 		margin: 0;
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--sepia);
 		font-variant-numeric: tabular-nums;
 	}
@@ -266,7 +277,7 @@
 		margin: 0;
 	}
 	h3 {
-		font-size: 18px;
+		font-size: 1.125rem;
 		font-weight: 600;
 	}
 	.org {
@@ -274,6 +285,7 @@
 	}
 	.body {
 		margin-top: 8px;
+		max-width: 66ch;
 	}
 	.photos {
 		list-style: none;
@@ -304,7 +316,7 @@
 		height: auto;
 	}
 	figcaption {
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--ink-muted);
 	}
 	.pager {
@@ -317,6 +329,9 @@
 		font-weight: 500;
 	}
 	.pager a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		width: fit-content;
 	}
 	.pager .next {
@@ -336,7 +351,8 @@
 			border-left: 0;
 		}
 		.toc a {
-			padding: 6px 12px;
+			min-height: 44px;
+			padding: 0 14px;
 			margin: 0;
 			border: 1px solid var(--border);
 			border-radius: 999px;

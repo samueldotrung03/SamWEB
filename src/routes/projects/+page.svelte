@@ -29,7 +29,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <Nav home="{base}/" here="projects" />
-<main id="main" class="all">
+<main id="main" tabindex="-1" class="all">
 	<div class="wrap">
 		<header class="head" data-reveal>
 			<p class="fig">{sections.work.fig}</p>
@@ -44,7 +44,7 @@
 			{/each}
 		</div>
 		<p class="shown" data-shown aria-live="polite">{projects.length} projects shown</p>
-		<ProjectList items={projects} filters />
+		<ProjectList items={projects} filters level={2} />
 	</div>
 </main>
 <Close />
@@ -65,7 +65,7 @@
 	.lede {
 		margin: 0;
 		color: var(--ink-muted);
-		font-size: 18px;
+		font-size: 1.125rem;
 	}
 	.bar {
 		display: flex;
@@ -82,7 +82,7 @@
 		border-radius: var(--r-control);
 		background: rgb(255 255 255 / 0.75);
 		color: var(--ink);
-		font: 500 15px/1 var(--sans);
+		font: 500 0.9375rem/1 var(--sans);
 		cursor: pointer;
 		transition:
 			background-color 0.25s var(--ease-soft),
@@ -105,19 +105,31 @@
 		border-color: var(--lapis);
 		color: #fff;
 	}
+	.chip[aria-pressed='true'] .n {
+		opacity: 0.9;
+	}
 	.n {
-		font-size: 13px;
+		font-size: 0.8125rem;
 		opacity: 0.7;
 		font-variant-numeric: tabular-nums;
 	}
 	.shown {
 		margin: 18px 0 14px;
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--ink-muted);
 	}
 	@media (pointer: coarse) {
 		.chip {
 			min-height: 44px;
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		.chip {
+			background: rgb(30 34 44 / 0.75);
+		}
+		.chip[aria-pressed='true'] {
+			background: var(--fill-accent);
+			border-color: var(--fill-accent);
 		}
 	}
 </style>

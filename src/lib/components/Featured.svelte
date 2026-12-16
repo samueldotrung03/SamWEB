@@ -33,6 +33,9 @@
 		margin: 0;
 	}
 	h2 a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		color: inherit;
 		text-decoration: none;
 	}

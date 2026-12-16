@@ -60,8 +60,8 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <div data-swipe-view>
-<Nav home="{base}/" />
-<main id="main" class="project">
+<Nav home="{base}/" here="projects" sub />
+<main id="main" tabindex="-1" class="project">
 	<header class="wrap intro">
 		<a class="back" href="{base}/projects/" data-back data-in={p.filters.join(' ')}><span aria-hidden="true">←</span> My projects</a>
 		<p class="fig">Fig. 2.{i + 1} · {p.title}</p>
@@ -207,12 +207,13 @@
 		{#if p.page.screens.length}
 			<section class="gallery-wrap" aria-labelledby="screens-title">
 				<h2 class="fig" id="screens-title" data-reveal>Screens</h2>
+				{#if p.page.screensNote}<p class="text concept-note" data-reveal>{p.page.screensNote}</p>{/if}
 				<ul class="gallery" class:even={p.page.screens.length % 2 === 0}>
 					{#each p.page.screens as k, n}
 						{@const s = screen(k)}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
 							<figure>
-								<div class="shot"><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></div>
+								<div class="shot"><picture class:adapts={s.dark}>{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
 								<figcaption>{s.caption}</figcaption>
 							</figure>
 						</li>
@@ -223,8 +224,8 @@
 
 		{#if p.page.concept}
 			<section class="gallery-wrap" aria-labelledby="concept-title">
-				<h2 class="fig" id="concept-title" data-reveal>Design concept</h2>
-				<p class="text concept-note" data-reveal>A new look for BearPlans in my atelier style, made with sample data. It is a concept, not the live app yet.</p>
+				<h2 class="fig" id="concept-title" data-reveal>More screens</h2>
+				<p class="text concept-note" data-reveal>More of the new interface, from the same working prototype with sample data.</p>
 				<ul class="gallery concept">
 					{#each p.page.concept as k, n}
 						{@const s = shots[k]}
@@ -260,24 +261,28 @@
 	}
 	.intro {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 16px;
 		padding-top: 56px;
 		padding-bottom: 36px;
 		animation: rise 0.8s var(--ease-out) backwards;
 	}
 	.back {
-		font-size: 14px;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		width: fit-content;
 	}
 	h1 {
-		font-size: clamp(44px, 6vw, 76px);
+		font-size: clamp(2.75rem, 6vw, 4.75rem);
 		line-height: 1;
 		font-weight: 600;
 		letter-spacing: -0.035em;
 	}
 	.lede {
-		font-size: clamp(19px, 2vw, 24px);
+		font-size: clamp(1.1875rem, 2vw, 1.5rem);
 		color: var(--ink-muted);
 		max-width: 32em;
 	}
@@ -289,7 +294,7 @@
 		max-width: 900px;
 	}
 	.meta {
-		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
 		max-width: 1080px;
 	}
 	.problem {
@@ -312,7 +317,16 @@
 	}
 	.meta dd {
 		margin: 0;
-		font-size: 15px;
+		font-size: 0.9375rem;
+	}
+	.meta dd a {
+		position: relative;
+	}
+	/* A 44pt tap area around a short text link, without moving the text. */
+	.meta dd a::before {
+		content: '';
+		position: absolute;
+		inset: -12px -6px;
 	}
 	.shows {
 		display: flex;
@@ -338,7 +352,7 @@
 		border-radius: var(--r-control);
 		background: var(--lapis-tint);
 		color: var(--lapis-deep);
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		transition: background-color var(--dur-control) var(--ease-soft);
 	}
@@ -364,12 +378,12 @@
 	}
 	.row > .fig,
 	.gallery-wrap > .fig {
-		font-size: 20px;
+		font-size: 1.25rem;
 		font-weight: 400;
 		margin: 0;
 	}
 	.text {
-		font-size: 19px;
+		font-size: 1.1875rem;
 		line-height: 1.6;
 		color: var(--ink);
 		max-width: 40em;
@@ -393,7 +407,7 @@
 		border-top: 1px solid var(--border);
 	}
 	.numbers dt {
-		font-size: 28px;
+		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		color: var(--lapis);
@@ -401,7 +415,7 @@
 	}
 	.numbers dd {
 		margin: 0;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		color: var(--ink-muted);
 	}
 	@media (max-width: 640px) {
@@ -416,7 +430,7 @@
 		align-items: center;
 		gap: 6px;
 		width: fit-content;
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--lapis-deep);
 		background: var(--lapis-tint);
@@ -425,7 +439,7 @@
 		padding: 5px 14px 5px 12px;
 	}
 	.star {
-		font-size: 12px;
+		font-size: 0.75rem;
 		color: var(--lapis);
 	}
 	/* Clearly unfinished: these are his to write. */
@@ -436,13 +450,13 @@
 		padding: 16px 20px;
 		display: grid;
 		gap: 4px;
-		font-size: 17px;
+		font-size: 1.0625rem;
 	}
 	.ph {
 		font-family: var(--hand);
 		font-style: italic;
 		color: var(--sepia);
-		font-size: 16px;
+		font-size: 1rem;
 	}
 	.steps {
 		list-style: none;
@@ -458,7 +472,7 @@
 		gap: 16px;
 		padding: 14px 0;
 		border-top: 1px solid var(--border);
-		font-size: 17px;
+		font-size: 1.0625rem;
 		line-height: 1.55;
 	}
 	.step {
@@ -521,7 +535,7 @@
 		display: block;
 	}
 	figcaption {
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--ink-muted);
 	}
 	.next {
@@ -538,7 +552,7 @@
 			box-shadow 0.45s var(--ease-soft);
 	}
 	.next-title {
-		font-size: 28px;
+		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		color: var(--lapis);
@@ -558,10 +572,13 @@
 		gap: 16px;
 		align-items: center;
 		margin-top: 20px;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		font-weight: 500;
 	}
 	.pager a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		width: fit-content;
 	}
 	.pager a:last-child {
@@ -598,12 +615,12 @@
 			gap: 10px;
 		}
 		.text {
-			font-size: 17px;
+			font-size: 1.0625rem;
 		}
 		.steps li {
 			grid-template-columns: 1fr;
 			gap: 2px;
-			font-size: 16px;
+			font-size: 1rem;
 		}
 		.gallery {
 			grid-template-columns: 1fr;

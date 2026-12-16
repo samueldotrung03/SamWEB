@@ -4,7 +4,8 @@
 	--surface: #ffffff;
 	--ink: #1d1b18;
 	--ink-muted: #5b554c;
-	--sepia: #8b6b4a;
+	/* A little deeper than the sketch lines' brown, so sepia text passes 4.5:1 on every tint. */
+	--sepia: #7a5c3e;
 	--sepia-soft: rgba(139, 107, 74, 0.55);
 	--lapis: #1f4fb8;
 	--lapis-deep: #183e91;
@@ -12,6 +13,11 @@
 	--lapis-wash: #d5e1f6;
 	--border: #e6dfd2;
 	--on-lapis: #ffffff;
+	/* Semantic roles, so night can adapt them instead of inverting day colors (Apple HIG, Dark Mode). */
+	--fill-accent: var(--lapis);
+	--fill-accent-hover: var(--lapis-deep);
+	--elevated: #ffffff;
+	--sketch-ink: #8b6b4a;
 
 	--r-control: 999px;
 	--r-card: 24px;
@@ -24,7 +30,12 @@
 	--sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--hand: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
 
-	--gutter: clamp(20px, 6vw, 120px);
+	/* Side margin. On a phone held sideways it also clears the notch and rounded corners. */
+	--gutter: max(
+		clamp(20px, 6vw, 120px),
+		calc(env(safe-area-inset-left) + 16px),
+		calc(env(safe-area-inset-right) + 16px)
+	);
 	--max: 1200px;
 	color-scheme: light;
 }
@@ -38,6 +49,7 @@
 html {
 	scroll-behavior: smooth;
 	scroll-padding-top: 96px;
+	scroll-padding-bottom: 72px;
 	-webkit-text-size-adjust: 100%;
 }
 
@@ -46,7 +58,7 @@ body {
 	background: var(--canvas);
 	color: var(--ink);
 	font-family: var(--sans);
-	font-size: 17px;
+	font-size: 1.0625rem;
 	line-height: 1.55;
 	-webkit-font-smoothing: antialiased;
 	overflow-x: hidden;
@@ -109,12 +121,12 @@ a:hover {
 	font-family: var(--hand);
 	font-style: italic;
 	color: var(--sepia);
-	font-size: 19px;
+	font-size: 1.1875rem;
 	line-height: 1.3;
 }
 
 .eyebrow {
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -122,7 +134,7 @@ a:hover {
 }
 
 .h2 {
-	font-size: clamp(28px, 3.4vw, 40px);
+	font-size: clamp(1.75rem, 3.4vw, 2.5rem);
 	line-height: 1.15;
 	font-weight: 600;
 	letter-spacing: -0.02em;
@@ -132,7 +144,7 @@ a:hover {
 	font-family: var(--hand);
 	font-style: italic;
 	color: var(--sepia);
-	font-size: 21px;
+	font-size: 1.3125rem;
 	line-height: 1.3;
 }
 
@@ -143,7 +155,7 @@ a:hover {
 	padding: 5px 12px;
 	border: 1px dashed var(--sepia-soft);
 	border-radius: var(--r-control);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
 	color: var(--sepia);
 	width: fit-content;
@@ -158,7 +170,7 @@ a:hover {
 	min-height: 44px;
 	padding: 0 20px;
 	border-radius: var(--r-control);
-	font: 500 15px/1 var(--sans);
+	font: 500 0.9375rem/1 var(--sans);
 	border: 1px solid transparent;
 	cursor: pointer;
 	white-space: nowrap;
@@ -169,12 +181,12 @@ a:hover {
 }
 
 .btn-primary {
-	background: var(--lapis);
+	background: var(--fill-accent);
 	color: var(--on-lapis);
 }
 
 .btn-primary:hover {
-	background: var(--lapis-deep);
+	background: var(--fill-accent-hover);
 	color: var(--on-lapis);
 }
 
@@ -214,9 +226,42 @@ a:hover {
 @media (prefers-reduced-transparency: reduce) {
 	.glass {
 		background: rgba(255, 255, 255, 0.97);
+		border-color: var(--border);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
+}
+
+/* Increase Contrast: darker secondary text and lines, solid glass. */
+@media (prefers-contrast: more) {
+	:root {
+		--ink-muted: #3f3a33;
+		--sepia: #5e4630;
+		--border: #b9ad98;
+		--glass-bg: rgba(255, 255, 255, 0.94);
+		--glass-border: #8f8576;
+	}
+	.glass {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+/* Windows high contrast and other forced colors: plain panels with clear edges. */
+@media (forced-colors: active) {
+	.glass {
+		background: Canvas;
+		border-color: CanvasText;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+/* Long words and addresses wrap instead of pushing the page sideways at large text sizes. */
+h1,
+h2,
+h3 {
+	overflow-wrap: break-word;
 }
 
 .sr-only {
@@ -249,7 +294,7 @@ a:hover {
 	transition:
 		background-color 0.25s var(--ease-soft),
 		border-color 0.25s var(--ease-soft),
-		transform 0.35s var(--ease-press),
+		transform 0.3s var(--ease-out),
 		box-shadow 0.3s var(--ease-soft);
 }
 @media (hover: hover) {
@@ -272,13 +317,13 @@ a:focus-visible [aria-hidden='true'] {
 /* Reveal on scroll. Only active once the motion script runs, so the page reads fine without it. */
 html.motion [data-reveal] {
 	opacity: 0;
-	transform: translateY(28px);
+	transform: translateY(16px);
 	transition:
-		opacity 0.8s var(--ease-out) var(--d, 0ms),
-		transform 0.9s var(--ease-out) var(--d, 0ms);
+		opacity 0.6s var(--ease-out) var(--d, 0ms),
+		transform 0.6s var(--ease-out) var(--d, 0ms);
 }
 html.motion [data-reveal='scale'] {
-	transform: translateY(32px) scale(0.96);
+	transform: translateY(16px) scale(0.98);
 }
 /* Annotations are written in from the left, like ink following the pen. */
 html.motion [data-reveal='wipe'] {
@@ -291,8 +336,8 @@ html.motion [data-reveal='wipe'] {
 	-webkit-mask-position: 100% 0;
 	mask-position: 100% 0;
 	transition:
-		-webkit-mask-position 1.4s var(--ease-soft) var(--d, 0ms),
-		mask-position 1.4s var(--ease-soft) var(--d, 0ms);
+		-webkit-mask-position 1s var(--ease-soft) var(--d, 0ms),
+		mask-position 1s var(--ease-soft) var(--d, 0ms);
 }
 html.motion [data-reveal].in {
 	opacity: 1;
@@ -304,6 +349,9 @@ html.motion [data-reveal='wipe'].in {
 }
 
 /* The studies: inline sepia sketches whose heavier lines can move. */
+.sketch {
+	color: var(--sketch-ink);
+}
 .sketch svg {
 	display: block;
 	width: 100%;
@@ -544,7 +592,7 @@ html.is-swiping body {
 	z-index: 0;
 	display: none;
 	align-items: center;
-	padding-left: 20px;
+	padding-left: max(20px, calc(env(safe-area-inset-left) + 12px));
 	background: color-mix(in srgb, var(--canvas) 88%, #2b241c);
 	pointer-events: none;
 }
@@ -653,5 +701,139 @@ html.pond-open .scroll-edge {
 @media print {
 	.scroll-edge {
 		display: none;
+	}
+}
+
+/* Without JavaScript: hide the controls that need it, and show the quote the right way round. */
+html:not(.js) [data-filters-bar],
+html:not(.js) .mirror-btn {
+	display: none;
+}
+html:not(.js) .word.mirrored {
+	transform: none !important;
+}
+
+/* The skip link moves focus to the main content; it needs no ring of its own. */
+main:focus {
+	outline: none;
+}
+
+/* ---- Night version: follows the visitor's light or dark setting (no switch of its own). ----
+   Apple HIG, Dark Mode: dimmer backgrounds (never pure black), brighter foregrounds,
+   a brighter elevated color for anything that sits above the page, and 7:1 for small text.
+   Same lapis and sepia families, adapted, not inverted.
+   The opener keeps its daylight photo, so it keeps the daylight tokens. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--canvas: #12151c;
+		--surface: #1b1f28;
+		--ink: #ece8df;
+		--ink-muted: #bcb6aa;
+		--sepia: #cfae87;
+		--sepia-soft: rgba(207, 174, 135, 0.45);
+		--lapis: #98b6ff;
+		--lapis-deep: #b3c9ff;
+		--lapis-tint: #1c2742;
+		--lapis-wash: #22325a;
+		--border: #2e333e;
+		--on-lapis: #ffffff;
+		/* Filled buttons stay a deep lapis so white text keeps 7:1. */
+		--fill-accent: #2650b8;
+		--fill-accent-hover: #2d5ac6;
+		/* Base #12151c recedes; elevated #242a35 comes forward (dialogs, the open prototype). */
+		--elevated: #242a35;
+		--sketch-ink: #a88a67;
+		--glass-bg: rgba(32, 37, 48, 0.62);
+		--glass-border: rgba(255, 255, 255, 0.12);
+		--glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 48px -12px rgba(0, 0, 0, 0.55);
+		color-scheme: dark;
+	}
+	.btn-secondary:hover {
+		border-color: #444b58;
+		box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.5);
+	}
+	.glass,
+	.no-blur .glass {
+		background: rgba(30, 34, 44, 0.96);
+	}
+	@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+		.glass {
+			background: var(--glass-bg);
+		}
+	}
+	.swipe-under {
+		background: color-mix(in srgb, var(--canvas) 80%, #000);
+	}
+	.swipe-under span {
+		background: rgba(30, 34, 44, 0.8);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+	.scroll-edge-top {
+		background: linear-gradient(to bottom, rgba(18, 21, 28, 0.55), rgba(18, 21, 28, 0));
+	}
+	.scroll-edge-bottom {
+		background: linear-gradient(to top, rgba(18, 21, 28, 0.45), rgba(18, 21, 28, 0));
+	}
+	html.vt-push::view-transition-new(root),
+	html.vt-pop::view-transition-old(root),
+	html.is-swiping [data-swipe-view] {
+		box-shadow: -18px 0 48px rgba(0, 0, 0, 0.5);
+	}
+	img {
+		/* Photos: a touch less glare at night. */
+		filter: brightness(0.94);
+	}
+	/* Screenshots of a light interface: soften their white so they don't glow (Apple HIG). */
+	.gallery:not(.photos) .shot img,
+	.plate img {
+		filter: brightness(0.84);
+	}
+	/* Pictures drawn for the dark already (the night BearPlans screens, the Nemo poster). */
+	img.adapts,
+	picture.adapts img {
+		filter: none;
+	}
+	/* The opener is a daylight photograph, so it keeps the daylight palette. */
+	[data-opener] {
+		--canvas: #fbf8f1;
+		--surface: #ffffff;
+		--ink: #1d1b18;
+		--ink-muted: #5b554c;
+		--sepia: #7a5c3e;
+		--lapis: #1f4fb8;
+		--lapis-deep: #183e91;
+		--lapis-tint: #e8eefa;
+		--border: #e6dfd2;
+		--fill-accent: #1f4fb8;
+		--fill-accent-hover: #183e91;
+		--elevated: #ffffff;
+		--sketch-ink: #8b6b4a;
+		--glass-bg: rgba(255, 255, 255, 0.62);
+		--glass-border: rgba(255, 255, 255, 0.85);
+		--glass-shadow: 0 1px 2px rgba(29, 27, 24, 0.06), 0 18px 48px -12px rgba(61, 45, 28, 0.22);
+		color-scheme: light;
+	}
+	[data-opener] img {
+		filter: none;
+	}
+	[data-opener] .glass {
+		background: var(--glass-bg);
+	}
+}
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+	:root {
+		--ink-muted: #d2ccc0;
+		--sepia: #dcc09c;
+		--lapis: #b3c9ff;
+		--sketch-ink: #c2a47f;
+		--border: #5a6170;
+		--glass-bg: rgba(30, 34, 44, 0.95);
+		--glass-border: #7b8291;
+	}
+}
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
+	.glass {
+		background: rgba(30, 34, 44, 0.98);
+		border-color: var(--border);
 	}
 }

@@ -9,6 +9,8 @@
 		let i = 0;
 		return src
 			.replace(/<svg /, '<svg focusable="false" ')
+			// The sepia lines take their color from the page, so night can lift them (Apple HIG: dark lines vanish on dark).
+			.replace(/stroke="#8B6B4A"/gi, 'stroke="currentColor"')
 			.replace(/<path ([^>]*?)\/>/g, (whole, attrs) => {
 				const w = parseFloat((attrs.match(/stroke-width="([\d.]+)"/) || [])[1] || '0');
 				i++;

@@ -1,54 +1,114 @@
 <script>
 	import { base } from '$app/paths';
 	import { opener } from '$lib/content.js';
-	// Two Figma AI pictures (scripts/scene): the river and the swordfish, keyed out.
+	// Figma AI pictures (scripts/scene): the river, and the fish, each keyed out.
 	import plate1 from '$lib/assets/scene/plate-1x.webp';
 	import plate2 from '$lib/assets/scene/plate-2x.webp';
-	import fish1 from '$lib/assets/scene/swordfish-1x.webp';
-	import fish2 from '$lib/assets/scene/swordfish-2x.webp';
+	import sword1 from '$lib/assets/scene/swordfish-1x.webp';
+	import sword2 from '$lib/assets/scene/swordfish-2x.webp';
+	import trout1 from '$lib/assets/scene/trout-1x.webp';
+	import trout2 from '$lib/assets/scene/trout-2x.webp';
+	import salmon1 from '$lib/assets/scene/salmon-1x.webp';
+	import salmon2 from '$lib/assets/scene/salmon-2x.webp';
+	import bass1 from '$lib/assets/scene/bass-1x.webp';
+	import bass2 from '$lib/assets/scene/bass-2x.webp';
+	import catfish1 from '$lib/assets/scene/catfish-1x.webp';
+	import catfish2 from '$lib/assets/scene/catfish-2x.webp';
+	// The same river at night (scripts/scene/night/night.py grades the day photo to moonlight, so
+	// the water, the man and his chair stay exactly where they are).
+	import plate1n from '$lib/assets/scene/plate-night-1x.webp';
+	import plate2n from '$lib/assets/scene/plate-night-2x.webp';
+	import sword1n from '$lib/assets/scene/swordfish-1x-night.webp';
+	import sword2n from '$lib/assets/scene/swordfish-2x-night.webp';
+	import trout1n from '$lib/assets/scene/trout-1x-night.webp';
+	import trout2n from '$lib/assets/scene/trout-2x-night.webp';
+	import salmon1n from '$lib/assets/scene/salmon-1x-night.webp';
+	import salmon2n from '$lib/assets/scene/salmon-2x-night.webp';
+	import bass1n from '$lib/assets/scene/bass-1x-night.webp';
+	import bass2n from '$lib/assets/scene/bass-2x-night.webp';
+	import catfish1n from '$lib/assets/scene/catfish-1x-night.webp';
+	import catfish2n from '$lib/assets/scene/catfish-2x-night.webp';
 	// The man, cut from the same photo so he can move (src/lib/opener/angler.js). The photo
 	// above has had him and his rod painted out; at rest these pieces sit where he stood.
 	import manBody from '$lib/assets/scene/man-body.webp';
 	import manLegL from '$lib/assets/scene/man-legL.webp';
 	import manLegR from '$lib/assets/scene/man-legR.webp';
+	import manSeat from '$lib/assets/scene/man-seat.webp';
+	import grassFront from '$lib/assets/scene/grass-front.webp';
+	import manBodyN from '$lib/assets/scene/man-body-night.webp';
+	import manLegLN from '$lib/assets/scene/man-legL-night.webp';
+	import manLegRN from '$lib/assets/scene/man-legR-night.webp';
+	import manSeatN from '$lib/assets/scene/man-seat-night.webp';
+	import grassFrontN from '$lib/assets/scene/grass-front-night.webp';
 	// For the live water (src/lib/opener/river.js): red = depth, green = where the water is.
 	import maps from '$lib/assets/scene/maps.png';
 
 	// The phase is set by src/lib/opener.js; it starts at loading. (Kept as a value, not plain
 	// text, so the styles for the later phases are kept.)
 	let phase = 'loading';
+	// Every visit catches one of these, picked at random with even odds (src/lib/opener.js).
+	// The trout, salmon, bass and catfish live in rivers; the swordfish is the first, ocean catch.
+	// Add ?fish=<id> to the address to see one fish.
+	// mouth: where the line meets the fish, as parts of its picture; ar: height / width;
+	// size: how wide it shows in the sky, next to the swordfish.
+	const catches = [
+		{ id: 'swordfish', s1: sword1, s2: sword2, n1: sword1n, n2: sword2n, mouth: [0.28, 0.31], ar: 975 / 1344, size: 1 },
+		{ id: 'trout', s1: trout1, s2: trout2, n1: trout1n, n2: trout2n, mouth: [0.03, 0.1], ar: 793 / 1342, size: 0.85 },
+		{ id: 'salmon', s1: salmon1, s2: salmon2, n1: salmon1n, n2: salmon2n, mouth: [0.04, 0.1], ar: 827 / 1349, size: 0.9 },
+		{ id: 'bass', s1: bass1, s2: bass2, n1: bass1n, n2: bass2n, mouth: [0.03, 0.09], ar: 810 / 1346, size: 0.75 },
+		{ id: 'catfish', s1: catfish1, s2: catfish2, n1: catfish1n, n2: catfish2n, mouth: [0.1, 0.14], ar: 835 / 1472, size: 0.9 }
+	];
 	const href = { projects: `${base}/projects/`, story: `${base}/story/`, resume: `${base}/resume/` };
 </script>
 
 <div class="opener" data-opener data-phase={phase} role="region" aria-label={opener.label}>
 	<!-- The camera: the picture and everything that happens in it move together. -->
 	<div class="op-cam" aria-hidden="true">
-		<div class="op-world" data-plate1={plate1} data-plate2={plate2} data-maps={maps}>
-			<img
-				class="op-plate"
-				src={plate1}
-				srcset="{plate1} 1600w, {plate2} 2880w"
-				sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw"
-				alt=""
-				decoding="async"
-				fetchpriority="high"
-			/>
+		<div
+			class="op-world"
+			data-plate1={plate1}
+			data-plate2={plate2}
+			data-plate1n={plate1n}
+			data-plate2n={plate2n}
+			data-maps={maps}
+		>
+			<!-- Day or night follows the light or dark setting; the browser picks the photo. -->
+			<picture>
+				<source
+					media="(prefers-color-scheme: dark)"
+					srcset="{plate1n} 1600w, {plate2n} 2880w"
+					sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw"
+				/>
+				<img
+					class="op-plate"
+					src={plate1}
+					srcset="{plate1} 1600w, {plate2} 2880w"
+					sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw"
+					alt=""
+					decoding="async"
+					fetchpriority="high"
+				/>
+			</picture>
 			<div class="op-mist"><i></i><i></i><i></i></div>
 			<svg class="op-lines" viewBox="0 0 1536 864" preserveAspectRatio="none">
 				<clipPath id="op-above"><rect x="-30" y="-60" width="60" height="60" /></clipPath>
 				<radialGradient id="op-shade"><stop offset="0" stop-color="#1c2412" stop-opacity="0.55" /><stop offset="1" stop-color="#1c2412" stop-opacity="0" /></radialGradient>
-				<!-- The man: two legs, then the body with the drawn rod in his hand. -->
+				<!-- The man: two legs, the seat, then the body with the drawn rod in his hand. -->
 				<g class="op-man">
-					<ellipse class="op-shadow" cx="1176" cy="757" rx="40" ry="6" fill="url(#op-shade)" opacity="0.32" />
-					<image class="op-legL" href={manLegL} x="1126.0" y="548.0" width="57.0" height="216.0" preserveAspectRatio="none" />
-					<image class="op-legR" href={manLegR} x="1173.0" y="548.0" width="53.0" height="205.0" preserveAspectRatio="none" />
+					<ellipse class="op-shadow" cx="1176" cy="767" rx="62" ry="7" fill="url(#op-shade)" opacity="0.32" />
+					<image class="op-legL" href={manLegL} data-day-href={manLegL} data-night-href={manLegLN} x="1106.6" y="498.0" width="91.6" height="273.3" preserveAspectRatio="none" />
+					<image class="op-legR" href={manLegR} data-day-href={manLegR} data-night-href={manLegRN} x="1184.9" y="498.0" width="61.7" height="268.5" preserveAspectRatio="none" />
+					<!-- The seat of his waders, over the tops of both legs, so his back stays whole. -->
+					<image class="op-seat" href={manSeat} data-day-href={manSeat} data-night-href={manSeatN} x="1140.7" y="498.0" width="94.8" height="109.1" preserveAspectRatio="none" />
 					<g class="op-upper">
-						<path class="op-rod" d="M1093.3 480.6 Q910.1 343.5 706.9 238.2" />
-						<path class="op-rod-low" d="M1093.3 480.6 Q1001.7 412.1 905.1 351.5" />
-						<path class="op-cork" d="M1096.5 483.0 L1072.5 465.0" />
-						<image href={manBody} x="1069.0" y="323.0" width="174.0" height="251.0" preserveAspectRatio="none" />
+						<path class="op-rod" d="M1094.2 447.0 Q909.3 326.5 707.2 237.9" />
+						<path class="op-rod-low" d="M1094.2 447.0 Q1001.7 386.8 905.0 334.5" />
+						<path class="op-cork" d="M1097.6 449.2 L1072.4 432.8" />
+						<image href={manBody} data-day-href={manBody} data-night-href={manBodyN} x="1092.3" y="321.0" width="151.1" height="186.5" preserveAspectRatio="none" />
 					</g>
 				</g>
+				<!-- Grass in front of his boots; it stays when he moves. -->
+				<image class="op-grass" href={grassFront} data-day-href={grassFront} data-night-href={grassFrontN} x="1120" y="728" width="130" height="56" preserveAspectRatio="none" />
 				<!-- The float, drawn here so it can rock, dip and leave with the line. -->
 				<g class="op-float" transform="translate(505.5 664)">
 					<g class="op-float-refl" transform="scale(1 -0.75)" opacity="0.32">
@@ -72,8 +132,8 @@
 				<b class="bang">!</b><b class="bang">!</b>
 				<span class="op-drops"></span>
 			</div>
-			<div class="op-fish">
-				<img src={fish1} srcset="{fish1} 700w, {fish2} 1300w" sizes="40vw" alt="" decoding="async" />
+			<div class="op-fish" data-catches={JSON.stringify(catches)}>
+				<img sizes="40vw" alt="" decoding="async" />
 			</div>
 		</div>
 	</div>
@@ -109,7 +169,22 @@
 	</nav>
 
 	<button type="button" class="op-skip glass" aria-label={opener.skipLabel}>{opener.skip}</button>
-	<p class="op-fig" aria-hidden="true">{opener.fig}</p>
+	<p class="op-fig" aria-hidden="true" data-day={opener.fig} data-night={opener.figNight}>{opener.fig}</p>
+
+	<!-- When the light or dark setting changes, the scene changes with it; this says so. -->
+	<div
+		class="op-switch glass"
+		data-switch
+		data-to-night={opener.toNight}
+		data-to-day={opener.toDay}
+		data-night-on={opener.nightOn}
+		data-day-on={opener.dayOn}
+		hidden
+	>
+		<span class="op-spin" aria-hidden="true"></span>
+		<span class="op-switch-text" role="status" data-switch-text></span>
+		<span class="op-switch-bar" aria-hidden="true"><i data-switch-bar></i></span>
+	</div>
 
 	<!-- A light loading screen while the pictures arrive. -->
 	<div class="op-load" data-load>
@@ -120,6 +195,8 @@
 
 <style>
 	.opener {
+		/* One edge distance for the Skip button and the buttons along the bottom. */
+		--op-edge: clamp(16px, 3vw, 32px);
 		position: fixed;
 		inset: 0;
 		z-index: 100;
@@ -492,7 +569,7 @@
 	}
 	.op-how {
 		margin: 6px 0 0;
-		font: 500 15px/1.4 var(--sans);
+		font: 500 0.9375rem/1.4 var(--sans);
 		color: #4a4f4a;
 	}
 	.op-how .touch {
@@ -539,7 +616,7 @@
 		border: 0;
 		background: var(--lapis);
 		color: #fff;
-		font: 600 15px/1 var(--sans);
+		font: 600 0.9375rem/1 var(--sans);
 		cursor: pointer;
 	}
 	.op-reel-btn:active {
@@ -577,7 +654,7 @@
 	.op-next {
 		min-height: 48px;
 		padding: 0 24px;
-		font-size: 16px;
+		font-size: 1rem;
 		border: 0;
 		cursor: pointer;
 		box-shadow: 0 12px 30px -12px rgba(10, 30, 80, 0.6);
@@ -594,8 +671,8 @@
 	/* Clue buttons along the bottom, for anyone who wants to go straight in. */
 	.op-clues {
 		position: absolute;
-		left: clamp(16px, 3vw, 32px);
-		bottom: clamp(16px, 3vw, 32px);
+		left: max(var(--op-edge), calc(env(safe-area-inset-left) + 12px));
+		bottom: max(var(--op-edge), calc(env(safe-area-inset-bottom) + 12px));
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -607,48 +684,60 @@
 	.opener:not([data-phase='loading']) .op-clues {
 		opacity: 1;
 	}
+	/* Dark ink with a soft light halo reads on the bright sky and water. */
 	.op-clues-label {
-		font: italic 15px/1 var(--hand);
-		color: #fff;
-		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+		font: italic 0.9375rem/1 var(--hand);
+		color: var(--ink);
+		text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 3px rgba(255, 255, 255, 0.9);
 		margin-right: 4px;
 	}
 	.op-pin {
 		display: inline-flex;
 		align-items: center;
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0 16px;
 		border-radius: 999px;
-		font: 500 15px/1 var(--sans);
+		font: 500 0.9375rem/1 var(--sans);
 		color: var(--ink);
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
 	}
-	.op-pin:hover {
+	.op-pin:hover,
+	.op-skip:hover {
 		text-decoration: none;
 		box-shadow: 0 10px 26px -12px rgba(31, 79, 184, 0.55);
 	}
+	/* A small give when pressed, like every other button. */
+	.op-pin,
+	.op-skip {
+		transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-soft);
+	}
+	.op-pin:active,
+	.op-skip:active {
+		transform: scale(0.97);
+		transition-duration: 0.08s;
+	}
 	.op-skip {
 		position: absolute;
-		right: clamp(16px, 3vw, 32px);
-		bottom: clamp(16px, 3vw, 32px);
-		min-height: 40px;
+		right: max(var(--op-edge), calc(env(safe-area-inset-right) + 12px));
+		bottom: max(var(--op-edge), calc(env(safe-area-inset-bottom) + 12px));
+		min-height: 44px;
 		padding: 0 18px;
 		border-radius: 999px;
-		font: 500 15px/1 var(--sans);
+		font: 500 0.9375rem/1 var(--sans);
 		color: var(--ink);
 		cursor: pointer;
 		z-index: 3;
 	}
 	.op-fig {
 		position: absolute;
-		left: clamp(16px, 3vw, 32px);
-		top: clamp(16px, 3vw, 28px);
+		left: max(var(--op-edge), calc(env(safe-area-inset-left) + 12px));
+		top: max(clamp(16px, 3vw, 28px), calc(env(safe-area-inset-top) + 8px));
 		margin: 0;
-		font: italic 15px/1.2 var(--hand);
-		color: #fff;
-		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+		font: italic 0.9375rem/1.2 var(--hand);
+		color: var(--ink);
+		text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 3px rgba(255, 255, 255, 0.9);
 		opacity: 0;
 		transition: opacity 0.8s var(--ease-soft);
 	}
@@ -676,11 +765,11 @@
 	}
 	.op-load-text {
 		margin: 0;
-		font: 400 italic 22px/1.2 var(--hand);
+		font: 400 italic 1.375rem/1.2 var(--hand);
 		color: #6b5236;
 	}
 	.op-load-text span {
-		font: 500 14px/1 var(--sans);
+		font: 500 0.875rem/1 var(--sans);
 		font-style: normal;
 		color: #8a8278;
 		margin-left: 10px;
@@ -713,22 +802,23 @@
 		.op-clues-label {
 			display: none;
 		}
+		/* On phones the buttons line up with the page's own side margins. */
+		.opener {
+			--op-edge: var(--gutter);
+		}
 		.op-skip {
-			top: 14px;
+			top: max(16px, calc(env(safe-area-inset-top) + 8px));
 			bottom: auto;
-			right: 14px;
 		}
 		.op-clues {
-			left: 14px;
-			right: 14px;
-			bottom: 16px;
+			right: max(var(--op-edge), calc(env(safe-area-inset-right) + 12px));
 			max-width: none;
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 		}
 		.op-pin {
 			justify-content: center;
-			font-size: 14px;
+			font-size: 0.875rem;
 		}
 		.op-reel {
 			top: 74px;
@@ -748,6 +838,216 @@
 		.op-caught,
 		.op-load {
 			transition-duration: 0.01s;
+		}
+	}
+	/* ---- Night: the same river under the moon (the light or dark setting decides). ---- */
+	.opener:global(.is-night) {
+		--ink: #f1ede4;
+		--ink-muted: #c9c3b8;
+		--canvas: #0c111c;
+		--glass-bg: rgba(20, 25, 36, 0.58);
+		--glass-border: rgba(255, 255, 255, 0.16);
+		--glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 48px -12px rgba(0, 0, 0, 0.6);
+		background: #0c111c;
+		color-scheme: dark;
+	}
+	.opener:global(.is-night) :global(.glass) {
+		background: var(--glass-bg);
+		border-color: var(--glass-border);
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.opener:global(.is-night) :global(.glass) {
+			background: rgba(20, 25, 36, 0.97);
+		}
+	}
+	:global(.no-blur) .opener:global(.is-night) :global(.glass) {
+		background: rgba(20, 25, 36, 0.97);
+	}
+	.opener:global(.is-night) .op-welcome {
+		color: #eef1f8;
+		text-shadow:
+			0 1px 18px rgba(4, 8, 20, 0.75),
+			0 0 3px rgba(4, 8, 20, 0.6);
+	}
+	.opener:global(.is-night) .op-clues-label,
+	.opener:global(.is-night) .op-fig {
+		text-shadow:
+			0 0 10px rgba(4, 8, 20, 0.9),
+			0 0 3px rgba(4, 8, 20, 0.9);
+	}
+	.opener:global(.is-night) .op-how {
+		color: #c9c3b8;
+	}
+	.opener:global(.is-night) .op-bar {
+		background: rgba(152, 182, 255, 0.2);
+	}
+	.opener:global(.is-night) .op-bar span {
+		background: linear-gradient(90deg, #6f95ec, #98b6ff);
+	}
+	.opener:global(.is-night) .op-reel-btn {
+		background: #2650b8;
+	}
+	.opener:global(.is-night) .op-line {
+		stroke: rgba(214, 226, 250, 0.6);
+	}
+	.opener:global(.is-night) .op-cork {
+		stroke: #5e4632;
+	}
+	.opener:global(.is-night) .op-float {
+		filter: brightness(0.72) saturate(0.8);
+	}
+	.opener:global(.is-night) .ring {
+		border-color: rgba(205, 220, 255, 0.55);
+	}
+	.opener:global(.is-night) .op-drops :global(i) {
+		background: rgba(220, 230, 255, 0.75);
+		box-shadow: 0 0 4px rgba(200, 215, 255, 0.6);
+	}
+	.opener:global(.is-night) .op-mist i {
+		background: radial-gradient(closest-side, rgba(176, 196, 236, 0.16), rgba(176, 196, 236, 0));
+	}
+	.opener:global(.is-night) .op-cam::after {
+		background: radial-gradient(ellipse at 45% 60%, rgba(0, 0, 0, 0) 45%, rgba(2, 5, 14, 0.55));
+	}
+	.opener:global(.is-night) .op-fish {
+		filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+	}
+	.opener:global(.is-night) .op-load {
+		background: #0c111c;
+	}
+	.opener:global(.is-night) .op-load-text {
+		color: #d8c2a2;
+	}
+	.opener:global(.is-night) .op-load-text span {
+		color: #aaa397;
+	}
+	.opener:global(.is-night) .op-load-bar {
+		background: rgba(152, 182, 255, 0.2);
+	}
+	.opener:global(.is-night) .op-load-bar span {
+		background: #98b6ff;
+	}
+	/* Words and buttons ease into their new colors while the picture changes. */
+	.op-welcome,
+	.op-fig,
+	.op-clues-label,
+	.op-how,
+	.op-bite {
+		transition-property: opacity, transform, color, text-shadow;
+	}
+	.op-pin,
+	.op-skip {
+		transition:
+			transform 0.3s var(--ease-out),
+			box-shadow 0.3s var(--ease-soft),
+			background-color 0.6s var(--ease-soft),
+			border-color 0.6s var(--ease-soft),
+			color 0.6s var(--ease-soft);
+	}
+	/* The copy of the old photo that fades away over the new one. */
+	.op-world :global(.op-plate-old) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+		pointer-events: none;
+	}
+
+	/* The note while the scene changes: what is happening, and how far along. */
+	.op-switch {
+		position: absolute;
+		left: 50%;
+		top: max(var(--op-edge), calc(env(safe-area-inset-top) + 12px));
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 0 18px 0 14px;
+		border-radius: 999px;
+		font: 500 0.9375rem/1.2 var(--sans);
+		color: var(--ink);
+		transform: translate(-50%, -6px);
+		opacity: 0;
+		transition:
+			opacity 0.3s var(--ease-soft),
+			transform 0.3s var(--ease-out);
+		pointer-events: none;
+	}
+	.op-switch[hidden] {
+		display: none;
+	}
+	.op-switch:global(.is-on) {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+	.op-spin {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		border: 2px solid currentColor;
+		border-right-color: transparent;
+		opacity: 0.8;
+	}
+	/* Done: the spinner turns into a check mark. */
+	.op-switch:global(.is-done) .op-spin {
+		width: 7px;
+		height: 12px;
+		margin: 0 4px 3px 5px;
+		border-radius: 0;
+		border-width: 0 2px 2px 0;
+		border-color: currentColor;
+		transform: rotate(45deg);
+		animation: none;
+	}
+	.op-switch-bar {
+		flex: none;
+		position: relative;
+		width: 56px;
+		height: 4px;
+		border-radius: 2px;
+		overflow: hidden;
+		background: rgba(127, 127, 127, 0.28);
+	}
+	.op-switch-bar i {
+		position: absolute;
+		inset: 0;
+		background: var(--lapis);
+		transform-origin: left;
+		transform: scaleX(0.05);
+		transition: transform 0.25s var(--ease-out);
+	}
+	.opener:global(.is-night) .op-switch-bar i {
+		background: #98b6ff;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.op-spin {
+			animation: op-spin 0.8s linear infinite;
+		}
+	}
+	@keyframes op-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	/* Phones: under the Skip button, so the two never meet. */
+	@media (max-width: 600px) {
+		.op-switch {
+			top: calc(max(16px, calc(env(safe-area-inset-top) + 8px)) + 54px);
+			font-size: 0.875rem;
+			white-space: nowrap;
+			max-width: calc(100vw - 2 * var(--op-edge));
+		}
+		.op-switch-bar {
+			width: 40px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.op-switch {
+			transition: none;
+			transform: translate(-50%, 0);
 		}
 	}
 </style>

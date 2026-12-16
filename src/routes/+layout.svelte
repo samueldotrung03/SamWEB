@@ -8,19 +8,30 @@
 	import Scene from '$lib/components/Scene.svelte';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
+	import { scheme } from '$lib/content.js';
+	import { initSchemeNote } from '$lib/scheme.js';
 	let { children } = $props();
 
 	const isProject = (url) => !!url && /\/projects\/[^/]+\/?$/.test(url.pathname);
 
 	// Safari's own swipe-back already animates the page; don't animate it a second time.
 	let uaSwiped = false;
+	// Used only by the single-file preview, which ships without the Svelte runtime.
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initSchemeNote.toString()});<\/script>`;
 	onMount(() => {
 		// The site's code is running: app.html's load-failure fallback stands down.
 		window.__siteUp = true;
+		// Lets Safari on iPhone show the pressed look (:active) on buttons.
+		const noop = () => {};
+		document.addEventListener('touchstart', noop, { passive: true });
 		if (!isProject(location)) window.__projDepth = 0;
 		const onPop = (e) => (uaSwiped = !!e.hasUAVisualTransition);
 		window.addEventListener('popstate', onPop, true);
-		return () => window.removeEventListener('popstate', onPop, true);
+		const stopNote = initSchemeNote();
+		return () => {
+			window.removeEventListener('popstate', onPop, true);
+			if (stopNote) stopNote();
+		};
 	});
 
 	// How many project pages deep we are since the home page (null when unknown, such as
@@ -103,9 +114,118 @@
 	});
 </script>
 
+<svelte:head>
+	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
+</svelte:head>
+
 <Scene />
 <!-- Soft blurred edges at the top and bottom of the screen, so the page seems to scroll
      under glass rather than being cut off by the window (app.css, "Scroll edges"). -->
 <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
 <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
 {@render children()}
+
+<!-- A small note while the site changes with the light or dark setting (src/lib/scheme.js). -->
+<div
+	class="scheme-note glass"
+	data-scheme-note
+	data-to-dark={scheme.toDark}
+	data-to-light={scheme.toLight}
+	data-dark-on={scheme.darkOn}
+	data-light-on={scheme.lightOn}
+	hidden
+>
+	<span class="spin" aria-hidden="true"></span>
+	<span role="status" data-scheme-text></span>
+	<span class="bar" aria-hidden="true"><i data-scheme-bar></i></span>
+</div>
+
+<style>
+	.scheme-note {
+		position: fixed;
+		left: 50%;
+		bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		max-width: calc(100vw - 32px);
+		padding: 0 18px 0 14px;
+		border-radius: 999px;
+		font: 500 0.9375rem/1.2 var(--sans);
+		white-space: nowrap;
+		color: var(--ink);
+		transform: translate(-50%, 8px);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 0.3s var(--ease-soft),
+			transform 0.3s var(--ease-out);
+	}
+	.scheme-note[hidden] {
+		display: none;
+	}
+	.scheme-note:global(.is-on) {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+	.spin {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		border: 2px solid currentColor;
+		border-right-color: transparent;
+		opacity: 0.8;
+	}
+	/* Done: the spinner turns into a check mark. */
+	.scheme-note:global(.is-done) .spin {
+		width: 7px;
+		height: 12px;
+		margin: 0 4px 3px 5px;
+		border-radius: 0;
+		border-width: 0 2px 2px 0;
+		border-color: currentColor;
+		transform: rotate(45deg);
+		animation: none;
+	}
+	.bar {
+		flex: none;
+		position: relative;
+		width: 56px;
+		height: 4px;
+		border-radius: 2px;
+		overflow: hidden;
+		background: rgba(127, 127, 127, 0.28);
+	}
+	.bar i {
+		position: absolute;
+		inset: 0;
+		background: var(--lapis);
+		transform-origin: left;
+		transform: scaleX(0.05);
+		transition: transform 0.25s var(--ease-out);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.spin {
+			animation: spin 0.8s linear infinite;
+		}
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.scheme-note {
+			transition: none;
+			transform: translate(-50%, 0);
+		}
+	}
+	@media print {
+		.scheme-note {
+			display: none !important;
+		}
+	}
+</style>

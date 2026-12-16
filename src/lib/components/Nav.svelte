@@ -3,7 +3,7 @@
 	import { person, navLinks } from '$lib/content.js';
 	// The same bar on every page. On the home page About scrolls to its section; elsewhere it
 	// leads back to it. `here` marks the page you are on.
-	let { home = '', here = '' } = $props();
+	let { home = '', here = '', sub = false } = $props();
 	const href = (s) => (s.href.startsWith('#') ? `${home}${s.href}` : `${base}/${s.href}`);
 </script>
 
@@ -15,7 +15,7 @@
 				<li>
 					<a
 						href={href(s)}
-						aria-current={here === s.id ? 'page' : undefined}
+						aria-current={here === s.id ? (sub ? 'true' : 'page') : undefined}
 						target={s.external ? '_blank' : undefined}
 						rel={s.external ? 'noopener' : undefined}
 						>{s.label}{#if s.external}<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span>{/if}</a
@@ -31,7 +31,7 @@
 <style>
 	.nav-wrap {
 		position: sticky;
-		top: 16px;
+		top: max(16px, env(safe-area-inset-top));
 		z-index: 20;
 		padding: 0 var(--gutter);
 		max-width: calc(var(--max) + 2 * var(--gutter));
@@ -50,8 +50,11 @@
 		border-radius: var(--r-control);
 	}
 	.name {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		font-weight: 600;
-		font-size: 15px;
+		font-size: 0.9375rem;
 		color: var(--ink);
 		margin-right: auto;
 	}
@@ -62,10 +65,14 @@
 		margin: 0;
 		padding: 0;
 	}
+	/* Each link is a full 44px target (Apple's minimum), with the text centered in it. */
 	ul a {
 		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		color: var(--ink-muted);
-		font-size: 15px;
+		font-size: 0.9375rem;
 		transition: color 0.25s var(--ease-soft);
 	}
 	/* Underline grows from the left on hover, and stays under the section in view. */
@@ -74,7 +81,7 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		bottom: -6px;
+		bottom: 6px;
 		height: 1.5px;
 		border-radius: 1px;
 		background: var(--lapis);
@@ -110,18 +117,26 @@
 		pointer-events: none;
 	}
 	.mail {
-		min-height: 40px;
+		min-height: 44px;
 	}
 	.ext {
 		font-size: 0.85em;
 	}
-	/* Phones: the section links get their own row under the name. */
+	/* Phones: the section links get their own row under the name. The bar becomes a rounded
+	   box with the same inset on every side, so the name, the first link, the last link and
+	   Email me all line up with its edges. */
 	@media (max-width: 640px) {
+		/* 8px around Email me, and a corner radius of its own radius plus 8, so the button
+		   and the box share one center for their corners. Text sits 16px in on both sides. */
 		.nav {
 			flex-wrap: wrap;
-			row-gap: 2px;
+			row-gap: 0;
 			column-gap: 12px;
-			padding: 6px 6px 4px 18px;
+			padding: 8px 8px 2px;
+			border-radius: 30px;
+		}
+		.name {
+			padding-left: 8px;
 		}
 		ul {
 			order: 3;
@@ -130,29 +145,33 @@
 			gap: 12px;
 			overflow-x: auto;
 			scrollbar-width: none;
-			padding: 4px 12px 8px 0;
+			padding: 0 8px;
 		}
 		ul::-webkit-scrollbar {
 			display: none;
 		}
 		ul a {
-			font-size: 14px;
+			font-size: 0.875rem;
 			white-space: nowrap;
 		}
 		ul a::after {
-			bottom: -4px;
+			bottom: 8px;
 		}
 		.nav-progress {
-			left: 18px;
+			left: 30px;
+			right: 30px;
 		}
 	}
 	@media (max-width: 360px) {
+		.name {
+			padding-left: 4px;
+		}
 		ul {
-			gap: 8px;
-			padding-right: 6px;
+			gap: 4px;
+			padding: 0 4px;
 		}
 		ul a {
-			font-size: 13px;
+			font-size: 0.8125rem;
 		}
 	}
 </style>
