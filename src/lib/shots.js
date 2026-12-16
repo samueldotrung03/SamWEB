@@ -8,7 +8,6 @@ import atelierPlan from '$lib/assets/bearplans-atelier-plan-light.svg';
 import atelierPlanNight from '$lib/assets/bearplans-atelier-plan-dark.svg';
 import atelierFeedDay from '$lib/assets/bearplans-atelier-feed-light.svg';
 import atelierFeedNight from '$lib/assets/bearplans-atelier-feed-dark.svg';
-import atelierTrack from '$lib/assets/bearplans-atelier-track-light.svg';
 import newWeek from '$lib/assets/bearplans-new-week.svg';
 import newTrack from '$lib/assets/bearplans-new-track.svg';
 import newForest from '$lib/assets/bearplans-new-forest.svg';
@@ -20,11 +19,12 @@ import auditSheet from '$lib/assets/resume-score-sheet.svg';
 import atelierProjects from '$lib/assets/bearplans-atelier-projects-light.svg';
 
 export const shots = {
-	feed: { src: feed, w: 1280, h: 720 },
-	dashboard: { src: dashboard, w: 1280, h: 720 },
-	roadmap: { src: roadmap, w: 1280, h: 720 },
-	discovery: { src: discovery, w: 1280, h: 720 },
-	agents: { src: agents, w: 1280, h: 720 },
+	// BearRok's five real screens, from the app's repository (latest version, Nov 26, 2026).
+	feed: { src: feed, w: 1280, h: 720, alt: 'BearRok For you feed showing a research program card for spring 2027, with its January 24 deadline and Save, Like and Open buttons', caption: 'Feed. The For you reel: one card at a time, with its deadline and why it fits' },
+	dashboard: { src: dashboard, w: 1280, h: 720, alt: 'BearRok dashboard greeting the demo student, with cards for tasks due this week, applications, roadmap progress and saved items', caption: 'Dashboard. Today: the week, due dates, applications and roadmap progress' },
+	roadmap: { src: roadmap, w: 1280, h: 720, alt: 'BearRok Roadmap page for the career goal software engineering, with options grouped into directions', caption: 'Roadmap. A roadmap toward a career goal, drafted by fixed rules when no model is on' },
+	discovery: { src: discovery, w: 1280, h: 720, alt: 'BearRok Career discovery page with a career goal filled in and an empty guide panel', caption: 'Discovery. Career discovery: type or pick a career to get a guide' },
+	agents: { src: agents, w: 1280, h: 720, alt: 'BearRok Agents page asking to connect a model before the agents can run', caption: 'Agents. The agent team, which asks you to connect a model first' },
 	// The new BearPlans interface (Dec 15), drawn as vectors from the working prototype with sample data.
 	newWeek: { src: newWeek, dark: newWeekDark, w: 1440, h: 900, alt: 'The new BearPlans interface, Plan Week for December 7 to 13 with sample data: a column for each day from Monday to Sunday, due dates in sepia italic, finished tasks ticked in lapis, and Thursday marked Today', caption: 'Plan › Week: every day of the week at a glance' },
 	newTrack: { src: newTrack, dark: newTrackDark, w: 1440, h: 900, alt: 'The new BearPlans interface, Track with sample data: a focus countdown for Problem set 6, questions 1 to 4, at 49:55 left of 50 minutes, with a seedling inside a lapis ring and Pause and Finish early buttons', caption: 'Track: a countdown that grows a tree' },
@@ -34,6 +34,5 @@ export const shots = {
 	atelierPlanNight: { src: atelierPlanNight, w: 1440, h: 900, alt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass, with lighter lapis Start buttons', caption: 'Plan › Today at night' },
 	atelierFeedDay: { src: atelierFeedDay, w: 1440, h: 900, alt: 'BearPlans Atelier concept, Feed in light mode: unfinished tasks and tasks to review on plain panels, and a Sync card with a lapis button', caption: 'Feed by day: what is left and what to review' },
 	atelierFeedNight: { src: atelierFeedNight, w: 1440, h: 900, alt: 'BearPlans Atelier concept, Feed in dark mode: warm gray glass panels and a lighter lapis Sync button', caption: 'Feed at night: the same glass in warm gray' },
-	atelierTrack: { src: atelierTrack, w: 1440, h: 900, alt: 'BearPlans Atelier concept, Track with no session yet: a card that says to pick a task in Today and press Start', caption: 'Track, first use: one card and one action' },
 	atelierProjects: { src: atelierProjects, w: 1440, h: 900, alt: 'BearPlans Atelier concept, Projects: each project on a plain panel with its tasks and progress', caption: 'Projects: each one with its tasks and progress' }
 };

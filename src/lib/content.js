@@ -80,7 +80,6 @@ export const navLinks = [
 ];
 
 export const about = {
-	fig: 'Fig. 1 · About',
 	title: 'From Viet Nam to California community college to UC Berkeley, my perspective on life has shifted',
 	body: 'I started out focused on material things and grew to value education and community, thanks to my mentors, professors and great friends. Now I study Cognitive Science with a minor in Data Science, turning data into human insights and applications.',
 	quote: 'Knowledge is a skyline that everyone can see but no one can fully reach.',
@@ -93,48 +92,24 @@ export const about = {
 	]
 };
 
-// BearRok's description card and five real screens, shown on its project page.
-// Screens are the app's own screenshots from its repository (latest version, Nov 26, 2026).
-export const bearrokStack = {
-	eyebrow: 'Team project · Nov 2026',
-	title: 'BearRok',
-	line: 'One feed for every chance a student might miss.',
-	body: 'Internships, events, clubs, research and scholarships, gathered from organizer pages into one feed, with a roadmap toward a career goal and a list of applications. Agents search, read and review each posting. Plain code has the final say.',
-	hint: 'Point at a screen to bring it forward',
-	hintTouch: 'Swipe through the screens',
-	screens: [
-		{ key: 'feed', label: 'Feed', caption: 'The For you reel: one card at a time, with its deadline and why it fits', alt: 'BearRok For you feed showing a research program card for spring 2027, with its January 24 deadline and Save, Like and Open buttons' },
-		{ key: 'dashboard', label: 'Dashboard', caption: 'Today: the week, due dates, applications and roadmap progress', alt: 'BearRok dashboard greeting the demo student, with cards for tasks due this week, applications, roadmap progress and saved items' },
-		{ key: 'roadmap', label: 'Roadmap', caption: 'A roadmap toward a career goal, drafted by fixed rules when no model is on', alt: "BearRok Roadmap page for the career goal software engineering, with options grouped into directions" },
-		{ key: 'discovery', label: 'Discovery', caption: 'Career discovery: type or pick a career to get a guide', alt: 'BearRok Career discovery page with a career goal filled in and an empty guide panel' },
-		{ key: 'agents', label: 'Agents', caption: 'The agent team, which asks you to connect a model first', alt: 'BearRok Agents page asking to connect a model before the agents can run' }
-	]
-};
-
 // One entry per project. `page` fills /projects/<slug>/; anything marked placeholder is for Samuel to write.
 export const projects = [
 	{
 		slug: 'nemo',
-		kind: 'Hackathon project',
 		date: 'Dec 2026',
 		prefix: "Hackathon Finalist",
 		line: "Runs a space company with eight Claude agents, while plain code guards the money and the rockets.",
 		when: "One day, Dec 12, 2026",
 		filters: ['agents','team','hackathon'],
-		eyebrow: 'Team project · Hackathon · Dec 2026',
+		type: 'Team project · Hackathon',
 		badge: 'Top 10 finalist',
 		title: 'Nemo',
-		team: 'Phong and Samuel',
+		team: [['Phong'], ['Samuel']],
 		question: 'Can a team of AI agents run a space company on its own?',
 		summary: 'Built in one day at a hackathon hosted by Durable Intelligence, Anthropic and Microsoft. A team of Claude agents runs a space company in a shared simulation, while plain code guards the money and the rockets. Our company reached orbit, and our team was a top 10 finalist.',
-		stats: [
-			['8', 'Claude agents run the company'],
-			['200', 'test flights before each launch']
-		],
 		tags: ['Python', 'Claude', 'SQLite', 'Orbital mechanics'],
 		link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
 		plate: 'poster',
-		wide: true,
 		skills: ['Building with AI agents', 'Data analysis'],
 		page: {
 			why: 'Nemo was an amazing opportunity to learn swarm engineering.',
@@ -179,26 +154,27 @@ export const projects = [
 	},
 	{
 		slug: 'bearrok',
-		kind: 'Team project',
-		date: 'Nov 2026',
+		date: 'Nov 2026 to now',
 		prefix: "Student Opportunities",
 		line: "Gathers internships, events, clubs, research and scholarships into one checked feed for each student.",
-		when: "Nov 2026",
-		filters: ['agents','team','design'],
-		eyebrow: 'Team project · Nov 2026',
+		when: "Nov 2026 to now",
+		filters: ['agents','team','hackathon','design'],
+		type: 'Team project · Hackathon',
 		title: 'BearRok',
+		// His words (Dec 16): began at the Stanford x UC Berkeley hackathon, still ongoing; links are the ones he typed.
+		team: [
+			['Gia Khanh Trieu', 'https://github.com/giakhanh-trieu'],
+			['Brian Huang', 'https://github.com/brianhuang32007-cmyk'],
+			['Samuel']
+		],
 		question: 'Can one feed hold every chance a student would otherwise miss?',
 		summary: 'One feed for internships, events, clubs, research and scholarships, plus a roadmap toward a career goal and a list of applications. Agents search and review; plain code has the final say.',
-		stats: [
-			['9', 'agent roles, from scout to reviewer'],
-			['917', 'automated tests passing']
-		],
 		tags: ['TypeScript', 'Node.js', 'React', 'Grok agents'],
 		link: 'https://github.com/samueldotrung03/BearRok',
 		plate: 'roadmap',
 		skills: ['Building with AI agents', 'Front-end development', 'Product and interface design'],
 		page: {
-			what: "BearRok keeps one feed, one roadmap toward a career goal and one list of applications for each student. A team of AI agents searches and reviews the postings, and plain code has the final say.",
+			what: "BearRok began at the Stanford x UC Berkeley hackathon, and our team is still building it. It keeps one feed, one roadmap toward a career goal and one list of applications for each student. A team of AI agents searches and reviews the postings, and plain code has the final say.",
 			how: [
 				['Plan', 'Plain code plans four search slots. A Master agent writes the brief and the focus.'],
 				['Search', 'Each search manager runs up to seven jobs. Scouts return the title and link of each lead.'],
@@ -223,15 +199,14 @@ export const projects = [
 	},
 	{
 		slug: 'bearplans',
-		kind: 'Personal project',
 		date: 'Oct 2026',
 		prefix: "Study Planner",
 		line: "Plans your week and times each task on your own laptop, growing a tree for every focus session.",
 		when: "Oct to Nov 2026",
 		filters: ['personal','design'],
-		eyebrow: 'Personal project · 2026',
+		type: 'Personal project',
 		title: 'BearPlans',
-		team: 'Me',
+		team: [['Me']],
 		question: 'Can a planner help me start, not just list?',
 		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
 		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
@@ -239,10 +214,6 @@ export const projects = [
 		// The card and the page show the new interface (Plan › Week), drawn from the working prototype (his comment, Dec 15).
 		plate: 'planner',
 		skills: ['Product and interface design', 'Front-end development', 'Human-centered research'],
-		stats: [
-			['1,461', 'automated tests passing'],
-			['155', 'dated review records']
-		],
 		page: {
 			what: 'A personal planner that keeps its data on your own laptop. Optional connections read bCourses and exchange data with Google, and a built-in assistant can help plan.',
 			how: [
@@ -276,21 +247,16 @@ export const projects = [
 	},
 	{
 		slug: 'infiniteloop',
-		kind: 'Personal project',
 		date: 'Nov 2026',
 		prefix: "Developer Tool",
 		line: "Splits coding work across up to six Grok agents under Claude, and merges nothing without your approval.",
 		when: "Nov 2026",
 		filters: ['agents','personal'],
-		eyebrow: 'Personal project · Nov 2026',
+		type: 'Personal project',
 		title: 'InfiniteLoop',
-		team: 'Me',
+		team: [['Me']],
 		question: 'Can one model run a small team of coding agents safely?',
 		summary: 'A desktop workbench where Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree. Nothing merges until the checks pass and you approve.',
-		stats: [
-			['24/24', 'automated tests passing'],
-			['6', 'Grok workers at once, at most']
-		],
 		tags: ['Python', 'TypeScript', 'Electron'],
 		note: 'Private repository',
 		plate: 'sketch',
@@ -320,21 +286,16 @@ export const projects = [
 	},
 	{
 		slug: 'resume-evidence-audit',
-		kind: 'AI skill',
 		date: 'Oct 2026',
 		prefix: "AI Skill",
 		line: "Checks whether a resume shows real evidence for each thing a job description asks for.",
 		when: "Oct 2026",
 		filters: ['agents','personal','research'],
-		eyebrow: 'AI skill · 2026',
+		type: 'AI skill',
 		title: 'Resume Evidence Audit',
-		team: 'Me',
+		team: [['Me']],
 		question: 'Does a resume actually show what the job asks for?',
 		summary: 'AI resume-evaluation plugins for undergraduates: a 100-point, role-specific framework with 100 checks across nine scored areas, in English and Vietnamese. Shared on Threads, where the posts drew 7,000 views.',
-		stats: [
-			['100', 'checks in the rubric'],
-			['9', 'scored areas']
-		],
 		tags: ['Python', 'Claude', 'Prompt design'],
 		link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
 		plate: 'type',
@@ -379,7 +340,6 @@ export const projectFilters = [
 export const story = {
 	title: 'My story',
 	back: 'About',
-	lede: 'Cognitive Science at UC Berkeley, with a minor in Data Science.',
 	toc: [
 		['story', 'Story'],
 		['skills', 'Skills'],
@@ -410,7 +370,6 @@ export const story = {
 };
 
 export const sections = {
-	skills: { fig: 'Fig. 3 · Skills', title: 'What I can do, and where to see it' },
 	work: {
 		fig: 'Fig. 2 · My projects',
 		title: 'Featured work',
@@ -419,7 +378,6 @@ export const sections = {
 		pageLede: 'Everything I have built, newest first. Pick a group to narrow the list.'
 	},
 	design: { fig: 'Fig. 3 · Design', title: 'Liquid-Glass and Minimalism' },
-	experience: { fig: 'Fig. 6 · Experience', title: 'Where the questions came from' },
 	close: { title: "Let's talk about how people learn and decide" }
 };
 
@@ -432,72 +390,6 @@ export const experience = [
 		body: "Built the team's primary Power BI dashboard from Excel files and cloud SQL data for student equity reporting. Selected to co-present at the RP Group California Conference 2026."
 	},
 	{ when: 'Jun 2025 – Jul 2026', title: 'Student Assistant', org: 'Pirate Cove, Orange Coast College' }
-];
-
-export const certificates =
-	'Machine Learning Specialization (DeepLearning.AI, Stanford) · CodePath AI Foundation · DataCamp SQL for Business Analysts · Google Advanced Data Analytics · DataCamp Data Analyst Associate';
-
-// Fig. 3. Each skill points to where a visitor can see it. Facts come from his resume and repos;
-// the grouping and the one-line descriptions are drafts for Samuel to check.
-export const skills = [
-	{
-		id: 'design',
-		short: 'Product design',
-		name: 'Product and interface design',
-		line: 'I design calm interfaces: glass controls over a quiet daylight scene, with one accent color and motion that explains what changed.',
-		tools: ['Figma', 'Svelte', 'CSS'],
-		proof: [
-			['BearPlans Atelier, a design concept for my planner', '#design'],
-			['This website, designed in Figma and built in SvelteKit', null]
-		]
-	},
-	{
-		id: 'research',
-		short: 'Human-centered research',
-		name: 'Human-centered research',
-		line: 'I study how people think and decide, and turn research into tools a person can use and trust.',
-		tools: ['Cognitive Science', 'Research synthesis', 'Documentation'],
-		proof: [
-			['Resume Evidence Audit: screening research turned into a 100-point framework', 'projects/resume-evidence-audit/'],
-			['Institutional research at Orange Coast College', '#experience']
-		]
-	},
-	{
-		id: 'data',
-		short: 'Data analysis',
-		name: 'Data analysis',
-		line: 'I join data from several sources and turn it into reports that other people can maintain.',
-		tools: ['Python', 'SQL', 'Power BI', 'Excel'],
-		proof: [
-			['A Power BI dashboard for student equity reporting', '#experience'],
-			['Google Advanced Data Analytics and the Machine Learning Specialization', '#experience']
-		]
-	},
-	{
-		id: 'frontend',
-		short: 'Front-end',
-		name: 'Front-end development',
-		line: 'I build what I design, from a static website to a desktop app.',
-		tools: ['Svelte', 'React', 'TypeScript', 'Electron', 'Git', 'Vercel'],
-		proof: [
-			['BearRok, a React and TypeScript dashboard', 'projects/bearrok/'],
-			['BearPlans, a React interface with a Python API', 'projects/bearplans/'],
-			['InfiniteLoop, an Electron desktop app', 'projects/infiniteloop/']
-		]
-	},
-	{
-		id: 'agents',
-		short: 'AI agents',
-		name: 'Building with AI agents',
-		line: 'I design agent teams with clear limits: models suggest, plain code checks, and a person approves.',
-		tools: ['Claude Code', 'Claude API', 'Gemini API', 'Grok', 'Nenya agent harness'],
-		proof: [
-			['Nemo: a swarm of Claude agents runs a space company, top 10 finalist', 'projects/nemo/'],
-			['BearRok: eight agent roles, and plain code has the final say', 'projects/bearrok/'],
-			['InfiniteLoop: Claude leads up to six Grok workers', 'projects/infiniteloop/'],
-			['Resume Evidence Audit, an AI skill', 'projects/resume-evidence-audit/']
-		]
-	}
 ];
 
 // Fig. 3. The Design section: his BearPlans Atelier prototype in the middle of the page.

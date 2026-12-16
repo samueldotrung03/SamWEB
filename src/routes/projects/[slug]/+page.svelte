@@ -2,10 +2,9 @@
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { projects, person } from '$lib/content.js';
+	import { projects } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
 	import { photos } from '$lib/photos.js';
-	import { bearrokStack } from '$lib/content.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initSwipe } from '$lib/swipe.js';
 	import { initBackTarget } from '$lib/filters.js';
@@ -19,17 +18,8 @@
 	const p = $derived(projects[i]);
 	const next = $derived(projects[(i + 1) % projects.length]);
 	const prev = $derived(projects[(i - 1 + projects.length) % projects.length]);
-	const team = $derived(p.eyebrow.startsWith('Team'));
-	// Eric's frame: Type, Team, Duration, Tools, Link. The type is the eyebrow without its date.
-	const type = $derived(p.eyebrow.replace(/\s*·\s*([A-Z][a-z]{2} )?\d{4}$/, ''));
-
-	// Captions and alt text for each screen, wherever they are written down.
-	const rok = Object.fromEntries(bearrokStack.screens.map((s) => [s.key, s]));
-	const screen = (k) => ({
-		...shots[k],
-		alt: rok[k]?.alt ?? shots[k].alt,
-		caption: rok[k] ? `${rok[k].label}. ${rok[k].caption}` : shots[k].caption
-	});
+	// Eric's frame: Type, Team, Duration, Tools, Link.
+	const team = $derived(p.filters.includes('team'));
 
 	let swipe = null;
 	let stopMotion = null;
@@ -46,6 +36,7 @@
 	afterNavigate(() => {
 		swipe?.reset();
 		initBackTarget();
+		stopMotion?.();
 		stopMotion = initMotion();
 	});
 
@@ -69,8 +60,8 @@
 		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
 		<p class="lede">{p.line}</p>
 		<dl class="meta">
-			<div><dt class="eyebrow">Type</dt><dd>{type}</dd></div>
-			{#if p.team}<div><dt class="eyebrow">Team</dt><dd>{p.team}</dd></div>{/if}
+			<div><dt class="eyebrow">Type</dt><dd>{p.type}</dd></div>
+			<div><dt class="eyebrow">Team</dt><dd>{#each p.team as [name, href], n}{#if n}{n === p.team.length - 1 ? ' and ' : ', '}{/if}{#if href}<a {href} target="_blank" rel="noopener">{name}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{name}{/if}{/each}</dd></div>
 			<div><dt class="eyebrow">Duration</dt><dd>{p.when}</dd></div>
 			<div><dt class="eyebrow">Tools</dt><dd>{p.tags.join(', ')}</dd></div>
 			<div>
@@ -170,10 +161,7 @@
 		<section class="row" data-reveal>
 			<h2 class="fig">My role</h2>
 			{#if p.page.role}
-				<p class="text" class:placeholder={p.page.roleDraft}>
-					{#if p.page.roleDraft}<span class="ph">Draft for Samuel to check</span>{/if}
-					{p.page.role}
-				</p>
+				<p class="text">{p.page.role}</p>
 			{:else}
 			<p class="text placeholder">
 				<span class="ph">For Samuel to write</span>
@@ -210,7 +198,7 @@
 				{#if p.page.screensNote}<p class="text concept-note" data-reveal>{p.page.screensNote}</p>{/if}
 				<ul class="gallery" class:even={p.page.screens.length % 2 === 0}>
 					{#each p.page.screens as k, n}
-						{@const s = screen(k)}
+						{@const s = shots[k]}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
 							<figure>
 								<div class="shot"><picture class:adapts={s.dark}>{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
@@ -387,11 +375,6 @@
 		line-height: 1.6;
 		color: var(--ink);
 		max-width: 40em;
-	}
-	.note {
-		color: var(--ink-muted);
-		padding-left: 20px;
-		border-left: 1.5px solid var(--sepia-soft);
 	}
 	.numbers {
 		display: grid;

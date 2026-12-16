@@ -109,17 +109,6 @@
 	figure {
 		margin: 0;
 	}
-	.shot {
-		border-radius: 16px;
-		overflow: hidden;
-		border: 1px solid var(--border);
-		background: var(--surface);
-		box-shadow: 0 30px 70px -40px rgba(61, 45, 28, 0.45);
-	}
-	.shot img {
-		width: 100%;
-		height: auto;
-	}
 	figcaption {
 		margin-top: 12px;
 		font-size: 1rem;

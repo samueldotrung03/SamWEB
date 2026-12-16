@@ -4,16 +4,16 @@
 	import frame from '$lib/assets/study-frame.svg?raw';
 	import portrait from '$lib/assets/portrait.webp';
 
-	// On My story it sits inside the page's own column: no outer margins, its own id.
-	let { id = 'about', fig = about.fig, bare = false } = $props();
+	// It sits inside My story's own column: no outer margins, the page gives its id and figure title.
+	let { id, fig } = $props();
 
 	// His quote, split into words of letters. It starts in mirror writing; lib/mirror.js turns it to read and back.
 	const quote = `“${about.quote}”`;
 	const qwords = quote.split(' ');
 </script>
 
-<section class="about" class:bare {id} aria-labelledby="{id}-title">
-	<div class={bare ? 'grid' : 'wrap grid'}>
+<section class="about" {id} aria-labelledby="{id}-title">
+	<div class="grid">
 		<figure class="portrait" data-reveal="scale" data-breathe style="--amt: 0.06">
 			<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
 			<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" loading="lazy" />
@@ -44,12 +44,6 @@
 </section>
 
 <style>
-	.about {
-		padding: 112px 0;
-	}
-	.about.bare {
-		padding: 0;
-	}
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(220px, 380px) minmax(0, 1fr);
@@ -176,9 +170,6 @@
 		font-size: 0.9375rem;
 	}
 	@media (max-width: 820px) {
-		.about {
-			padding: 64px 0;
-		}
 		.grid {
 			grid-template-columns: 1fr;
 		}

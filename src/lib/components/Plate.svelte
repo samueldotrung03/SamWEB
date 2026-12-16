@@ -8,17 +8,16 @@
 	import poster from '$lib/assets/nemo-poster.svg';
 
 	let { project, big = false } = $props();
-	const keys = { atelier: 'atelierPlan', planner: 'newWeek' };
+	const keys = { planner: 'newWeek' };
 	const key = $derived(keys[project.plate] ?? project.plate);
 	const alts = {
 		roadmap: "BearRok's Roadmap page for a demo student aiming at software engineering, with options grouped into directions",
-		atelier: shots.atelierPlan.alt,
 		planner: shots.newWeek.alt
 	};
 </script>
 
 <div class="plate {project.plate}" class:big style="view-transition-name: plate-{project.slug}">
-	{#if project.plate === 'roadmap' || project.plate === 'atelier' || project.plate === 'planner'}
+	{#if alts[project.plate]}
 		<picture class:adapts={shots[key].dark}>
 			{#if shots[key].dark}<source media="(prefers-color-scheme: dark)" srcset={shots[key].dark} />{/if}
 			<img
@@ -65,9 +64,6 @@
 		object-position: top center;
 		transition: transform 0.7s var(--ease-out);
 	}
-	.atelier {
-		background: #f3efe7;
-	}
 	.sk {
 		width: 46%;
 		aspect-ratio: 1;
@@ -103,10 +99,5 @@
 	}
 	.plate picture {
 		display: contents;
-	}
-	@media (prefers-color-scheme: dark) {
-		.atelier {
-			background: var(--surface);
-		}
 	}
 </style>

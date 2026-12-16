@@ -21,7 +21,6 @@
 
 	--r-control: 999px;
 	--r-card: 24px;
-	--r-screen: 28px;
 
 	--glass-bg: rgba(255, 255, 255, 0.62);
 	--glass-border: rgba(255, 255, 255, 0.85);
@@ -282,7 +281,6 @@ h3 {
 	--ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 	/* iOS-like push: quick start, long soft landing */
 	--ease-push: cubic-bezier(0.32, 0.72, 0, 1);
-	--ease-press: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 /* Press feedback on every button: a small give, then a soft spring back. */

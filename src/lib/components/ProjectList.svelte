@@ -13,7 +13,7 @@
 				<div class="thumb"><Plate project={p} /></div>
 				<div class="words">
 					<svelte:element this={'h' + level} class="row-title" id="row-{p.slug}"><a class="stretch" href="{base}/projects/{p.slug}/"><span class="kind">{p.prefix}:</span> {p.title}</a></svelte:element>
-					<p class="meta"><time>{p.date}</time></p>
+					<p class="meta">{p.date}</p>
 					<p class="line">{p.line}</p>
 				</div>
 				<span class="go" aria-hidden="true">→</span>
@@ -34,9 +34,6 @@
 	}
 	.row {
 		border-bottom: 1px solid var(--border);
-	}
-	.row[hidden] {
-		display: none;
 	}
 	article {
 		position: relative;

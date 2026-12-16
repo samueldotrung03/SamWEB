@@ -6,14 +6,11 @@
 	import portrait from '$lib/assets/portrait.webp';
 	// The first page, laid out like Eric's About (Dec 14, Samuel's ask): portrait, one headline,
 	// his skills in labeled groups, and a button into his story.
-	let { compact = false, link = true } = $props();
 </script>
 
-<section class="intro" class:compact id="about" aria-labelledby="intro-title">
+<section class="intro" id="about" aria-labelledby="intro-title">
 	<div class="wrap">
-		{#if link}
-			<p class="label" data-reveal>{intro.heading}</p>
-		{/if}
+		<p class="label" data-reveal>{intro.heading}</p>
 		<div class="grid">
 			<figure class="portrait" data-reveal="scale">
 				<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
@@ -35,11 +32,9 @@
 				</div>
 			</div>
 		</div>
-		{#if link}
-			<p class="cta" data-reveal style="--d: 220ms">
-				<a class="btn btn-secondary story-btn" href="{base}/story/">{intro.story} <span aria-hidden="true">→</span></a>
-			</p>
-		{/if}
+		<p class="cta" data-reveal style="--d: 220ms">
+			<a class="btn btn-secondary story-btn" href="{base}/story/">{intro.story} <span aria-hidden="true">→</span></a>
+		</p>
 	</div>
 </section>
 
@@ -47,9 +42,6 @@
 	.intro {
 		padding: 120px 0 104px;
 		scroll-margin-top: 72px;
-	}
-	.intro.compact {
-		padding: 48px 0 24px;
 	}
 	.label {
 		margin: 0 0 40px;

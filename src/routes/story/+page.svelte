@@ -46,7 +46,7 @@
 			</aside>
 
 			<div class="col">
-				<About id="story" fig="Fig. 1 · My story" bare />
+				<About id="story" fig="Fig. 1 · My story" />
 
 				<section id="skills" class="part" aria-labelledby="skills-title">
 					<h2 class="label" id="skills-title" data-reveal>Skills</h2>
