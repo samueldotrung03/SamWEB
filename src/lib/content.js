@@ -360,6 +360,7 @@ export const story = {
 	],
 	certificates: [
 		['2026', 'Machine Learning Specialization', 'DeepLearning.AI and Stanford'],
+		['2026', 'Applications of AI Engineering', 'CodePath'],
 		['2026', 'AI Foundation', 'CodePath'],
 		['2026', 'SQL for Business Analysts', 'DataCamp'],
 		['2025', 'Google Advanced Data Analytics', 'Google'],
@@ -521,6 +522,7 @@ export const resume = {
 	],
 	certifications: [
 		'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)',
+		'Applications of AI Engineering (CodePath, 2026)',
 		'AI Foundation (CodePath, 2026)',
 		'SQL for Business Analysts (DataCamp, 2026)',
 		'Google Advanced Data Analytics (Google, 2025)',
