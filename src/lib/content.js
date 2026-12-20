@@ -486,8 +486,8 @@ export const resume = {
 			org: 'Hackathon Top 10 Finalist | Durable Intelligence, Anthropic and Microsoft | GitHub',
 			link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
 			points: [
-				'Placed in the top 10 with a two-person team by building, in one day, a space company of 8 Claude agents that reached orbit.',
-				'Engineered the multi-model agent system, giving agents 8 lessons from past mistakes and 200 simulated flights per launch.'
+				'Kept 8 Claude agents running a space company from overspending or failing live launches; placed top 10 with a team of two.',
+				'Built the simulation workbench, stress tests, and repair-cost models with 41 tests; each launch ran 200 simulations first.'
 			]
 		},
 		{
@@ -496,8 +496,9 @@ export const resume = {
 			org: 'Team Project | Stanford x UC Berkeley Hackathon | GitHub',
 			link: 'https://github.com/samueldotrung03/BearRok',
 			points: [
-				'Co-building one checked feed of internships, events, clubs, research, and scholarships with a team of three.',
-				'Built on 9 agent roles and 4 parallel search managers, with deterministic code dropping closed or unlinked postings and matches under 30 of 100; 917 of 919 automated tests pass.'
+				'Built the AI system for a team app of student opportunities: guardrails, security, and a set scope and prompt per agent.',
+				'Wrote Python functions that hold each agent to a precise job to save tokens; built the landing page that drives downloads.',
+				'The team’s code drops closed or past-deadline postings, and 917 of 919 automated tests pass.'
 			]
 		},
 		{
@@ -505,8 +506,9 @@ export const resume = {
 			when: '11/2026',
 			org: 'Personal Project | Private repository',
 			points: [
-				'Built a desktop app where Claude splits coding across up to 6 Grok agents; nothing merges without checks and approval.',
-				'Built an evaluation suite (20 tasks, 85 hidden tests); after fixes, 39 of 40 runs were accepted, passing 98% of hidden tests.'
+				'Stopped parallel AI agents from overwriting code: up to 6 Grok agents own set files, and Claude reviews every diff.',
+				'Ran 7 test rounds on 20 coding tasks with hidden tests, refining the loop from 35 of 80 runs accepted to 39 of 40.',
+				'Before release, landed 39 bug fixes and 14 test commits; all 4 CI checks (secrets, Python, Go, macOS) pass.'
 			]
 		},
 		{
@@ -515,8 +517,9 @@ export const resume = {
 			org: 'Applied AI Skills | GitHub',
 			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
 			points: [
-				'Synthesized ATS guidance and resume-screening research into a 100-point, role-specific evaluation framework, applying 100+ checks across nine categories to generate tailored revision priorities.',
-				'Promoted the plugins to Berkeley students and Vietnamese undergraduate communities through Threads, generating 7,000 post views; recorded 20+ GitHub clones and shared materials through Google Drive for nontechnical access.'
+				'Built a 100-check resume audit tying each job requirement to a resume line, so polish cannot hide missing evidence.',
+				'Refined the criteria and tests over many rounds from research sources before release; a validator enforces all 100 checks.',
+				'Shared with Berkeley and Vietnamese student communities on Threads, drawing 7,000 views and 20+ GitHub clones.'
 			]
 		}
 	],
