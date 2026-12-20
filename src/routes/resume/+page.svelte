@@ -6,6 +6,7 @@
 	import { initMotion } from '$lib/motion.js';
 	import Nav from '$lib/components/Nav.svelte';
 	import Close from '$lib/components/Close.svelte';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 
 	let stops = [];
 	afterNavigate(() => {
@@ -43,10 +44,10 @@
 					<li><a href={person.github} target="_blank" rel="noopener">{short(person.github)}<span class="sr-only"> (opens in a new tab)</span></a></li>
 				</ul>
 			</div>
-			<a class="btn btn-primary dl" href="{base}/resume.pdf" download={resume.file}>
+			<GlassButton material="tinted" class="dl" href="{base}/resume.pdf" download={resume.file}>
 				<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 				{resume.download}
-			</a>
+			</GlassButton>
 		</header>
 
 		<article class="sheet" aria-label="Resume">
@@ -94,7 +95,7 @@
 
 		<nav class="pager" aria-label="Keep exploring">
 			<a href="{base}/story/"><span aria-hidden="true">←</span> My story</a>
-			<a class="btn btn-secondary" href="{base}/resume.pdf" download={resume.file}>{resume.download}</a>
+			<GlassButton href="{base}/resume.pdf" download={resume.file}>{resume.download}</GlassButton>
 			<a class="next" href="{base}/projects/">Next: My projects <span aria-hidden="true">→</span></a>
 		</nav>
 	</div>
@@ -146,9 +147,6 @@
 		content: '';
 		position: absolute;
 		inset: -12px -6px;
-	}
-	.dl {
-		gap: 8px;
 	}
 	.sheet {
 		max-width: 900px;
@@ -250,7 +248,7 @@
 		.head {
 			align-items: start;
 		}
-		.dl {
+		.head :global(.dl) {
 			width: 100%;
 			justify-content: center;
 		}
@@ -269,7 +267,7 @@
 		}
 	}
 	@media print {
-		.dl,
+		.head :global(.dl),
 		.pager {
 			display: none;
 		}

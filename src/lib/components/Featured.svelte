@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import { projects, sections } from '$lib/content.js';
 	import ProjectList from './ProjectList.svelte';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 
 	// The home page shows the newest four; the rest wait on the all-projects page.
 	const featured = projects.slice(0, 4);
@@ -15,7 +16,7 @@
 		</header>
 		<ProjectList items={featured} />
 		<p class="all" data-reveal>
-			<a class="btn btn-secondary" href="{base}/projects/">{sections.work.all} <span aria-hidden="true">→</span></a>
+			<GlassButton href="{base}/projects/">{sections.work.all} <span aria-hidden="true">→</span></GlassButton>
 		</p>
 	</div>
 </section>

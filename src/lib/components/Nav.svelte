@@ -1,6 +1,7 @@
 <script>
 	import { base } from '$app/paths';
 	import { person, navLinks } from '$lib/content.js';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 	// The same bar on every page. On the home page About scrolls to its section; elsewhere it
 	// leads back to it. `here` marks the page you are on.
 	let { home = '', here = '', sub = false } = $props();
@@ -23,7 +24,7 @@
 				</li>
 			{/each}
 		</ul>
-		<a class="btn btn-secondary mail" href="mailto:{person.email}">Email me</a>
+		<GlassButton class="mail" href="mailto:{person.email}">Email me</GlassButton>
 		<span class="nav-progress" aria-hidden="true"></span>
 	</nav>
 </header>
@@ -115,9 +116,6 @@
 		transform: scaleX(0);
 		transform-origin: left;
 		pointer-events: none;
-	}
-	.mail {
-		min-height: 44px;
 	}
 	.ext {
 		font-size: 0.85em;

@@ -1,5 +1,6 @@
 <script>
 	import { person, sections } from '$lib/content.js';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 </script>
 
 <section class="close" aria-labelledby="close-title">
@@ -9,9 +10,9 @@
 			I'm looking for research and internship work in behavioral data, learning science and human-centered AI tools.
 		</p>
 		<div class="actions" data-reveal style="--d: 240ms">
-			<a class="btn btn-primary" href="mailto:{person.email}">Email me</a>
-			<a class="btn btn-secondary" href={person.linkedin}>LinkedIn</a>
-			<a class="btn btn-secondary" href={person.github}>GitHub</a>
+			<GlassButton material="tinted" href="mailto:{person.email}">Email me</GlassButton>
+			<GlassButton href={person.linkedin}>LinkedIn</GlassButton>
+			<GlassButton href={person.github}>GitHub</GlassButton>
 		</div>
 	</div>
 	<footer class="wrap foot">

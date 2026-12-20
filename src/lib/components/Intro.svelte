@@ -8,6 +8,7 @@
 	import sceneDay from '$lib/assets/portrait-bg-day.webp';
 	import sceneNight from '$lib/assets/portrait-bg-night.webp';
 	import SceneGlow from './SceneGlow.svelte';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 	// The first page, laid out like Eric's About (Dec 14, Samuel's ask): portrait, one headline,
 	// his skills in labeled groups, and a button into his story.
 </script>
@@ -42,7 +43,7 @@
 			</div>
 		</div>
 		<p class="cta" data-reveal style="--d: 220ms">
-			<a class="btn btn-secondary story-btn" href="{base}/story/">{intro.story} <span aria-hidden="true">→</span></a>
+			<GlassButton size="lg" class="story-btn" href="{base}/story/">{intro.story} <span aria-hidden="true">→</span></GlassButton>
 		</p>
 	</div>
 </section>
@@ -150,10 +151,8 @@
 		display: flex;
 		justify-content: center;
 	}
-	.story-btn {
-		min-height: 52px;
+	.cta :global(.story-btn) {
 		padding: 0 30px;
-		font-size: 1rem;
 		letter-spacing: 0.04em;
 	}
 	@media (max-width: 860px) {

@@ -1,6 +1,7 @@
 <script>
 	import { base } from '$app/paths';
 	import { opener } from '$lib/content.js';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 	// Figma AI pictures (scripts/scene): the river, and the fish, each keyed out.
 	import plate1 from '$lib/assets/scene/plate-1x.webp';
 	import plate2 from '$lib/assets/scene/plate-2x.webp';
@@ -151,7 +152,7 @@
 
 	<div class="op-caught" data-caught>
 		<p class="op-line-text">{#each opener.caught.split(/(?<=\.)\s+/) as part, i}{i ? ' ' : ''}<span>{part}</span>{/each}</p>
-		<button type="button" class="btn btn-primary op-next" data-next>{opener.next} <span aria-hidden="true">→</span></button>
+		<GlassButton material="tinted" class="op-next" data-next>{opener.next} <span aria-hidden="true">→</span></GlassButton>
 	</div>
 
 	<p class="sr-only" aria-live="polite" data-say></p>
@@ -623,7 +624,7 @@
 		transform: scale(0.96);
 	}
 	.op-reel-btn:focus-visible,
-	.op-next:focus-visible,
+	.op-caught :global(.op-next:focus-visible),
 	.op-pin:focus-visible,
 	.op-skip:focus-visible {
 		outline: 2px solid var(--lapis);
@@ -651,13 +652,10 @@
 		transform: translate(-50%, 0);
 		transition-delay: 0s;
 	}
-	.op-next {
+	.op-caught :global(.op-next) {
 		min-height: 48px;
 		padding: 0 24px;
 		font-size: 1rem;
-		border: 0;
-		cursor: pointer;
-		box-shadow: 0 12px 30px -12px rgba(10, 30, 80, 0.6);
 	}
 	.op-line-text {
 		margin: 0 0 16px;
