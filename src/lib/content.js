@@ -449,9 +449,11 @@ export const resume = {
 			when: '10/2025 – 07/2026',
 			org: 'The Office of Institutional Effectiveness, Orange Coast College',
 			points: [
-				'Built the team’s primary Power BI dashboard, integrating Excel files and SQL-sourced cloud data to support student equity reporting for the President’s Office and Chancellor’s Office.',
+				// Dec 20, his words: "more than 60k rows, and 18k students", dynamic optimized formulas for the heavy calculation.
+				'Built the team’s primary Power BI dashboard, integrating Excel files and SQL-sourced cloud data on 18,000 students to support student equity reporting for the President’s Office and Chancellor’s Office.',
+				'Wrote dynamic, optimized DAX measures to lighten heavy calculations across a dataset of more than 60,000 rows.',
 				'Collaborated with a senior researcher to address ethnicity-reporting challenges, creating a separate table and linking three datasets so percentage measures updated consistently with Power BI dashboard filters.',
-				'Authored dashboard documentation that enabled senior staff to evaluate, maintain, and extend the reporting system independently.',
+				'Authored dashboard documentation that enabled senior staff to maintain and extend the reporting system independently.',
 				'Selected to co-present institutional research findings at the RP Group California Conference 2026.'
 			]
 		},
@@ -460,7 +462,7 @@ export const resume = {
 			when: '06/2025 – 07/2026',
 			org: 'Pirate Cove, Orange Coast College',
 			points: [
-				'Collaborated with a team of 10 student coordinators to support students by distributing resources and helping maintain an inclusive study environment.'
+				'Collaborated with 10 student coordinators to distribute resources and maintain an inclusive study environment.'
 			]
 		}
 	],
@@ -470,18 +472,48 @@ export const resume = {
 			when: '05/2025 – 05/2026',
 			org: 'Iota Xi Honor Society, Orange Coast College',
 			points: [
-				'Designed an outreach campaign and coordinated cross-departmental promotion for an inaugural hackathon, helping the team attract more than 120 applications and nearly 100 attendees.',
-				'Engaged school board members to seek sponsorship support and event collaboration, while coordinating event logistics with cross-departmental teams.'
+				'Designed an outreach campaign and coordinated cross-departmental promotion for an inaugural hackathon, helping the team attract more than 120 applications and nearly 100 attendees.'
 			]
 		}
 	],
 	projects: [
+		// Dec 19: his real projects with numbers (his ask), worded with his evaluate-resume skill and cut to fit one page
+		// (his choice). Every figure comes from the project pages (measured Dec 13); none are rounded up.
+		{
+			title: 'Nemo: Multi-Agent Space Company',
+			when: '12/2026',
+			org: 'Hackathon Top 10 Finalist | Durable Intelligence, Anthropic and Microsoft | GitHub',
+			link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
+			points: [
+				'Placed in the top 10 with a two-person team by building, in one day, a space company of 8 Claude agents that reached orbit.',
+				'Engineered the multi-model agent system, giving agents 8 lessons from past mistakes and 200 simulated flights per launch.'
+			]
+		},
+		{
+			title: 'BearRok: Student Opportunity Platform',
+			when: '11/2026 – Present',
+			org: 'Team Project | Stanford x UC Berkeley Hackathon | GitHub',
+			link: 'https://github.com/samueldotrung03/BearRok',
+			points: [
+				'Co-building one checked feed of internships, events, clubs, research, and scholarships with a team of three.',
+				'Built on 9 agent roles and 4 parallel search managers, with deterministic code dropping closed or unlinked postings and matches under 30 of 100; 917 of 919 automated tests pass.'
+			]
+		},
+		{
+			title: 'InfiniteLoop: Multi-Agent Coding Workbench',
+			when: '11/2026',
+			org: 'Personal Project | Private repository',
+			points: [
+				'Built a desktop app where Claude splits coding across up to 6 Grok agents; nothing merges without checks and approval.',
+				'Built an evaluation suite (20 tasks, 85 hidden tests); after fixes, 39 of 40 runs were accepted, passing 98% of hidden tests.'
+			]
+		},
 		{
 			title: 'Resume Evaluation Plugins',
+			when: '10/2026',
 			org: 'Applied AI Skills | GitHub',
 			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
 			points: [
-				'Developed AI-powered resume-evaluation plugins to help undergraduate students assess alignment with target roles and identify gaps in experience, presentation, and positioning.',
 				'Synthesized ATS guidance and resume-screening research into a 100-point, role-specific evaluation framework, applying 100+ checks across nine categories to generate tailored revision priorities.',
 				'Promoted the plugins to Berkeley students and Vietnamese undergraduate communities through Threads, generating 7,000 post views; recorded 20+ GitHub clones and shared materials through Google Drive for nontechnical access.'
 			]

@@ -616,7 +616,11 @@ html.is-swiping [data-swipe-view] {
 	z-index: 16;
 }
 
-section[tabindex='-1']:focus {
+/* Script-only focus targets (tabindex -1: the skip link's main, the heading the opener lands on)
+   are never reached with Tab, so they draw no ring. Chrome and Safari can still mark them
+   :focus-visible after a key press, which drew a blue box around the first page's headline.
+   Everything Tab reaches keeps the ring from :focus-visible above. */
+[tabindex='-1']:focus {
 	outline: none;
 }
 
@@ -711,10 +715,6 @@ html:not(.js) .word.mirrored {
 	transform: none !important;
 }
 
-/* The skip link moves focus to the main content; it needs no ring of its own. */
-main:focus {
-	outline: none;
-}
 
 /* ---- Night version: follows the visitor's light or dark setting (no switch of its own). ----
    Apple HIG, Dark Mode: dimmer backgrounds (never pure black), brighter foregrounds,

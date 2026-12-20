@@ -2,7 +2,11 @@
 	import { about } from '$lib/content.js';
 	import Sketch from './Sketch.svelte';
 	import frame from '$lib/assets/study-frame.svg?raw';
-	import portrait from '$lib/assets/portrait.webp';
+	import portrait from '$lib/assets/portrait-scene.webp'; // portrait.webp is the original cut-out, kept to switch back
+	// Behind him: Berkeley's Campanile painted in Van Gogh's brushwork (Dec 20, his ask), with a moonlit copy for night.
+	import sceneDay from '$lib/assets/portrait-bg-day.webp';
+	import sceneNight from '$lib/assets/portrait-bg-night.webp';
+	import SceneGlow from './SceneGlow.svelte';
 
 	// It sits inside My story's own column: no outer margins, the page gives its id and figure title.
 	let { id, fig } = $props();
@@ -15,6 +19,11 @@
 <section class="about" {id} aria-labelledby="{id}-title">
 	<div class="grid">
 		<figure class="portrait" data-reveal="scale" data-breathe style="--amt: 0.06">
+			<picture class="scene">
+				<source media="(prefers-color-scheme: dark)" srcset={sceneNight} />
+				<img src={sceneDay} alt="" width="820" height="1024" decoding="async" />
+			</picture>
+			<SceneGlow />
 			<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
 			<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" loading="lazy" />
 		</figure>
@@ -66,6 +75,18 @@
 		height: auto;
 		margin-bottom: 0;
 		filter: drop-shadow(0 18px 30px rgba(61, 45, 28, 0.18));
+	}
+	.scene {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+	}
+	.scene img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
 	}
 	.portrait :global(.frame) {
 		position: absolute;
