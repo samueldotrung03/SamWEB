@@ -45,6 +45,11 @@
 		</div>
 		<p class="shown" data-shown aria-live="polite">{projects.length} projects shown</p>
 		<ProjectList items={projects} filters level={2} />
+
+		<nav class="pager" aria-label="Keep exploring">
+			<a href="{base}/#about"><span aria-hidden="true">←</span> About</a>
+			<a class="next" href="{base}/story/">Next: My story <span aria-hidden="true">→</span></a>
+		</nav>
 	</div>
 </main>
 <Close />
@@ -52,6 +57,36 @@
 <style>
 	.all {
 		padding: 72px 0 96px;
+	}
+	/* Back and Next at the end, the same row as on My story and My resume. */
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		gap: 16px;
+		align-items: center;
+		margin-top: 56px;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+		font-weight: 500;
+	}
+	.pager a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		width: fit-content;
+	}
+	.pager .next {
+		grid-column: 3;
+		justify-self: end;
+	}
+	@media (max-width: 600px) {
+		.pager {
+			grid-template-columns: 1fr;
+		}
+		.pager .next {
+			grid-column: auto;
+			justify-self: start;
+		}
 	}
 	.head {
 		display: grid;

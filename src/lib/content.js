@@ -339,7 +339,7 @@ export const projectFilters = [
 // My story page (/story/). His story lines come from About; the highlights and rows from his resume (Nov 2026).
 export const story = {
 	title: 'My story',
-	back: 'About',
+	back: 'My projects',
 	toc: [
 		['story', 'Story'],
 		['skills', 'Skills'],
@@ -366,8 +366,7 @@ export const story = {
 		['2025', 'Google Advanced Data Analytics', 'Google'],
 		['2025', 'Data Analyst Associate', 'DataCamp']
 	],
-	resume: 'My resume',
-	next: 'My projects'
+	next: 'My resume'
 };
 
 export const sections = {

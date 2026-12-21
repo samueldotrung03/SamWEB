@@ -32,7 +32,6 @@
 <main id="main" tabindex="-1" class="storyp">
 	<div class="wrap">
 		<header class="head" data-reveal>
-			<a class="back" href="{base}/#about"><span aria-hidden="true">←</span> {story.back}</a>
 			<h1 class="h2">{story.title}</h1>
 			<p class="lede">{intro.headline}</p>
 		</header>
@@ -125,9 +124,8 @@
 				</section>
 
 				<nav class="pager" aria-label="Keep exploring">
-					<a href="{base}/#about"><span aria-hidden="true">←</span> Back</a>
-					<a href="{base}/resume/">{story.resume}</a>
-					<a class="next" href="{base}/projects/">Next: {story.next} <span aria-hidden="true">→</span></a>
+					<a href="{base}/projects/"><span aria-hidden="true">←</span> {story.back}</a>
+					<a class="next" href="{base}/resume/">Next: {story.next} <span aria-hidden="true">→</span></a>
 				</nav>
 			</div>
 		</div>
@@ -144,14 +142,6 @@
 		gap: 14px;
 		max-width: 780px;
 		margin-bottom: 56px;
-	}
-	.back {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		font-size: 0.875rem;
-		font-weight: 500;
-		width: fit-content;
 	}
 	h1 {
 		margin: 0;
@@ -335,6 +325,7 @@
 		width: fit-content;
 	}
 	.pager .next {
+		grid-column: 3;
 		justify-self: end;
 	}
 	@media (max-width: 900px) {
@@ -371,6 +362,7 @@
 			grid-template-columns: 1fr;
 		}
 		.pager .next {
+			grid-column: auto;
 			justify-self: start;
 		}
 	}

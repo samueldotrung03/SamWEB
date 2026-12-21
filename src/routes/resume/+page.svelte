@@ -96,7 +96,6 @@
 		<nav class="pager" aria-label="Keep exploring">
 			<a href="{base}/story/"><span aria-hidden="true">←</span> My story</a>
 			<GlassButton href="{base}/resume.pdf" download={resume.file}>{resume.download}</GlassButton>
-			<a class="next" href="{base}/projects/">Next: My projects <span aria-hidden="true">→</span></a>
 		</nav>
 	</div>
 </main>
@@ -236,9 +235,6 @@
 	}
 	.pager a:first-child {
 		width: fit-content;
-	}
-	.pager .next {
-		justify-self: end;
 	}
 	@media (max-width: 600px) {
 		/* Body-size reading text on phones. */
