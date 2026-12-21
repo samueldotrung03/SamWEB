@@ -162,8 +162,8 @@ a:hover {
 
 /* Buttons: GlassButton (src/lib/components/GlassButton.svelte), matched to Apple's Liquid Glass
    button as Apple's public guidelines show it (Materials, Color and Buttons pages):
-   - regular glass: a strong blur with a milky light tint by day and a smoky one by night, no
-     colour of its own, so the page behind shows through softly;
+   - clear glass is see-through: almost no fill, a light blur and a strong colour boost, so
+     whatever passes behind it (the painting, photos, the river) tints the button as it moves;
    - a thin, continuous rim, brighter where light catches the upper left and lower right corners,
      and a hairline outline so the capsule reads on a pale page;
    - a wide, very soft shadow under it;
@@ -176,19 +176,21 @@ a:hover {
 	initial-value: 0;
 }
 .glass-btn {
-	--gb-fill: rgba(255, 255, 255, 0.6);
+	/* Almost clear: the colour comes from what is behind, lifted and blurred a little. */
+	--gb-fill: rgba(255, 255, 255, 0.3);
 	--gb-ink: var(--ink);
 	--gb-rim-lit: rgba(255, 255, 255, 0.95);
-	--gb-rim-mid: rgba(255, 255, 255, 0.4);
-	--gb-rim-echo: rgba(255, 255, 255, 0.8);
-	--gb-outline: rgba(29, 27, 24, 0.12);
-	--gb-reflect: rgba(255, 255, 255, 0.3);
-	--gb-glow: rgba(255, 255, 255, 0.55);
-	--gb-drop: 0 1px 2px rgba(29, 27, 24, 0.05), 0 8px 24px rgba(29, 27, 24, 0.1);
+	--gb-rim-mid: rgba(255, 255, 255, 0.45);
+	--gb-rim-echo: rgba(255, 255, 255, 0.85);
+	--gb-outline: rgba(29, 27, 24, 0.14);
+	--gb-reflect: rgba(255, 255, 255, 0.28);
+	--gb-glow: rgba(255, 255, 255, 0.7);
+	--gb-drop: 0 1px 2px rgba(29, 27, 24, 0.06), 0 8px 22px rgba(29, 27, 24, 0.1);
 	--gb-light: 0.5;
 	--gb-light-rgb: 255, 255, 255;
-	--gb-backdrop: blur(14px) saturate(1.8) brightness(1.04);
-	--gb-text-shadow: none;
+	--gb-backdrop: blur(7px) saturate(1.8) brightness(1.1);
+	/* A soft halo keeps the label readable over any colour that passes behind. */
+	--gb-text-shadow: 0 0 2px rgba(255, 255, 255, 0.95), 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.7);
 	position: relative;
 	isolation: isolate;
 	display: inline-flex;
@@ -204,7 +206,9 @@ a:hover {
 	text-shadow: var(--gb-text-shadow);
 	box-shadow:
 		0 0 0 0.5px var(--gb-outline),
-		inset 0 0 6px -1px var(--gb-glow),
+		inset 0 1px 1px -0.5px var(--gb-glow),
+		inset 0 -1px 1px -0.5px var(--gb-glow),
+		inset 0 0 10px -2px var(--gb-glow),
 		var(--gb-drop);
 	-webkit-backdrop-filter: var(--gb-backdrop);
 	backdrop-filter: var(--gb-backdrop);
@@ -295,10 +299,16 @@ a:hover {
 .glass-btn__icon svg {
 	flex-shrink: 0;
 }
-/* Tinted: stained glass in the site's lapis, nearly flat, white text at 6:1 or more. */
+/* Tinted: stained glass in the site's lapis, deep in the middle where the label sits and
+   thinner towards the rim, so the colours behind still show at its edges. */
 .glass-btn--tinted {
 	--gb-tint: 31, 79, 184;
-	--gb-fill: linear-gradient(180deg, rgb(40, 90, 200) 0%, rgb(31, 79, 184) 100%);
+	--gb-fill: radial-gradient(
+		120% 150% at 50% 45%,
+		rgba(31, 79, 184, 0.9) 45%,
+		rgba(31, 79, 184, 0.72) 80%,
+		rgba(31, 79, 184, 0.55) 100%
+	);
 	--gb-ink: var(--on-lapis);
 	--gb-rim-lit: rgba(255, 255, 255, 0.55);
 	--gb-rim-mid: rgba(255, 255, 255, 0.16);
@@ -309,27 +319,35 @@ a:hover {
 	--gb-drop: 0 1px 2px rgba(10, 30, 80, 0.16), 0 8px 22px rgba(31, 79, 184, 0.3);
 	--gb-light: 0.3;
 	--gb-light-rgb: 210, 225, 255;
-	--gb-backdrop: blur(14px) saturate(1.6);
+	--gb-backdrop: blur(7px) saturate(2.2);
+	--gb-text-shadow: 0 1px 2px rgba(10, 25, 70, 0.55);
 }
 @media (prefers-color-scheme: dark) {
 	.glass-btn {
-		/* By night the same glass turns smoky, as Apple's does over a dark page. */
-		--gb-fill: rgba(40, 42, 54, 0.55);
+		/* By night the glass is a little smoky, and still lets colour through. */
+		--gb-fill: rgba(16, 18, 26, 0.46);
 		--gb-ink: #ffffff;
 		--gb-rim-lit: rgba(255, 255, 255, 0.38);
 		--gb-rim-mid: rgba(255, 255, 255, 0.1);
 		--gb-rim-echo: rgba(255, 255, 255, 0.24);
 		--gb-outline: rgba(0, 0, 0, 0.45);
 		--gb-reflect: rgba(255, 255, 255, 0.07);
-		--gb-glow: rgba(255, 255, 255, 0.08);
 		--gb-drop: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.45);
 		--gb-light: 0.28;
 		--gb-light-rgb: 255, 255, 255;
-		--gb-backdrop: blur(14px) saturate(1.6) brightness(0.96);
+		--gb-backdrop: blur(7px) saturate(1.7) brightness(0.9);
+		--gb-glow: rgba(255, 255, 255, 0.16);
+		--gb-text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 12px rgba(0, 0, 0, 0.55);
 	}
 	.glass-btn--tinted {
 		--gb-tint: 50, 100, 214;
-		--gb-fill: linear-gradient(180deg, rgb(54, 104, 218) 0%, rgb(44, 92, 204) 100%);
+		--gb-fill: radial-gradient(
+			120% 150% at 50% 45%,
+			rgba(44, 92, 204, 0.9) 45%,
+			rgba(44, 92, 204, 0.72) 80%,
+			rgba(44, 92, 204, 0.55) 100%
+		);
+		--gb-text-shadow: 0 1px 2px rgba(0, 10, 40, 0.6);
 		--gb-ink: #ffffff;
 		--gb-rim-lit: rgba(255, 255, 255, 0.5);
 		--gb-rim-mid: rgba(255, 255, 255, 0.14);

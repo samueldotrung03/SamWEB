@@ -40,6 +40,7 @@
 	}
 	.nav {
 		position: relative;
+		isolation: isolate;
 		transition:
 			box-shadow 0.4s var(--ease-soft),
 			background-color 0.4s var(--ease-soft),
@@ -49,6 +50,66 @@
 		gap: 24px;
 		padding: 6px 6px 6px 22px;
 		border-radius: var(--r-control);
+	}
+	/* The bar's blur lives on a layer behind its contents, not on the bar itself. A blur on the
+	   bar would make it the backdrop for Email me, so the button could only see the bar's own
+	   tint; this way the button sees the page through the bar, as Liquid Glass does. */
+	.nav.glass {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	.nav::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+		.nav::before {
+			-webkit-backdrop-filter: blur(24px) saturate(1.4);
+			backdrop-filter: blur(24px) saturate(1.4);
+		}
+		:global(.no-blur) .nav::before {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+		.nav::before {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+	/* Email me sits on the bar's glass, so it borrows that glass rather than adding a second
+	   milky layer: almost no fill of its own, only its rim, halo and colour lift. */
+	.nav :global(.glass-btn--clear) {
+		--gb-fill: rgba(255, 255, 255, 0.08);
+		--gb-backdrop: saturate(1.6) brightness(1.04);
+	}
+	@media (prefers-color-scheme: dark) {
+		.nav :global(.glass-btn--clear) {
+			--gb-fill: rgba(16, 18, 26, 0.12);
+			--gb-backdrop: saturate(1.5);
+		}
+	}
+	/* The solid fallbacks still win here. */
+	:global(.no-blur) .nav :global(.glass-btn--clear) {
+		--gb-fill: rgba(255, 255, 255, 0.94);
+		--gb-backdrop: none;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(.no-blur) .nav :global(.glass-btn--clear) {
+			--gb-fill: rgba(30, 34, 44, 0.94);
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+		.nav :global(.glass-btn--clear),
+		:global(.no-blur) .nav :global(.glass-btn--clear) {
+			--gb-fill: var(--surface);
+			--gb-backdrop: none;
+		}
 	}
 	.name {
 		display: inline-flex;
