@@ -147,7 +147,7 @@
 		<div class="op-bar" role="progressbar" aria-label={opener.effort} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 			<span></span>
 		</div>
-		<button type="button" class="op-reel-btn" data-reel-btn>{opener.reel}</button>
+		<GlassButton material="tinted" class="op-reel-btn" data-reel-btn>{opener.reel}</GlassButton>
 	</div>
 
 	<div class="op-caught" data-caught>
@@ -161,15 +161,14 @@
 		<span class="op-clues-label">{opener.cluesLabel}</span>
 		{#each opener.clues as c, n}
 			{#if c.id === 'about'}
-				<button type="button" class="op-pin glass" data-clue="about" style="--n: {n}">{c.label}</button>
+				<GlassButton class="op-pin" data-clue="about" style="--n: {n}">{c.label}</GlassButton>
 			{:else}
-				<a class="op-pin glass" data-clue={c.id} style="--n: {n}" href={href[c.id]}>{c.label}</a
-				>
+				<GlassButton class="op-pin" data-clue={c.id} style="--n: {n}" href={href[c.id]}>{c.label}</GlassButton>
 			{/if}
 		{/each}
 	</nav>
 
-	<button type="button" class="op-skip glass" aria-label={opener.skipLabel}>{opener.skip}</button>
+	<GlassButton class="op-skip" aria-label={opener.skipLabel}>{opener.skip}</GlassButton>
 	<p class="op-fig" aria-hidden="true" data-day={opener.fig} data-night={opener.figNight}>{opener.fig}</p>
 
 	<!-- When the light or dark setting changes, the scene changes with it; this says so. -->
@@ -609,26 +608,41 @@
 		transform-origin: 0 50%;
 		transform: scaleX(var(--effort, 0));
 	}
-	.op-reel-btn {
+	.op-reel :global(.op-reel-btn) {
 		margin-top: 12px;
-		min-height: 44px;
-		padding: 0 22px;
-		border-radius: 999px;
-		border: 0;
-		background: var(--lapis);
-		color: #fff;
-		font: 600 0.9375rem/1 var(--sans);
-		cursor: pointer;
 	}
-	.op-reel-btn:active {
-		transform: scale(0.96);
+	/* The card's blur lives on a layer behind its contents, so the Reel button (glass too) can
+	   still see the river through the card instead of only the card's own tint. */
+	.op-reel {
+		isolation: isolate;
 	}
-	.op-reel-btn:focus-visible,
-	.op-caught :global(.op-next:focus-visible),
-	.op-pin:focus-visible,
-	.op-skip:focus-visible {
-		outline: 2px solid var(--lapis);
-		outline-offset: 3px;
+	.op-reel:global(.glass) {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	.op-reel::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+		.op-reel::before {
+			-webkit-backdrop-filter: blur(24px) saturate(1.4);
+			backdrop-filter: blur(24px) saturate(1.4);
+		}
+		:global(.no-blur) .op-reel::before {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+		.op-reel::before {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 
 	/* "You caught me": under the fish, then the first page. */
@@ -689,43 +703,16 @@
 		text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 3px rgba(255, 255, 255, 0.9);
 		margin-right: 4px;
 	}
-	.op-pin {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
+	/* The clue buttons and Skip are the site's see-through GlassButton, so the river and the
+	   fish tint them as they move behind. */
+	.op-clues :global(.op-pin) {
 		padding: 0 16px;
-		border-radius: 999px;
-		font: 500 0.9375rem/1 var(--sans);
-		color: var(--ink);
-		text-decoration: none;
-		white-space: nowrap;
-		cursor: pointer;
 	}
-	.op-pin:hover,
-	.op-skip:hover {
-		text-decoration: none;
-		box-shadow: 0 10px 26px -12px rgba(31, 79, 184, 0.55);
-	}
-	/* A small give when pressed, like every other button. */
-	.op-pin,
-	.op-skip {
-		transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-soft);
-	}
-	.op-pin:active,
-	.op-skip:active {
-		transform: scale(0.97);
-		transition-duration: 0.08s;
-	}
-	.op-skip {
+	.opener :global(.op-skip) {
 		position: absolute;
 		right: max(var(--op-edge), calc(env(safe-area-inset-right) + 12px));
 		bottom: max(var(--op-edge), calc(env(safe-area-inset-bottom) + 12px));
-		min-height: 44px;
 		padding: 0 18px;
-		border-radius: 999px;
-		font: 500 0.9375rem/1 var(--sans);
-		color: var(--ink);
-		cursor: pointer;
 		z-index: 3;
 	}
 	.op-fig {
@@ -789,12 +776,6 @@
 		transition: transform 0.3s var(--ease-out);
 	}
 
-	@media (pointer: coarse) {
-		.op-pin,
-		.op-skip {
-			min-height: 44px;
-		}
-	}
 	@media (max-width: 600px) {
 		.op-fig,
 		.op-clues-label {
@@ -804,7 +785,7 @@
 		.opener {
 			--op-edge: var(--gutter);
 		}
-		.op-skip {
+		.opener :global(.op-skip) {
 			top: max(16px, calc(env(safe-area-inset-top) + 8px));
 			bottom: auto;
 		}
@@ -814,8 +795,7 @@
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 		}
-		.op-pin {
-			justify-content: center;
+		.op-clues :global(.op-pin) {
 			font-size: 0.875rem;
 		}
 		.op-reel {
@@ -882,9 +862,6 @@
 	.opener:global(.is-night) .op-bar span {
 		background: linear-gradient(90deg, #6f95ec, #98b6ff);
 	}
-	.opener:global(.is-night) .op-reel-btn {
-		background: #2650b8;
-	}
 	.opener:global(.is-night) .op-line {
 		stroke: rgba(214, 226, 250, 0.6);
 	}
@@ -932,15 +909,6 @@
 	.op-how,
 	.op-bite {
 		transition-property: opacity, transform, color, text-shadow;
-	}
-	.op-pin,
-	.op-skip {
-		transition:
-			transform 0.3s var(--ease-out),
-			box-shadow 0.3s var(--ease-soft),
-			background-color 0.6s var(--ease-soft),
-			border-color 0.6s var(--ease-soft),
-			color 0.6s var(--ease-soft);
 	}
 	/* The copy of the old photo that fades away over the new one. */
 	.op-world :global(.op-plate-old) {

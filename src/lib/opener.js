@@ -663,7 +663,8 @@ export function initOpener() {
 		if (done || root.getAttribute('data-phase') !== 'reel') return;
 		var t = e.target;
 		// Space on Skip or a clue button means that button, not the reel.
-		if (t && t.closest && t.closest('a, button') && t !== reelBtn) return;
+		var hit = t && t.closest && t.closest('a, button');
+		if (hit && hit !== reelBtn) return;
 		e.preventDefault();
 		lastInput = performance.now();
 		if (e.repeat) return;
@@ -673,7 +674,9 @@ export function initOpener() {
 	root.addEventListener('pointerdown', function (e) {
 		if (e.button) return;
 		var t = e.target;
-		if (t.closest && t.closest('a, button') && t !== reelBtn) return;
+		// The press can land on the label inside the reel button; that still counts.
+		var hit = t.closest && t.closest('a, button');
+		if (hit && hit !== reelBtn) return;
 		lastInput = performance.now();
 		pull();
 	});

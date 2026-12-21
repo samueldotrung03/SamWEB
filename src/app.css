@@ -412,6 +412,16 @@ a:hover {
 		display: none;
 	}
 }
+/* By night the solid button is the night surface, never the day one (the opener resets the
+   page colours to daylight, so a variable could bring back white behind white text). */
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce),
+	(prefers-color-scheme: dark) and (prefers-contrast: more) {
+	.glass-btn--clear,
+	.no-blur .glass-btn--clear {
+		--gb-fill: rgb(27, 31, 40);
+		--gb-outline: rgba(255, 255, 255, 0.45);
+	}
+}
 @media (prefers-contrast: more) {
 	.glass-btn {
 		text-shadow: none;
