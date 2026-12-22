@@ -40,8 +40,8 @@
 				<p class="lede">{resume.lede}</p>
 				<ul class="contact" aria-label="Contact">
 					<li><a href="mailto:{person.email}">{person.email}</a></li>
-					<li><a href={person.linkedin} target="_blank" rel="noopener">{short(person.linkedin)}<span class="sr-only"> (opens in a new tab)</span></a></li>
-					<li><a href={person.github} target="_blank" rel="noopener">{short(person.github)}<span class="sr-only"> (opens in a new tab)</span></a></li>
+					<li><a href={person.linkedin} target="_blank" rel="noopener noreferrer">{short(person.linkedin)}<span class="sr-only"> (opens in a new tab)</span></a></li>
+					<li><a href={person.github} target="_blank" rel="noopener noreferrer">{short(person.github)}<span class="sr-only"> (opens in a new tab)</span></a></li>
 				</ul>
 			</div>
 			<GlassButton material="tinted" class="dl" href="{base}/resume.pdf" download={resume.file}>
@@ -68,7 +68,7 @@
 						<div class="item">
 							<p class="row"><strong>{it.title}</strong>{#if it.when}<span class="when">{it.when}</span>{/if}</p>
 							<p class="row sub">
-								{#if it.link}<a href={it.link} target="_blank" rel="noopener">{it.org}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{it.org}{/if}
+								{#if it.link}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.org}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{it.org}{/if}
 							</p>
 							<ul class="points">
 								{#each it.points as pt}<li>{pt}</li>{/each}
@@ -257,9 +257,6 @@
 		}
 		.pager {
 			grid-template-columns: 1fr;
-		}
-		.pager .next {
-			justify-self: start;
 		}
 	}
 	@media print {

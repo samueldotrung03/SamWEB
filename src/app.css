@@ -280,6 +280,14 @@ a:hover {
 		scale 0.45s linear(0, 0.5 12%, 1.05 30%, 0.99 55%, 1),
 		--gb-press 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
+/* A disabled button rests: no swell, no press light, no pointer. */
+.glass-btn:disabled,
+.glass-btn[aria-disabled='true'] {
+	cursor: default;
+	opacity: 0.5;
+	scale: 1;
+	--gb-press: 0;
+}
 .glass-btn:focus-visible {
 	outline: 2px solid var(--lapis);
 	outline-offset: 3px;

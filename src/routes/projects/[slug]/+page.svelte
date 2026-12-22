@@ -61,7 +61,7 @@
 		<p class="lede">{p.line}</p>
 		<dl class="meta">
 			<div><dt class="eyebrow">Type</dt><dd>{p.type}</dd></div>
-			<div><dt class="eyebrow">Team</dt><dd>{#each p.team as [name, href], n}{#if n}{n === p.team.length - 1 ? ' and ' : ', '}{/if}{#if href}<a {href} target="_blank" rel="noopener">{name}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{name}{/if}{/each}</dd></div>
+			<div><dt class="eyebrow">Team</dt><dd>{#each p.team as [name, href], n}{#if n}{n === p.team.length - 1 ? ' and ' : ', '}{/if}{#if href}<a {href} target="_blank" rel="noopener noreferrer">{name}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{name}{/if}{/each}</dd></div>
 			<div><dt class="eyebrow">Duration</dt><dd>{p.when}</dd></div>
 			<div><dt class="eyebrow">Tools</dt><dd>{p.tags.join(', ')}</dd></div>
 			<div>

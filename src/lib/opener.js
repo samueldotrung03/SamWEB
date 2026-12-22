@@ -44,13 +44,10 @@ export function initOpener() {
 		if (e.type === 'touchmove' && e.touches[0] && swipeY !== null && swipeY - e.touches[0].clientY > 40)
 			leave(900, 'intro-title');
 	}
-	window.addEventListener(
-		'touchstart',
-		function (e) {
-			swipeY = e.touches[0] ? e.touches[0].clientY : null;
-		},
-		{ passive: true }
-	);
+	function onTouchStart(e) {
+		swipeY = e.touches[0] ? e.touches[0].clientY : null;
+	}
+	window.addEventListener('touchstart', onTouchStart, { passive: true });
 	function stopKeys(e) {
 		if (!scrollKeys[e.key]) return;
 		var t = e.target;
@@ -183,9 +180,18 @@ export function initOpener() {
 		frame();
 	}
 	frame();
-	window.addEventListener('resize', function () {
-		if (!done) frame();
-	});
+	// A turned phone or a resized window: jump straight to the new view instead of gliding
+	// there for 1.6 s, so the picture never shows the wrong part while the size changes.
+	function onResize() {
+		if (done) return;
+		cam.style.transition = 'none';
+		frame();
+		void cam.offsetWidth;
+		requestAnimationFrame(function () {
+			cam.style.transition = '';
+		});
+	}
+	window.addEventListener('resize', onResize);
 
 	// The part of the picture the camera shows, in picture pixels.
 	function shown() {
@@ -391,7 +397,12 @@ export function initOpener() {
 	// The larger photo for the water on big, sharp screens.
 	var big = window.innerHeight * (PW / PH) * Math.min(window.devicePixelRatio || 1, 1.75) > 1900;
 	function plateFor(n) {
-		return world.getAttribute('data-plate' + (big ? '2' : '1') + (n ? 'n' : ''));
+		// The single-file preview keeps only one copy of each photo: fall back to what is there.
+		return (
+			world.getAttribute('data-plate' + (big ? '2' : '1') + (n ? 'n' : '')) ||
+			world.getAttribute('data-plate1' + (n ? 'n' : '')) ||
+			(n ? null : plate.getAttribute('src'))
+		);
 	}
 	if (!reduced && window.__loadRiver && canGL()) {
 		water = new Promise(function (res) {
@@ -434,7 +445,10 @@ export function initOpener() {
 			setTimeout(res, 5000);
 		});
 	}
-	var parts = [ready(plate), ready(fishImg), document.fonts && document.fonts.ready ? document.fonts.ready : null, water];
+	// The live water (three.js) is not part of the wait: the scene starts once the photo, the
+	// fish and the fonts are in, and gives the water at most 1.2 s more. If it isn't ready by
+	// then it fades in over the photo when it is.
+	var parts = [ready(plate), ready(fishImg), document.fonts && document.fonts.ready ? document.fonts.ready : null];
 	var count = 0;
 	parts.forEach(function (p) {
 		Promise.resolve(p).then(function () {
@@ -463,7 +477,10 @@ export function initOpener() {
 			Math.max(0, 650 - (Date.now() - t0))
 		);
 	}
-	Promise.all(parts.map(function (p) { return Promise.resolve(p); })).then(start);
+	Promise.all(parts.map(function (p) { return Promise.resolve(p); })).then(function () {
+		if (!water) return start();
+		Promise.race([water, new Promise(function (res) { later(res, 1200); })]).then(start);
+	});
 	// Never leave the visitor waiting on a slow network: go on after 8 seconds.
 	later(start, 8000);
 
@@ -537,7 +554,7 @@ export function initOpener() {
 		var two = ['data-plate2', 'data-plate2n'].some(function (a) {
 			return new URL(world.getAttribute(a), location.href).href === still;
 		});
-		urls.push(world.getAttribute('data-plate' + (two ? '2' : '1') + (n ? 'n' : '')));
+		urls.push(world.getAttribute('data-plate' + (two ? '2' : '1') + (n ? 'n' : '')) || plateFor(n));
 		urls = urls.filter(function (u, i) {
 			return u && urls.indexOf(u) === i;
 		});
@@ -572,12 +589,11 @@ export function initOpener() {
 			}, ms + 60);
 		});
 	}
-	if (darkMq.addEventListener) darkMq.addEventListener('change', function (e) {
+	function onScheme(e) {
 		switchLook(e.matches);
-	});
-	else if (darkMq.addListener) darkMq.addListener(function (e) {
-		switchLook(e.matches);
-	});
+	}
+	if (darkMq.addEventListener) darkMq.addEventListener('change', onScheme);
+	else if (darkMq.addListener) darkMq.addListener(onScheme);
 
 	// The picture shifts a few pixels with a mouse, near things more than far ones.
 	function onPoint(e) {
@@ -658,7 +674,7 @@ export function initOpener() {
 		}
 		if (effort >= 1) land();
 	}
-	document.addEventListener('keydown', function (e) {
+	function onSpace(e) {
 		if (e.key !== ' ' && e.key !== 'Spacebar') return;
 		if (done || root.getAttribute('data-phase') !== 'reel') return;
 		var t = e.target;
@@ -669,7 +685,8 @@ export function initOpener() {
 		lastInput = performance.now();
 		if (e.repeat) return;
 		pull();
-	});
+	}
+	document.addEventListener('keydown', onSpace);
 	// Taps anywhere on the scene count, except on the buttons that lead away.
 	root.addEventListener('pointerdown', function (e) {
 		if (e.button) return;
@@ -743,12 +760,13 @@ export function initOpener() {
 		var y = view.y + ((to.y + to.h) / PH) * view.h + 8;
 		caught.style.top = Math.min(y, window.innerHeight - caught.offsetHeight - 92) + 'px';
 	}
-	window.addEventListener('resize', function () {
+	function onResizeCaught() {
 		if (done || root.getAttribute('data-phase') !== 'caught' || !fish.classList.contains('is-up')) return;
 		var to = fishSpot();
 		putFish(to.x, to.y, to.w, 0, 1);
 		placeWords(to);
-	});
+	}
+	window.addEventListener('resize', onResizeCaught);
 
 	// ---- Reduce Motion: the catch, still, with a button to go on. ----
 	function still() {
@@ -840,6 +858,23 @@ export function initOpener() {
 			finish(null);
 		});
 	});
+
+	// The home page calls this when it is left (any way: a link, Back, a swipe), so the scene's
+	// scroll locks, loops and listeners never stay behind on the next page.
+	return function destroy() {
+		if (!done) {
+			done = true;
+			release();
+		}
+		if (river) river.dispose();
+		river = null;
+		window.removeEventListener('touchstart', onTouchStart);
+		window.removeEventListener('resize', onResize);
+		window.removeEventListener('resize', onResizeCaught);
+		document.removeEventListener('keydown', onSpace);
+		if (darkMq.removeEventListener) darkMq.removeEventListener('change', onScheme);
+		else if (darkMq.removeListener) darkMq.removeListener(onScheme);
+	};
 }
 
 // The Adagio: silent at first; it fades in when the visitor turns it on, or on the first

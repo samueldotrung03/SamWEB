@@ -7,9 +7,18 @@
 	const paths = [...glowSky.map((d, i) => ({ d, delay: i * 2.1, dur: 11 + (i % 3), len: 34 })), { d: glowTower, delay: 1, dur: 12, len: 28 }];
 	// One portrait per page, so fixed ids are safe (and match between the prerendered page and the browser).
 	const uid = 'pg';
+	// The moving light redraws a blurred mask every frame, so it rests while the portrait is off screen.
+	let svg = $state();
+	let away = $state(false);
+	$effect(() => {
+		if (!svg || !('IntersectionObserver' in window)) return;
+		const io = new IntersectionObserver(([e]) => (away = !e.isIntersecting));
+		io.observe(svg);
+		return () => io.disconnect();
+	});
 </script>
 
-<svg class="glow" viewBox="0 0 820 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<svg bind:this={svg} class="glow" class:paused={away} viewBox="0 0 820 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 	<defs>
 		<filter id="gb-{uid}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9" /></filter>
 		<filter id="gc-{uid}" x="-20%" y="-20%" width="140%" height="140%">
@@ -59,6 +68,9 @@
 		stroke: #f2d46a;
 		stroke-width: 1.6;
 		--peak: 0.5;
+	}
+	.paused .run {
+		animation-play-state: paused;
 	}
 	@keyframes run {
 		0% {

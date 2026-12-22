@@ -15,7 +15,7 @@
 			<h2 class="h2" id="design-title">{sections.design.title}</h2>
 			<p class="lede">
 				{design.lede}
-				{design.hig.before}<a class="hig" href={design.hig.href} target="_blank" rel="noopener">{design.hig.word}<span class="sr-only"> (opens in a new tab)</span></a>{design.hig.after}
+				{design.hig.before}<a class="hig" href={design.hig.href} target="_blank" rel="noopener noreferrer">{design.hig.word}<span class="sr-only"> (opens in a new tab)</span></a>{design.hig.after}
 			</p>
 		</header>
 
@@ -33,7 +33,7 @@
 						<label for="look-night">{design.main.night}</label>
 						<span class="lens" aria-hidden="true"></span>
 					</div>
-					<a class="open" href={app} target="_blank" rel="noopener" data-atelier-open>
+					<a class="open" href={app} target="_blank" rel="noopener noreferrer" data-atelier-open>
 						<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>
 						{design.main.open}
 					</a>

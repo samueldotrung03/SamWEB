@@ -2,7 +2,7 @@
 // "Open it larger" opens the same prototype in a centered window over the page
 // (about 70% of the screen, nearly full on phones); the X button, Escape or a click
 // outside closes it, and focus goes back to the link.
-// The picture stays until the window is near the screen; then the prototype loads
+// The picture stays until the window is on the screen; then the prototype loads
 // at a desktop size and is scaled down to fit. Reduce Motion, small screens and
 // no script keep the picture. The Day/Night switch above the window picks the look.
 // Self-contained (no imports, no outside variables): the single-file preview
@@ -21,12 +21,14 @@ export function initAtelier() {
 	var H = 600;
 	var frame = null;
 	var onMessage = null;
+	// Messages go only to this site's own pages (the prototype is served from the same site).
+	var to = location.origin && location.origin !== 'null' ? location.origin : '*';
 
 	function look() {
 		return night && night.checked ? 'dark' : 'light';
 	}
 	function tell() {
-		if (frame && frame.contentWindow) frame.contentWindow.postMessage({ bearplansLook: look() }, '*');
+		if (frame && frame.contentWindow) frame.contentWindow.postMessage({ bearplansLook: look() }, to);
 	}
 	function fit() {
 		if (!frame) return;
@@ -45,7 +47,10 @@ export function initAtelier() {
 		frame.height = String(H);
 		frame.setAttribute('loading', 'lazy');
 		// The small preview is a picture to look at; the larger window is the one to use.
+		// inert keeps Tab and screen readers out of it (tabindex -1 only skips the frame itself).
 		frame.tabIndex = -1;
+		frame.inert = true;
+		frame.setAttribute('aria-hidden', 'true');
 		frame.src = src + '?look=' + look();
 		frame.addEventListener('load', function () {
 			tell();
@@ -68,7 +73,7 @@ export function initAtelier() {
 			return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		};
 		var tellBig = function () {
-			if (big && big.contentWindow) big.contentWindow.postMessage({ bearplansLook: look() }, '*');
+			if (big && big.contentWindow) big.contentWindow.postMessage({ bearplansLook: look() }, to);
 		};
 		var shut = function () {
 			if (!dlg.open || closing) return;
@@ -129,7 +134,7 @@ export function initAtelier() {
 	function both() {
 		tell();
 		var f = dlg && dlg.querySelector('iframe');
-		if (f && f.contentWindow) f.contentWindow.postMessage({ bearplansLook: look() }, '*');
+		if (f && f.contentWindow) f.contentWindow.postMessage({ bearplansLook: look() }, to);
 	}
 	if (day) day.addEventListener('change', both);
 	if (night) night.addEventListener('change', both);
@@ -143,7 +148,8 @@ export function initAtelier() {
 					load();
 				}
 			},
-			{ rootMargin: '600px 0px' }
+			// Only once the window is on screen: the prototype is about half a megabyte.
+			{ rootMargin: '0px' }
 		);
 		io.observe(win);
 	} else {

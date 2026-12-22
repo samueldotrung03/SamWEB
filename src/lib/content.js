@@ -50,6 +50,14 @@ export const scheme = {
 	lightOn: 'Light mode is on'
 };
 
+// The page for a link that leads nowhere (src/routes/+error.svelte).
+export const notFound = {
+	fig: 'Fig. 404 · A page that isn’t here',
+	title: 'This page isn’t here',
+	lede: 'The link may be old or mistyped. Everything else is still on the first page.',
+	home: 'Go to the first page'
+};
+
 // The first page (Dec 14, his draft polished): portrait, one headline, his skills, and a way into his story.
 export const intro = {
 	heading: 'About',

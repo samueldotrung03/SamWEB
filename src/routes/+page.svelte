@@ -18,9 +18,8 @@
 		// The live water for the opening scene loads in its own file, only when it runs.
 		window.__loadRiver = () => import('$lib/opener/river.js').then((m) => m.startRiver);
 		window.__createAngler = createAngler;
-		initOpener();
-		const stops = [initMotion(), initAtelier()];
-		// Leaving for a project page: stop this page's scroll and resize listeners.
+		const stops = [initOpener(), initMotion(), initAtelier()];
+		// Leaving for another page: stop the opening scene and this page's scroll and resize listeners.
 		return () => stops.forEach((f) => typeof f === 'function' && f());
 	});
 

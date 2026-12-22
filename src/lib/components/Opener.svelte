@@ -60,6 +60,9 @@
 		{ id: 'catfish', s1: catfish1, s2: catfish2, n1: catfish1n, n2: catfish2n, mouth: [0.1, 0.14], ar: 835 / 1472, size: 0.9 }
 	];
 	const href = { projects: `${base}/projects/`, story: `${base}/story/`, resume: `${base}/resume/` };
+	// The single-file preview inlines every picture as text, so it keeps one copy of each river
+	// photo: no 2x photos, and the day photo only in the img itself (opener.js reads it there).
+	const P = __STATIC_PREVIEW__;
 </script>
 
 <div class="opener" data-opener data-phase={phase} role="region" aria-label={opener.label}>
@@ -67,24 +70,24 @@
 	<div class="op-cam" aria-hidden="true">
 		<div
 			class="op-world"
-			data-plate1={plate1}
-			data-plate2={plate2}
+			data-plate1={P ? undefined : plate1}
+			data-plate2={P ? undefined : plate2}
 			data-plate1n={plate1n}
-			data-plate2n={plate2n}
+			data-plate2n={P ? undefined : plate2n}
 			data-maps={maps}
 		>
 			<!-- Day or night follows the light or dark setting; the browser picks the photo. -->
 			<picture>
 				<source
 					media="(prefers-color-scheme: dark)"
-					srcset="{plate1n} 1600w, {plate2n} 2880w"
-					sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw"
+					srcset={P ? plate1n : `${plate1n} 1600w, ${plate2n} 2880w`}
+					sizes={P ? undefined : '(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw'}
 				/>
 				<img
 					class="op-plate"
 					src={plate1}
-					srcset="{plate1} 1600w, {plate2} 2880w"
-					sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw"
+					srcset={P ? undefined : `${plate1} 1600w, ${plate2} 2880w`}
+					sizes={P ? undefined : '(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw'}
 					alt=""
 					decoding="async"
 					fetchpriority="high"
@@ -691,10 +694,16 @@
 		gap: 8px;
 		max-width: calc(100% - 140px);
 		opacity: 0;
-		transition: opacity 0.8s var(--ease-soft);
+		/* Hidden from Tab too while the loading screen covers them. */
+		visibility: hidden;
+		transition:
+			opacity 0.8s var(--ease-soft),
+			visibility 0s 0.8s;
 	}
 	.opener:not([data-phase='loading']) .op-clues {
 		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
 	}
 	/* Dark ink with a soft light halo reads on the bright sky and water. */
 	.op-clues-label {
@@ -756,7 +765,8 @@
 	.op-load-text span {
 		font: 500 0.875rem/1 var(--sans);
 		font-style: normal;
-		color: #8a8278;
+		/* 6.9:1 on the cream page (the old grey was 3.6:1, below the 4.5:1 small text needs) */
+		color: #6b5236;
 		margin-left: 10px;
 		font-variant-numeric: tabular-nums;
 	}

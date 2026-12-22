@@ -18,7 +18,7 @@
 						href={href(s)}
 						aria-current={here === s.id ? (sub ? 'true' : 'page') : undefined}
 						target={s.external ? '_blank' : undefined}
-						rel={s.external ? 'noopener' : undefined}
+						rel={s.external ? 'noopener noreferrer' : undefined}
 						>{s.label}{#if s.external}<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span>{/if}</a
 					>
 				</li>

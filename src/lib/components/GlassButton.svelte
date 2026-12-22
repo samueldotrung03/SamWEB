@@ -50,8 +50,9 @@
 	{#if icon && iconPosition === 'end'}<span class="glass-btn__icon">{@render icon()}</span>{/if}
 {/snippet}
 
-{#if href !== undefined}
-	<a {href} class={cls} {...rest} onpointerdown={press}>{@render inner()}</a>
+{#if href != null}
+	<!-- A link that opens a new tab never gets a handle on this page (rel noopener noreferrer). -->
+	<a {href} class={cls} rel={rest.target === '_blank' ? 'noopener noreferrer' : undefined} {...rest} onpointerdown={press}>{@render inner()}</a>
 {:else}
 	<button {type} class={cls} {...rest} onpointerdown={press}>{@render inner()}</button>
 {/if}

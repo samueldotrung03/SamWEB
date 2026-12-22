@@ -21,7 +21,7 @@
 				return whole;
 			});
 	}
-	const html = prepare(svg);
+	const html = $derived(prepare(svg));
 </script>
 
 <div class="sketch {cls}" data-reveal="sketch" data-breathe aria-hidden="true" style="--d: {delay}ms; --amt: {amt}">

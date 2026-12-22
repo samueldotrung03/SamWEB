@@ -5,7 +5,7 @@ const single = process.env.PREVIEW_SINGLE === '1';
 /** @type {import('@sveltejs/kit').Config} */
 export default {
 	kit: {
-		adapter: adapter({ pages: single ? 'preview' : 'build', assets: single ? 'preview' : 'build', fallback: undefined }),
+		adapter: adapter({ pages: single ? 'preview' : 'build', assets: single ? 'preview' : 'build', fallback: single ? undefined : '404.html' }),
 		// The preview build packs everything into one HTML file so it can be shared as a single page.
 		output: single ? { bundleStrategy: 'inline' } : {},
 		inlineStyleThreshold: single ? Infinity : 0,

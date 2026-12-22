@@ -80,7 +80,9 @@
 		html.classList.add('nav-jump');
 		nav.complete
 			.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-			.finally(() => html.classList.remove('nav-jump'));
+			.finally(() => html.classList.remove('nav-jump'))
+			// A cancelled page change rejects nav.complete; that is fine, not an error.
+			.catch(() => {});
 		const swiped = window.__swipeBack;
 		window.__swipeBack = false;
 		if (nav.type === 'popstate' && uaSwiped) {
@@ -90,16 +92,18 @@
 		if (!document.startViewTransition) {
 			// Older browsers: the incoming page still slides, without a picture of the old one.
 			if (!dir || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-			nav.complete.then(() => {
-				const main = document.querySelector('[data-swipe-view]') ?? document.getElementById('main');
-				if (!main) return;
-				main.animate(
-					dir === 'push'
-						? [{ transform: 'translateX(100%)' }, { transform: 'none' }]
-						: [{ transform: 'translateX(-28%)', opacity: 0.6 }, { transform: 'none', opacity: 1 }],
-					{ duration: swiped ? 300 : 460, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
-				);
-			});
+			nav.complete
+				.then(() => {
+					const main = document.querySelector('[data-swipe-view]') ?? document.getElementById('main');
+					if (!main) return;
+					main.animate(
+						dir === 'push'
+							? [{ transform: 'translateX(100%)' }, { transform: 'none' }]
+							: [{ transform: 'translateX(-28%)', opacity: 0.6 }, { transform: 'none', opacity: 1 }],
+						{ duration: swiped ? 300 : 460, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+					);
+				})
+				.catch(() => {});
 			return;
 		}
 		if (dir) html.classList.add('vt-' + dir);
@@ -109,7 +113,7 @@
 				await nav.complete;
 				showInView();
 			});
-			t.finished.finally(() => html.classList.remove('vt-push', 'vt-pop', 'vt-swipe'));
+			t.finished.finally(() => html.classList.remove('vt-push', 'vt-pop', 'vt-swipe')).catch(() => {});
 		});
 	});
 </script>
