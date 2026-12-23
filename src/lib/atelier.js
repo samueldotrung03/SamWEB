@@ -1,4 +1,4 @@
-// Fig. 5a: the working BearPlans Atelier prototype in a small window.
+// Fig. 5a: the working BearPlans Atelier prototype in a small window, ready to click.
 // "Open it larger" opens the same prototype in a centered window over the page
 // (about 70% of the screen, nearly full on phones); the X button, Escape or a click
 // outside closes it, and focus goes back to the link.
@@ -42,15 +42,12 @@ export function initAtelier() {
 		if (frame || !allowed()) return;
 		frame = document.createElement('iframe');
 		frame.className = 'win-app';
+		// Visitors can click around in the small window too. It stays in the normal Tab order,
+		// so keyboard users can Tab into the prototype and keep pressing Tab to leave it.
 		frame.title = 'BearPlans Atelier, a working prototype with sample data';
 		frame.width = String(W);
 		frame.height = String(H);
 		frame.setAttribute('loading', 'lazy');
-		// The small preview is a picture to look at; the larger window is the one to use.
-		// inert keeps Tab and screen readers out of it (tabindex -1 only skips the frame itself).
-		frame.tabIndex = -1;
-		frame.inert = true;
-		frame.setAttribute('aria-hidden', 'true');
 		frame.src = src + '?look=' + look();
 		frame.addEventListener('load', function () {
 			tell();
