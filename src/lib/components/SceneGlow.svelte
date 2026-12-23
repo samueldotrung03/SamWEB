@@ -4,16 +4,28 @@
 	// traced path, with a thin bright line at its heart. With Reduce Motion on, the paths rest as a still, faint glow.
 	import { glowSky, glowTower } from '$lib/glow.js';
 	import glowImg from '$lib/assets/portrait-glow.webp';
+	// Phones and tablets show the same light from two ready-made pictures (scripts/glow/bake.mjs): a soft band
+	// slides over them while the picture inside slides back, so the graphics chip does all of it. The drawn
+	// version below blurs a large mask again on every frame, which a phone can't do smoothly.
+	import skyLite from '$lib/assets/phone/glow-sky.webp';
+	import towerLite from '$lib/assets/phone/glow-tower.webp';
 	const paths = [...glowSky.map((d, i) => ({ d, delay: i * 2.1, dur: 11 + (i % 3), len: 34 })), { d: glowTower, delay: 1, dur: 12, len: 28 }];
 	// One portrait per page, so fixed ids are safe (and match between the prerendered page and the browser).
 	const uid = 'pg';
 	// The moving light redraws a blurred mask every frame, so it rests while the portrait is off screen.
 	let svg = $state();
+	let lite = $state();
 	let away = $state(false);
 	$effect(() => {
-		if (!svg || !('IntersectionObserver' in window)) return;
-		const io = new IntersectionObserver(([e]) => (away = !e.isIntersecting));
+		if (!svg || !lite || !('IntersectionObserver' in window)) return;
+		// Only one of the two is on screen (the other is display: none), so follow whichever is seen.
+		const seen = new Map();
+		const io = new IntersectionObserver((es) => {
+			es.forEach((e) => seen.set(e.target, e.isIntersecting));
+			away = ![...seen.values()].some(Boolean);
+		});
 		io.observe(svg);
+		io.observe(lite);
 		return () => io.disconnect();
 	});
 </script>
@@ -40,8 +52,75 @@
 		{/each}
 	</g>
 </svg>
+<div bind:this={lite} class="lite" class:paused={away} aria-hidden="true">
+	<div class="beam from-right"><img src={skyLite} alt="" loading="lazy" decoding="async" /></div>
+	<div class="beam from-below"><img src={towerLite} alt="" loading="lazy" decoding="async" /></div>
+</div>
 
 <style>
+	.lite {
+		display: none;
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	.beam {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		animation: 13s linear infinite;
+		will-change: transform;
+	}
+	.beam img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		animation: 13s linear infinite;
+		will-change: transform;
+	}
+	/* The sky's light runs from right to left, the tower's from the ground up, as the drawn paths do. */
+	.beam.from-right {
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+		animation-name: lite-left;
+	}
+	.beam.from-right img {
+		animation-name: lite-right;
+	}
+	.beam.from-below {
+		-webkit-mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+		mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+		animation-name: lite-up;
+		animation-delay: -5s;
+	}
+	.beam.from-below img {
+		animation-name: lite-down;
+		animation-delay: -5s;
+	}
+	@keyframes lite-left {
+		from { transform: translateX(100%); }
+		to { transform: translateX(-100%); }
+	}
+	@keyframes lite-right {
+		from { transform: translateX(-100%); }
+		to { transform: translateX(100%); }
+	}
+	@keyframes lite-up {
+		from { transform: translateY(100%); }
+		to { transform: translateY(-100%); }
+	}
+	@keyframes lite-down {
+		from { transform: translateY(-100%); }
+		to { transform: translateY(100%); }
+	}
+	.lite.paused .beam,
+	.lite.paused .beam img {
+		animation-play-state: paused;
+	}
 	.glow {
 		display: none;
 		position: absolute;
@@ -93,7 +172,24 @@
 			display: block;
 		}
 	}
+	@media (prefers-color-scheme: dark) and (max-width: 700px), (prefers-color-scheme: dark) and (pointer: coarse) {
+		.glow {
+			display: none;
+		}
+		.lite {
+			display: block;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
+		.beam,
+		.beam img {
+			animation: none !important;
+			-webkit-mask-image: none !important;
+			mask-image: none !important;
+		}
+		.lite {
+			opacity: 0.4;
+		}
 		.run {
 			animation: none;
 			stroke-dasharray: none;

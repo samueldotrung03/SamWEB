@@ -647,6 +647,16 @@ html.motion [data-reveal='scale'] {
 html.motion [data-reveal='scale'].in {
 	filter: none;
 }
+/* Phones and tablets: large pictures come in without the soft focus, and sketches keep one size.
+   Both had to be drawn again on every frame of a scroll. */
+@media (max-width: 700px), (pointer: coarse) {
+	html.motion [data-reveal='scale'] {
+		filter: none;
+	}
+	html.motion [data-breathe] {
+		scale: 1;
+	}
+}
 
 @media print {
 	html.motion [data-reveal] {
@@ -914,6 +924,14 @@ html.pond-open body {
 }
 html.pond-open body {
 	touch-action: none;
+}
+/* The scene covers everything, so the page behind it isn't drawn at all until the scene
+   starts to fade (src/lib/opener.js takes pond-hold off then). */
+html.pond-hold .atelier-scene {
+	display: none;
+}
+html.pond-hold .opener ~ * {
+	visibility: hidden;
 }
 html.at-end .scroll-edge-bottom,
 html.pond-open .scroll-edge {

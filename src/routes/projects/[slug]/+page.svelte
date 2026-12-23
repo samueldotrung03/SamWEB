@@ -4,6 +4,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { projects } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
+	import PhoneShot from '$lib/components/PhoneShot.svelte';
 	import { photos } from '$lib/photos.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initSwipe } from '$lib/swipe.js';
@@ -201,7 +202,7 @@
 						{@const s = shots[k]}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
 							<figure>
-								<div class="shot"><picture class:adapts={s.dark}>{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
+								<div class="shot"><picture class:adapts={s.dark}><PhoneShot phone={s.phone} dark={s.phoneDark} />{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
 								<figcaption>{s.caption}</figcaption>
 							</figure>
 						</li>
@@ -219,7 +220,7 @@
 						{@const s = shots[k]}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
 							<figure>
-								<div class="shot"><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></div>
+								<div class="shot"><picture><PhoneShot phone={s.phone} /><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
 								<figcaption>{s.caption}</figcaption>
 							</figure>
 						</li>

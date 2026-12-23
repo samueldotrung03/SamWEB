@@ -171,6 +171,23 @@ export function initOpener() {
 		cam.style.width = view.w + 'px';
 		cam.style.height = view.h + 'px';
 		cam.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px)';
+		seeRiver();
+	}
+	// Tell the water which part of the picture is on screen, so a phone draws only that. While
+	// the camera glides (1.6 s) it covers everything between where it was and where it is going.
+	var seenNow = null;
+	var seenTimer = 0;
+	function seeRiver() {
+		var r = shown();
+		var a = Math.min(r.x0, seenNow ? seenNow[0] : r.x0);
+		var b = Math.max(r.x1, seenNow ? seenNow[1] : r.x1);
+		seenNow = [a, b];
+		if (river) river.look(a - 16, b + 16);
+		clearTimeout(seenTimer);
+		seenTimer = setTimeout(function () {
+			seenNow = [r.x0, r.x1];
+			if (river) river.look(r.x0 - 16, r.x1 + 16);
+		}, 1800);
 	}
 	function narrow() {
 		return window.innerWidth / view.s < 1000;
@@ -210,10 +227,19 @@ export function initOpener() {
 		var top = r.y0 + (r.y1 - r.y0) * 0.1;
 		return { w: fw, h: fh, x: cx - fw / 2, y: top };
 	}
+	var fishW = 0;
 	function putFish(x, y, w, rot, alpha) {
-		fish.style.width = (w / PW) * 100 + '%';
+		// The box keeps its full size and only its scale changes (about the mouth), so the rise is
+		// a move the graphics chip can do alone, with no new layout or repaint on every frame.
+		var full = fishSpot().w;
+		if (full !== fishW) {
+			fishW = full;
+			fish.style.width = (full / PW) * 100 + '%';
+		}
+		var bx = x + (w - full) * MOUTH[0];
+		var by = y + (w - full) * FISH_AR * MOUTH[1];
 		fish.style.transform =
-			'translate(' + (x / PW) * view.w + 'px,' + (y / PH) * view.h + 'px) rotate(' + rot + 'deg)';
+			'translate(' + (bx / PW) * view.w + 'px,' + (by / PH) * view.h + 'px) rotate(' + rot + 'deg) scale(' + w / full + ')';
 		fish.style.opacity = alpha;
 		// The line now runs from the rod tip to the fish's mouth.
 		hook.x = x + w * MOUTH[0];
@@ -438,6 +464,7 @@ export function initOpener() {
 						}
 					});
 					if (!river) res();
+					else seeRiver();
 				})
 				.catch(function () {
 					res();
@@ -794,6 +821,7 @@ export function initOpener() {
 		document.removeEventListener('keydown', stopKeys);
 		document.removeEventListener('keydown', onKey);
 		timers.forEach(clearTimeout);
+		clearTimeout(seenTimer);
 		clearInterval(tick);
 		clearInterval(creep);
 		cancelAnimationFrame(raf);

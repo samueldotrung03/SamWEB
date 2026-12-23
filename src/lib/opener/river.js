@@ -12,19 +12,23 @@
 // startRiver(host, opts) puts a canvas in `host` (the scene's world box, the picture's aspect).
 //   opts.plate   the photo's URL (the painted line and float already removed)
 //   opts.maps    the maps' URL: red = depth (1 = near), green = water
-//   opts.phone   a lighter scene for small screens
+//   opts.phone   a lighter scene for small screens: only the water is drawn (the sharp photo shows
+//                everywhere else), only the part of the river on screen is drawn, and the waves
+//                need a third of the sums
 //   opts.night   start with the night look (moonlit glints and spray)
 //   opts.onReady called once the first frame is on screen
 //   opts.onFail  called if the pictures can't load or WebGL stops working
 //   opts.onSlow  called if the device can't draw the water smoothly (the photo stays)
-// It returns { ripple(x, y, strength), splash(x, y), tilt(x, y), setPlate(url, night, ms),
-// dispose() }; x and y are pixels of the 1536 x 864 picture.
+// It returns { ripple(x, y, strength), splash(x, y), tilt(x, y), look(x0, x1), setPlate(url, night,
+// ms), dispose() }; x and y are pixels of the 1536 x 864 picture. look() says which part of the
+// picture, from left to right, is on screen.
 import * as THREE from 'three';
 
 const PW = 1536;
 const PH = 864;
 const RINGS = 16;
 const DROPS = 220;
+const WATER_TOP = 0.53; // just above the highest water in the maps, as a part of the height
 const HORIZON = 0.545; // where the water meets the far shore, as a part of the height
 
 const VERT = /* glsl */ `
@@ -43,6 +47,7 @@ uniform sampler2D uMaps;
 uniform float uTime;
 uniform vec2 uPar;
 uniform vec4 uRing[${RINGS}]; // x, y (parts of the picture, y from the top), start time, strength
+uniform int uRings; // how many rings are alive (they come first in the list)
 uniform float uAspect; // width / height of the picture
 uniform float uFade;
 
@@ -61,12 +66,41 @@ float waves(vec2 p, float t) {
 	return h;
 }
 
+#ifdef PHONE
+// The same waves with their slope worked out in one go (x = height, yz = slope), instead of
+// drawing the waves three times to measure it.
+vec3 noised(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	vec2 du = 6.0 * f * (1.0 - f);
+	float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+	float k = a - b - c + d;
+	return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * (vec2(b - a, c - a) + k * u.yx));
+}
+vec2 slope(vec2 p, float t) {
+	vec2 s1 = vec2(1.0, 2.6), s2 = vec2(2.1, 5.2), s3 = vec2(4.3, 9.8);
+	return 0.55 * s1 * noised(p * s1 + vec2(t * 0.18, t * 0.05)).yz
+		+ 0.30 * s2 * noised(p * s2 + vec2(-t * 0.26, t * 0.11)).yz
+		+ 0.15 * s3 * noised(p * s3 + vec2(t * 0.41, -t * 0.07)).yz;
+}
+#endif
+
 void main() {
 	vec2 uv = vec2(vUv.x, 1.0 - vUv.y); // y from the top, like the picture
+#ifdef PHONE
+	// No pointer to follow, so the picture never shifts: outside the water there is nothing to draw.
+	vec2 q = uv;
+	vec4 m = texture2D(uMaps, vec2(q.x, 1.0 - q.y));
+	if (m.g <= 0.002) {
+		gl_FragColor = vec4(0.0);
+		return;
+	}
+#else
 	vec4 m0 = texture2D(uMaps, vec2(uv.x, 1.0 - uv.y));
 	// the picture moves a few pixels with the pointer: near things more than far ones
 	vec2 q = uv - uPar * (m0.r - 0.35);
 	vec4 m = texture2D(uMaps, vec2(q.x, 1.0 - q.y));
+#endif
 	float water = m.g;
 	vec2 disp = vec2(0.0);
 	float glint = 0.0;
@@ -74,13 +108,18 @@ void main() {
 		// The water is a flat plane seen from the bank: rows near the far shore are far away.
 		float py = max(q.y - HORIZON_Y, 0.003);
 		vec2 wp = vec2((q.x - 0.5) * uAspect / py, 1.0 / py) * 0.075;
+#ifdef PHONE
+		vec2 n = slope(wp, uTime);
+#else
 		float e = 0.04;
 		float h0 = waves(wp, uTime);
 		vec2 n = vec2(waves(wp + vec2(e, 0.0), uTime) - h0, waves(wp + vec2(0.0, e), uTime) - h0) / e;
+#endif
 		float near = smoothstep(0.0, 0.25, py);
 		disp = n * 0.0022 * (0.35 + near);
 		// rings from the float and the splash
 		for (int i = 0; i < ${RINGS}; i++) {
+			if (i >= uRings) break;
 			vec4 r = uRing[i];
 			float age = uTime - r.z;
 			if (r.w <= 0.0 || age < 0.0 || age > 4.0) continue;
@@ -108,7 +147,13 @@ void main() {
 	// moonlit water (the night picture is darker, so the glints look for less light)
 	float lit = mix(smoothstep(0.35, 0.85, lum), smoothstep(0.18, 0.5, lum), uNight);
 	col += mix(vec3(1.0, 0.97, 0.9), vec3(0.78, 0.85, 1.0), uNight) * glint * water * lit * mix(0.55, 0.32, uNight);
+#ifdef PHONE
+	// the water's edge melts into the photo underneath (the colours are premultiplied)
+	float a = smoothstep(0.0, 0.12, water) * uFade;
+	gl_FragColor = vec4(col * a, a);
+#else
 	gl_FragColor = vec4(col, uFade);
+#endif
 }
 `.replace('HORIZON_Y', HORIZON.toFixed(3));
 
@@ -175,12 +220,13 @@ export function startRiver(host, opts = {}) {
 		uTime: { value: 0 },
 		uPar: { value: new THREE.Vector2() },
 		uRing: { value: rings },
+		uRings: { value: 0 },
 		uAspect: { value: PW / PH },
 		uFade: { value: 1 }
 	};
 	const quad = new THREE.Mesh(
 		new THREE.PlaneGeometry(2, 2),
-		new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uni, depthTest: false, depthWrite: false })
+		new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uni, defines: opts.phone ? { PHONE: 1 } : {}, depthTest: false, depthWrite: false })
 	);
 	scene.add(quad);
 
@@ -226,6 +272,39 @@ export function startRiver(host, opts = {}) {
 		gl.setPixelRatio(r2);
 		gl.setSize(w, h, false);
 		dropUni.uScale.value = (w / PW) * r2;
+	}
+
+	// On a phone the picture is about four times as wide as the screen. Draw only the part on
+	// screen, and only from the far shore down; while the spray is in the air, all the way up.
+	let seen0 = 0;
+	let seen1 = 1;
+	function clip() {
+		if (!opts.phone) return;
+		const x0 = Math.floor(seen0 * w);
+		const x1 = Math.ceil(seen1 * w);
+		const top = dropsLive > 0 ? 0 : WATER_TOP;
+		gl.setScissorTest(true);
+		gl.setScissor(x0, 0, Math.max(1, x1 - x0), Math.ceil(h * (1 - top)));
+	}
+
+	// The living rings, first in the list, so the shader can stop after the last one.
+	function countRings() {
+		let n = 0;
+		for (let i = 0; i < RINGS; i++) {
+			const r = rings[i];
+			if (r.w <= 0) continue;
+			if (t - r.z > 4) {
+				r.w = 0;
+				continue;
+			}
+			if (i !== n) {
+				rings[n].copy(r);
+				r.w = 0;
+			}
+			n++;
+		}
+		uni.uRings.value = n;
+		ringAt = n % RINGS;
 	}
 
 	let ringAt = 0;
@@ -299,7 +378,9 @@ export function startRiver(host, opts = {}) {
 		parY += (ty - parY) * Math.min(1, dt * 3);
 		uni.uPar.value.set(parX, parY);
 		stepDrops(dt);
+		countRings();
 		size2();
+		clip();
 		gl.render(scene, cam);
 		if (first) {
 			first = false;
@@ -316,7 +397,9 @@ export function startRiver(host, opts = {}) {
 			frames = 0;
 			watch = 0;
 			checks++;
-			if (rate < 20 && ratio > 1) ratio = 1, (w = 0);
+			// phones are asked for more: under about 45 a second is already a stutter in the hand
+			if (opts.phone && rate < 45 && ratio > 1.15) ratio = 1.15, (w = 0);
+			else if (rate < 20 && ratio > 1) ratio = 1, (w = 0);
 			else if (rate < 16 && checks <= 3 && !window.__riverKeep) opts.onSlow && opts.onSlow();
 		}
 	}
@@ -431,6 +514,10 @@ export function startRiver(host, opts = {}) {
 		tilt(x, y) {
 			tx = x * 0.0035;
 			ty = y * 0.0022;
+		},
+		look(x0, x1) {
+			seen0 = Math.max(0, Math.min(1, x0 / PW));
+			seen1 = Math.max(0, Math.min(1, x1 / PW));
 		},
 		setPlate,
 		dispose

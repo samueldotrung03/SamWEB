@@ -150,7 +150,9 @@ export function initMotion() {
 	undo.push(function () {
 		document.removeEventListener('focusin', onFocus);
 	});
-	breathers = Array.prototype.slice.call(document.querySelectorAll('[data-breathe]'));
+	// Phones and tablets keep them at one size (app.css), so there is nothing to work out there.
+	var small = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+	breathers = small ? [] : Array.prototype.slice.call(document.querySelectorAll('[data-breathe]'));
 	window.addEventListener('resize', onScroll, { passive: true });
 	undo.push(function () {
 		window.removeEventListener('resize', onScroll);

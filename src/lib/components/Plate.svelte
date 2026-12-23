@@ -1,7 +1,8 @@
 <script>
 	// The picture at the top of a project card, and the hero of its page.
 	// Shares a view-transition name so the card grows into the page.
-	import { shots } from '$lib/shots.js';
+	import { shots, posterPhone } from '$lib/shots.js';
+	import PhoneShot from './PhoneShot.svelte';
 	import Sketch from './Sketch.svelte';
 	import AuditArt from './AuditArt.svelte';
 	import small from '$lib/assets/study-small.svg?raw';
@@ -19,6 +20,7 @@
 <div class="plate {project.plate}" class:big style="view-transition-name: plate-{project.slug}">
 	{#if alts[project.plate]}
 		<picture class:adapts={shots[key].dark}>
+			<PhoneShot phone={shots[key].phone} dark={shots[key].phoneDark} />
 			{#if shots[key].dark}<source media="(prefers-color-scheme: dark)" srcset={shots[key].dark} />{/if}
 			<img
 				src={shots[key].src}
@@ -33,6 +35,8 @@
 		<p class="hand">Claude leads, six workers build</p>
 	{:else if project.plate === 'poster'}
 		<!-- Nemo's hackathon poster, redrawn as a vector with the project name under the event lines. -->
+		<picture>
+		<PhoneShot phone={posterPhone} />
 		<img
 			class="adapts"
 			src={poster}
@@ -41,6 +45,7 @@
 			height="900"
 			loading={big ? 'eager' : 'lazy'}
 		/>
+		</picture>
 	{:else}
 		<div class="audit"><AuditArt /></div>
 	{/if}

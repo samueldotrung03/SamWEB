@@ -328,6 +328,17 @@
 			transform: translateX(14%);
 		}
 	}
+	/* Phones and tablets: white mist mixed as "screen" looks the same as plain white mist, and its
+	   gradient is already soft. Without the mix and the blur, the phone no longer has to copy and
+	   blend the whole river again on every frame. */
+	@media (max-width: 700px), (pointer: coarse) {
+		.op-mist {
+			mix-blend-mode: normal;
+		}
+		.op-mist i {
+			filter: none;
+		}
+	}
 	/* The scene holds still while the visitor reels: the light dims at the edges. */
 	.op-cam::after {
 		content: '';
@@ -508,6 +519,21 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.opener[data-phase='caught'] .op-fish:global(.is-up) img {
 			animation: hover 2.6s ease-in-out infinite alternate;
+		}
+	}
+	/* Phones and tablets: the shadow belongs to the picture, so it is drawn once and moves with
+	   the fish instead of being blurred again on every frame. */
+	@media (max-width: 700px), (pointer: coarse) {
+		.op-fish,
+		.opener:global(.is-night) .op-fish {
+			filter: none;
+			will-change: transform;
+		}
+		.op-fish img {
+			filter: drop-shadow(0 18px 24px rgba(10, 20, 40, 0.28));
+		}
+		.opener:global(.is-night) .op-fish img {
+			filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
 		}
 	}
 	@keyframes hover {

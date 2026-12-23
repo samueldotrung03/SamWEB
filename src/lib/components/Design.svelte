@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import { design, sections } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
+	import PhoneShot from './PhoneShot.svelte';
 
 	const planDay = shots.atelierPlan;
 	const planNight = shots.atelierPlanNight;
@@ -44,8 +45,8 @@
 						<span class="win-title">{design.main.bar}</span>
 					</div>
 					<div class="win-body">
-						<img class="day" src={planDay.src} alt={design.main.dayAlt} width={planDay.w} height={planDay.h} loading="lazy" />
-						<img class="night" src={planNight.src} alt={design.main.nightAlt} width={planNight.w} height={planNight.h} loading="lazy" />
+						<picture><PhoneShot phone={planDay.phone} /><img class="day" src={planDay.src} alt={design.main.dayAlt} width={planDay.w} height={planDay.h} loading="lazy" /></picture>
+						<picture><PhoneShot phone={planNight.phone} /><img class="night" src={planNight.src} alt={design.main.nightAlt} width={planNight.w} height={planNight.h} loading="lazy" /></picture>
 					</div>
 				</div>
 				<figcaption>
@@ -329,6 +330,9 @@
 		display: grid;
 		aspect-ratio: 960 / 600;
 		overflow: hidden;
+	}
+	.win-body picture {
+		display: contents;
 	}
 	.win-body img {
 		grid-area: 1 / 1;
