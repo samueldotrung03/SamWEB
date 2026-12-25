@@ -1,8 +1,9 @@
-// Fig. 5a: the working BearPlans Atelier prototype in a small window, ready to click.
-// "Open it larger" opens the same prototype in a centered window over the page
+// Fig. 3a: BearPlans itself on sample data, in a small window, ready to click (scripts/bearplans-sample builds it).
+// It opens on Plan › Today, the same screen as the picture it replaces.
+// "Open it larger" opens the same sample in a centered window over the page
 // (about 70% of the screen, nearly full on phones); the X button, Escape or a click
 // outside closes it, and focus goes back to the link.
-// The picture stays until the window is on the screen; then the prototype loads
+// The picture stays until the window is on the screen; then the sample loads
 // at a desktop size and is scaled down to fit. Reduce Motion, small screens and
 // no script keep the picture. The Day/Night switch above the window picks the look.
 // Self-contained (no imports, no outside variables): the single-file preview
@@ -14,14 +15,14 @@ export function initAtelier() {
 	var body = win.querySelector('.win-body');
 	var night = document.getElementById('look-night');
 	var day = document.getElementById('look-day');
-	// At night the prototype opens in its own night look too; the switch still changes it.
+	// At night the sample opens in its own night look too; the switch still changes it.
 	if (night && day && day.checked && window.matchMedia('(prefers-color-scheme: dark)').matches) night.checked = true;
 	var src = win.getAttribute('data-src');
 	var W = 960;
 	var H = 600;
 	var frame = null;
 	var onMessage = null;
-	// Messages go only to this site's own pages (the prototype is served from the same site).
+	// Messages go only to this site's own pages (the sample is served from the same site).
 	var to = location.origin && location.origin !== 'null' ? location.origin : '*';
 
 	function look() {
@@ -36,19 +37,21 @@ export function initAtelier() {
 		frame.style.transform = 'scale(' + s + ')';
 	}
 	function allowed() {
-		return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.innerWidth >= 700;
+		// Touch tablets under 960px keep the picture: scaled down, the buttons would be too small for a finger.
+		var small = window.matchMedia('(pointer: coarse)').matches ? 960 : 700;
+		return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.innerWidth >= small;
 	}
 	function load() {
 		if (frame || !allowed()) return;
 		frame = document.createElement('iframe');
 		frame.className = 'win-app';
 		// Visitors can click around in the small window too. It stays in the normal Tab order,
-		// so keyboard users can Tab into the prototype and keep pressing Tab to leave it.
-		frame.title = 'BearPlans Atelier, a working prototype with sample data';
+		// so keyboard users can Tab into the sample and keep pressing Tab to leave it.
+		frame.title = 'BearPlans, the app’s own interface with sample data';
 		frame.width = String(W);
 		frame.height = String(H);
 		frame.setAttribute('loading', 'lazy');
-		frame.src = src + '?look=' + look();
+		frame.src = src + '?look=' + look() + '#plan';
 		frame.addEventListener('load', function () {
 			tell();
 			win.classList.add('is-live');
@@ -96,8 +99,8 @@ export function initAtelier() {
 			e.preventDefault();
 			if (!big) {
 				big = document.createElement('iframe');
-				big.title = dlg.getAttribute('aria-label') || 'BearPlans Atelier';
-				big.src = src + '?look=' + look();
+				big.title = dlg.getAttribute('aria-label') || 'BearPlans';
+				big.src = src + '?look=' + look() + '#plan';
 				big.addEventListener('load', tellBig);
 				dbody.appendChild(big);
 			} else {
@@ -117,7 +120,7 @@ export function initAtelier() {
 			e.preventDefault();
 			shut();
 		});
-		// Escape pressed inside the prototype: the framed page asks the window to close.
+		// Escape pressed inside the sample: the framed page asks the window to close.
 		onMessage = function (e) {
 			if (big && e.source === big.contentWindow && e.data && e.data.bearplansClose) shut();
 		};
@@ -145,7 +148,7 @@ export function initAtelier() {
 					load();
 				}
 			},
-			// Only once the window is on screen: the prototype is about half a megabyte.
+			// Only once the window is on screen: the sample is about 1.5 MB.
 			{ rootMargin: '0px' }
 		);
 		io.observe(win);
@@ -155,6 +158,8 @@ export function initAtelier() {
 	// Leaving the home page: stop listening for this page's window.
 	return function () {
 		window.removeEventListener('resize', fit);
+		// Leaving with the larger window open (the Back button) must not keep the next page locked.
+		document.documentElement.classList.remove('atelier-open');
 		if (onMessage) window.removeEventListener('message', onMessage);
 		if (io) io.disconnect();
 	};

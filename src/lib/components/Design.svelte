@@ -4,8 +4,7 @@
 	import { shots } from '$lib/shots.js';
 	import PhoneShot from './PhoneShot.svelte';
 
-	const planDay = shots.atelierPlan;
-	const planNight = shots.atelierPlanNight;
+	const plan = shots.planToday;
 	const app = `${base}/bearplans-atelier/index.html`;
 </script>
 
@@ -22,7 +21,7 @@
 
 		<div class="grid">
 			<!-- The Day and Night switch sits on top and works with no script: two radio buttons,
-			     and the window follows the checked one. lib/atelier.js loads the live prototype. -->
+			     and the window follows the checked one. lib/atelier.js loads the live sample. -->
 			<figure class="main" data-reveal="scale">
 				<div class="look" role="radiogroup" aria-label={design.main.lookLabel}>
 					<input class="sr-only" type="radio" name="atelier-look" id="look-day" checked />
@@ -45,8 +44,8 @@
 						<span class="win-title">{design.main.bar}</span>
 					</div>
 					<div class="win-body">
-						<picture><PhoneShot phone={planDay.phone} /><img class="day" src={planDay.src} alt={design.main.dayAlt} width={planDay.w} height={planDay.h} loading="lazy" /></picture>
-						<picture><PhoneShot phone={planNight.phone} /><img class="night" src={planNight.src} alt={design.main.nightAlt} width={planNight.w} height={planNight.h} loading="lazy" /></picture>
+						<picture><PhoneShot phone={plan.phone} /><img class="day" src={plan.src} alt={design.main.dayAlt} width={plan.w} height={plan.h} loading="lazy" /></picture>
+						<picture><PhoneShot phone={plan.phoneDark} /><img class="night" src={plan.dark} alt={design.main.nightAlt} width={plan.w} height={plan.h} loading="lazy" /></picture>
 					</div>
 				</div>
 				<figcaption>
@@ -56,7 +55,7 @@
 			</figure>
 		</div>
 
-		<!-- "Open it larger": the same prototype in a centered window over the page (lib/atelier.js).
+		<!-- "Open it larger": the same sample in a centered window over the page (lib/atelier.js).
 		     Escape, the X button or a click outside closes it. Without script the link opens a new tab. -->
 		<dialog class="app-dialog" data-atelier-dialog aria-label={design.main.dialog}>
 			<div class="dlg">
@@ -79,7 +78,7 @@
 	.design {
 		padding: 112px 0;
 	}
-	/* The heading and the prototype sit in the middle of the page. */
+	/* The heading and the sample sit in the middle of the page. */
 	.head {
 		display: grid;
 		justify-items: center;
@@ -435,7 +434,7 @@
 		}
 	}
 	@media (prefers-color-scheme: dark) {
-		/* The open prototype sits above the page, so it takes the brighter elevated color. */
+		/* The open sample sits above the page, so it takes the brighter elevated color. */
 		.app-dialog::backdrop {
 			background: rgba(5, 7, 12, 0.55);
 		}

@@ -3,36 +3,21 @@
 	// Shares a view-transition name so the card grows into the page.
 	import { shots, posterPhone } from '$lib/shots.js';
 	import PhoneShot from './PhoneShot.svelte';
-	import Sketch from './Sketch.svelte';
 	import AuditArt from './AuditArt.svelte';
-	import small from '$lib/assets/study-small.svg?raw';
 	import poster from '$lib/assets/nemo-poster.svg';
 
 	let { project, big = false } = $props();
-	const keys = { planner: 'newWeek' };
-	const key = $derived(keys[project.plate] ?? project.plate);
-	const alts = {
-		roadmap: "BearRok's Roadmap page for a demo student aiming at software engineering, with options grouped into directions",
-		planner: shots.newWeek.alt
-	};
+	// A product screen by its key in shots.js; Nemo's poster and the audit's drawing are their own.
+	const shot = $derived(shots[project.plate]);
 </script>
 
 <div class="plate {project.plate}" class:big style="view-transition-name: plate-{project.slug}">
-	{#if alts[project.plate]}
-		<picture class:adapts={shots[key].dark}>
-			<PhoneShot phone={shots[key].phone} dark={shots[key].phoneDark} />
-			{#if shots[key].dark}<source media="(prefers-color-scheme: dark)" srcset={shots[key].dark} />{/if}
-			<img
-				src={shots[key].src}
-				alt={alts[project.plate]}
-				width={shots[key].w}
-				height={shots[key].h}
-				loading={big ? 'eager' : 'lazy'}
-			/>
+	{#if shot}
+		<picture class:adapts={shot.dark}>
+			<PhoneShot phone={shot.phone} dark={shot.phoneDark} />
+			{#if shot.dark}<source media="(prefers-color-scheme: dark)" srcset={shot.dark} />{/if}
+			<img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} loading={big ? 'eager' : 'lazy'} />
 		</picture>
-	{:else if project.plate === 'sketch'}
-		<div class="sk"><Sketch svg={small} class="plate-sketch" amt={0.06} /></div>
-		<p class="hand">Claude leads, six workers build</p>
 	{:else if project.plate === 'poster'}
 		<!-- Nemo's hackathon poster, redrawn as a vector with the project name under the event lines. -->
 		<picture>
@@ -69,25 +54,6 @@
 		object-position: top center;
 		transition: transform 0.7s var(--ease-out);
 	}
-	.sk {
-		width: 46%;
-		aspect-ratio: 1;
-	}
-	.sk :global(.plate-sketch) {
-		width: 100%;
-		height: 100%;
-	}
-	.hand {
-		font-family: var(--hand);
-		font-style: italic;
-		color: var(--sepia);
-		font-size: 1rem;
-	}
-	.sketch .hand {
-		position: absolute;
-		bottom: 12px;
-		right: 16px;
-	}
 	.audit {
 		width: 100%;
 		height: 100%;
@@ -98,9 +64,6 @@
 	}
 	.big {
 		border-radius: 24px;
-	}
-	.big .hand {
-		font-size: 1.25rem;
 	}
 	.plate picture {
 		display: contents;

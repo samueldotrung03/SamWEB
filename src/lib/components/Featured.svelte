@@ -35,6 +35,7 @@
 	}
 	h2 a {
 		display: inline-flex;
+		gap: 0.3em;
 		align-items: center;
 		min-height: 44px;
 		color: inherit;

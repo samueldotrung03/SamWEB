@@ -163,10 +163,10 @@ export const projects = [
 	{
 		slug: 'bearrok',
 		date: 'Nov 2026 to now',
-		prefix: "Student Opportunities",
-		line: "Gathers internships, events, clubs, research and scholarships into one checked feed for each student.",
-		when: "Nov 2026 to now",
-		filters: ['agents','team','hackathon','design'],
+		prefix: 'Student Opportunities',
+		line: 'Gathers internships, events, clubs, research and scholarships into one checked feed for each student.',
+		when: 'Nov 2026 to now',
+		filters: ['agents', 'team', 'hackathon', 'design'],
 		type: 'Team project · Hackathon',
 		title: 'BearRok',
 		// His words (Dec 16): began at the Stanford x UC Berkeley hackathon, still ongoing; links are the ones he typed.
@@ -176,120 +176,324 @@ export const projects = [
 			['Samuel']
 		],
 		question: 'Can one feed hold every chance a student would otherwise miss?',
-		summary: 'One feed for internships, events, clubs, research and scholarships, plus a roadmap toward a career goal and a list of applications. Agents search and review; plain code has the final say.',
-		tags: ['TypeScript', 'Node.js', 'React', 'Grok agents'],
+		summary: 'One feed for internships, events, clubs, research and scholarships, plus a roadmap toward a career goal and a list of applications. AI agents search and review. Plain code sets their limits, checks deadlines against the source page and has the final say on what stays.',
+		tags: ['TypeScript', 'Node.js', 'React', 'Claude, ChatGPT or Grok'],
 		link: 'https://github.com/samueldotrung03/BearRok',
-		plate: 'roadmap',
+		plate: 'feed',
 		skills: ['Building with AI agents', 'Front-end development', 'Product and interface design'],
 		page: {
-			what: "BearRok began at the Stanford x UC Berkeley hackathon, and our team is still building it. It keeps one feed, one roadmap toward a career goal and one list of applications for each student. A team of AI agents searches and reviews the postings, and plain code has the final say.",
+			glance: [
+				['The hard part', 'An AI agent can invent a deadline or call a closed posting open.'],
+				['The key decision', 'Agents suggest, and code has the final say. In a live run, a deadline stays only if its quoted words are on the source page.'],
+				['The proof', 'In a live run, reviewers rejected some postings only because the page did not mention something. Code now overrules that, and a test replays their reasons.']
+			],
+			what: 'BearRok began at the Stanford x UC Berkeley hackathon, and our team is still building it. It keeps one feed, one roadmap toward a career goal and one list of applications for each student. The student connects Claude, ChatGPT or Grok, and a team of agents searches and reviews postings on that account.',
+			// Third item: who does the step, a model, plain code or a person.
+			howTitle: 'How a card earns its place',
 			how: [
-				['Plan', 'Plain code plans four search slots. A Master agent writes the brief and the focus.'],
-				['Search', 'Each search manager runs up to seven jobs. Scouts return the title and link of each lead.'],
-				['Read', 'An extractor opens each lead. A status reviewer can reject a posting, and a criteria reviewer scores the match from 0 to 100.'],
-				['Keep', 'Code drops anything closed, expired, without a real link or under the match minimum of 30.'],
-				['Order', 'A presentation agent writes one reason per card, and code ranks the feed from the student’s own history.']
+				['Plan', 'Plain code gives each of four search managers a kind of opportunity to look for. A lead agent writes the brief, but it cannot change who covers what.', 'Code, then a model'],
+				['Search', 'Each search manager plans at most three searches. Scouts bring back only titles and links, and only as many as the readers have room for.', 'Models'],
+				['Read', 'An extractor opens each link and copies the words behind each fact. A status reviewer checks that the posting is real and open. A criteria reviewer only scores the match, from 0 to 100.', 'Models'],
+				['Keep', 'Code drops a card if the status reviewer found it closed, if its deadline has passed, if it has no web link, or if it scores under the student’s minimum. In a live run, code also opens the page and removes any deadline whose quoted words are not there.', 'Code'],
+				['Order', 'A presentation agent writes one reason per card, and code ranks the feed from the student’s own history.', 'A model, then code']
 			],
-			// Measured Dec 13: npm test (backend) and vitest (dashboard); limits from backend/src/agents/system.ts and match.ts; catalog counted from catalog.ts; one offline SimBrain run timed at the demo's own pace.
+			problem: {
+				lead: 'A student hears about internships, events, clubs, research and scholarships in different places, and each deadline lives on the organizer’s own page. Keeping up by hand goes wrong in three ways:',
+				points: [
+					['A closed posting still looks open', 'The student spends time on a chance that is already gone. A reviewer reads the page, and code drops the card if it is closed or its deadline has passed.'],
+					['A deadline is wrong or made up', 'A model can guess a date. In a live run, a deadline is kept only when the quoted words are found on the page they came from.'],
+					['The right chances get lost', 'A long list hides the few that fit. A reviewer scores each match from 0 to 100, and anything under the student’s minimum is left out.']
+				]
+			},
+			decisions: [
+				'With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog. The app then shows a Simulated agents badge, so a demo is never mistaken for a live run.',
+				'The two reviewers have separate jobs. One checks whether the posting is real and open. The other only scores the match, and code compares that score with the student’s minimum.'
+			],
+			tradeoffs: [
+				{
+					title: 'When a site blocks our deadline check',
+					chosen: 'Keep the card and show no deadline',
+					rejected: 'Show a date we could not prove',
+					why: 'The posting may be real, but the date is not proven.',
+					cost: 'The student has to open the page to find the date.'
+				},
+				{
+					title: 'How a writing agent gets facts from the web',
+					chosen: 'One lookup, then writing with no web tools',
+					rejected: 'Let the writer keep searching while it writes',
+					why: 'The writer cannot browse. It works from the lookup’s notes and the student’s own data.',
+					cost: 'If the lookup misses a fact, the writer cannot go back for it.'
+				},
+				{
+					title: 'Which tools an agent may use with no one there to approve',
+					chosen: 'Web search and page reading, allowed by name',
+					rejected: 'Approve every tool',
+					why: 'Approving everything would also approve tools that run commands and change files.',
+					cost: 'Each new tool has to be allowed by hand.'
+				}
+			],
+			broke: [
+				{
+					title: 'Reviewers rejected postings because a page was silent',
+					found: 'A live run turned down postings with reasons such as “cannot be confirmed”.',
+					fix: 'Each reviewer now judges only its own question, and code overrules a rejection that rests on silence.',
+					test: 'A test replays the reasons from that live run.'
+				},
+				{
+					title: 'Scouts found links that nobody read',
+					found: 'Readers were skipped with the reason “manager budget reached”.',
+					fix: 'Scouts bring back only as many links as their manager has readers left.',
+					test: 'A test checks this with limits of 12, 24 and 30 jobs.'
+				},
+				{
+					title: 'New students got a computer science search before they finished signing up',
+					found: 'New accounts were copied from the demo student.',
+					fix: 'Accounts start blank, and the first search waits for the profile.',
+					test: 'A test signs up a journalism student.'
+				}
+			],
+			// Dec 24: npm test (backend 322 of 324) and vitest (dashboard 628) on a26e903; limits from system.ts and server.ts; one offline SimBrain run timed.
+			measured: 'Measured on December 24, 2026, on the main branch',
 			numbers: [
-				['917 of 919', 'automated tests passing'],
-				['9', 'agent roles in one search run'],
-				['4', 'search managers working in parallel'],
-				['30', 'worker jobs per search run, 8 at a time'],
-				['30 of 100', 'the lowest match score a posting can have and stay'],
-				['52', 'sample postings in the offline demo catalog'],
-				['15', 'feed cards from one offline demo run, in about 29 seconds']
+				['950 of 952', 'automated tests passing. None fail; 2 are skipped, one needs a Mac and one needs local data'],
+				['20', 'saved cases that test the feed scorer, such as closed postings and login walls'],
+				['30 of 100', 'the default lowest match score, which each student can change'],
+				['27 seconds', 'for one offline demo search: 14 postings read, 11 kept']
 			],
-			problem: {"lead": "A student hears about internships, events, clubs, research and scholarships in different places, and each deadline lives on the organizer’s own page. Keeping up by hand goes wrong in three ways:", "points": [["A closed posting still looks open", "The student spends time on a chance that is already gone. Code drops any card that is closed, expired or has no working link."], ["A deadline is wrong or made up", "A model can guess a date. A deadline is kept only when its words are found on the organizer’s page, and never when the date has passed."], ["The right chances get lost", "A long list hides the few that fit. A reviewer scores each match from 0 to 100, and anything under 30 is dropped."]]},
-			decisions: ["The Host that plans each search and keeps or drops each card is plain code, not a model, so the final say never rests on a model’s guess. Each live agent is one model call, checked against a schema, so a broken answer is caught before it reaches the feed.", "With no model connected, a stand-in called SimBrain fills the same roles from an invented catalog. The app then shows a Simulated agents badge, so a demo is never mistaken for a live run."],
-			screens: ['feed', 'dashboard', 'roadmap', 'discovery', 'agents']
+			limits: [
+				'Whether a posting is still open is a model’s reading of the page, so it can be wrong.',
+				'The tests do not measure how well live agents search. We have not published a live success rate.',
+				'The deadline check proves that the quoted words are on the page. It does not yet compare the date inside them with the date on the card.',
+				'With no model connected, roadmaps are drafts from fixed rules and career guides are labeled samples.'
+			],
+			// Drafted from his Dec 20 words and his own commits (evidence.ts, reviewGuard.ts, budgets, website/), for him to check.
+			role: 'I work on the AI system: its guardrails and security, and the scope of each agent. My work includes the deadline check, the rules that overrule a reviewer, the limits on each search and the landing page. Brian Huang built the first agent framework, and we build the rest of the app as a team.',
+			agents: 'AI coding agents (Claude) helped write the code, and many commits name Claude as co-author. We check the app with automated tests and live runs. One live run showed the reviewer mistake above, and its reasons became a test.',
+			screens: ['dashboard', 'roadmap', 'discovery', 'run']
 		}
 	},
 	{
 		slug: 'bearplans',
-		date: 'Oct 2026',
-		prefix: "Study Planner",
-		line: "Plans your week and times each task on your own laptop, growing a tree for every focus session.",
-		when: "Oct to Nov 2026",
-		filters: ['personal','design'],
+		date: 'Oct to Dec 2026',
+		prefix: 'Study Planner',
+		line: 'Plans your week and times your work on your own laptop. Its AI assistant can suggest changes, but only you can save them.',
+		when: 'Oct to Dec 2026',
+		filters: ['personal', 'design'],
 		type: 'Personal project',
 		title: 'BearPlans',
-		team: [['Me']],
+		team: [
+			['Me']
+		],
 		question: 'Can a planner help me start, not just list?',
-		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree for your forest, with coins, a tree shop, daily streaks and statistics.',
-		tags: ['Python', 'FastAPI', 'React', 'TypeScript'],
+		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree. An assistant on a local AI model can prepare changes, but nothing is saved until you press Apply.',
+		tags: ['Python', 'FastAPI', 'SQLite', 'React', 'TypeScript', 'Ollama'],
 		link: 'https://github.com/samueldotrung03/episteme_bearplan',
-		// The card and the page show the new interface (Plan › Week), drawn from the working prototype (his comment, Dec 15).
-		plate: 'planner',
-		skills: ['Product and interface design', 'Front-end development', 'Human-centered research'],
+		// The card and the page show the app’s own Plan › Week (his comment, Dec 15).
+		plate: 'weekPlan',
+		skills: ['Product and interface design', 'Front-end development', 'Building with AI agents'],
 		page: {
-			what: 'A personal planner that keeps its data on your own laptop. Optional connections read bCourses and exchange data with Google, and a built-in assistant can help plan.',
+			glance: [
+				['The hard part', 'A crash can erase focus time, and an AI assistant can change the wrong task.'],
+				['The key decision', 'The model never writes to the database. It names the request, and code prepares a card for you to approve.'],
+				['The proof', 'A review found 11 cases of a wrong card, order or label. All 11 are fixed, and 10 have a test.']
+			],
+			what: 'A personal planner that keeps its data on your own laptop: a Python service, a SQLite database and a React interface, opened as a Mac app. The core works without any account. Optional connections read bCourses (Berkeley’s course site) and labeled Gmail, exchange data with Google Calendar and Tasks, and take task lists from ChatGPT and Claude.',
+			// Third item: who does the step, a model, plain code or a person.
+			howTitle: 'From a plan to saved work',
 			how: [
-				['Plan', 'Lay the week out on a Monday to Sunday board. Move tasks between days, end the week and keep its history.'],
-				['Track', 'Start a countdown on a task. A pine grows with every confirmed minute; other trees come from the shop with the coins you earn.'],
-				['Recover', 'Checkpoints save the countdown. After a restart, only confirmed time counts, and you review the gap.'],
-				['Look back', 'Daily streaks, focus per day and a forest of finished trees show the work you put in.']
+				['Plan', 'Lay the week out on a Monday to Sunday board. Move tasks between days, end the week and keep its history.', 'You'],
+				['Track', 'Start a countdown on a task. A pine grows with every confirmed minute; other trees come from the shop with the coins you earn.', 'You'],
+				['Recover', 'Checkpoints save the countdown. After a restart, only confirmed time counts, and you review the gap.', 'Code'],
+				['Ask', 'Write to the assistant in everyday words. A local model works out what you mean, then code finds the task and prepares a card. Up to five changes fit on one card, with one Undo.', 'A model, then code'],
+				['Collect', 'The Inbox holds tasks sent from ChatGPT or Claude and suggestions from email. They stay there until you press Add.', 'You']
 			],
-			// Measured Dec 13 on a local run of the repo (the 2 failing tests need a Chrome browser, which this machine lacks): pytest (1,132 passed, 2 failed only for lack of Chrome, 79 skipped) and vitest (329 passed, 1 skipped);
-			// endpoints from the app's OpenAPI schema; migrations from backend/storage/migrations; reviews from docs/reviews/*.md; milestones from BearPlans_Dated_Roadmap.md.
+			problem: {
+				lead: 'A to-do list shows what is due, but it does not help you start, and the time you really put in is easy to lose. Planning also has to work with no internet and no account. BearPlans is built against four common failures:',
+				points: [
+					['Planning without starting', 'The plan stays on paper. Any task can start a countdown, and each countdown grows a tree for your forest.'],
+					['Focus time that disappears', 'A crash or a restart can erase a running timer. Checkpoints save the countdown, and after a restart only confirmed time counts.'],
+					['Progress that is not real', 'Finishing a timer can look like finishing the work. A timer never completes a task for you, and a task with subtasks is done only when every subtask is.'],
+					['An assistant that guesses', 'A model can pick the wrong task or date. Code checks both, shows a card, and saves nothing until you press Apply.']
+				]
+			},
+			decisions: [
+				'Code builds the assistant’s card and checks it again when you press Apply. If a task changed in the meantime, the old card is refused.',
+				'The key given to ChatGPT and Claude opens two addresses only: read project names, and send a list to the Inbox. It cannot add, change or delete a task.'
+			],
+			tradeoffs: [
+				{
+					title: 'Where the assistant’s model runs',
+					chosen: 'Qwen3 8B on the laptop, through Ollama',
+					rejected: 'A cloud model for understanding requests',
+					// His words (Dec 13), polished; model names from the repo’s docs/LOCAL_ASSISTANT.md.
+					why: 'A cloud model would receive the wording of each chat, and the local one did what was expected in all 43 trial chats. In 19 more chats with unusual wording, it asked or declined in 4 where a card was possible, and it never prepared a wrong card.',
+					cost: 'It was tried on one Mac only, so a slower laptop is unproven.'
+				},
+				{
+					title: 'How ChatGPT and Claude add tasks',
+					chosen: 'A small local connector that talks to the running app',
+					rejected: 'Writing to the database directly, or a hosted cloud connector',
+					why: 'Direct writing skips the app’s checks. A cloud connector needs hosting, a sign-in and syncing.',
+					cost: 'BearPlans must be open.'
+				},
+				{
+					title: 'What to do with time lost in a crash',
+					chosen: 'Count only the time that was saved, and ask about the gap',
+					rejected: 'Guess the missing minutes',
+					why: 'Uncertain time is never credited.',
+					cost: 'Real work done in the gap is not counted either.'
+				}
+			],
+			broke: [
+				{
+					title: 'The assistant took a class time as a task’s start time',
+					found: 'A review found 11 wrong cases. In one, “plan essay Sunday, class is at 5pm” made 5pm the essay’s start time.',
+					fix: 'A time that belongs to something else is no longer used as a start time.',
+					test: 'Ten of the eleven cases now have an automated test.'
+				},
+				{
+					title: 'Undo during a Google sync stopped later syncs',
+					found: 'A review of the ChatGPT and Claude connector, which listed 12 findings.',
+					fix: 'The sync skips removed work, and Undo waits while Google is saving one of the tasks.',
+					test: 'The new tests failed before the fix and pass after it.'
+				},
+				{
+					title: 'Animations jumped the first time a screen opened',
+					found: 'Measured in the Mac app: up to 392 ms of motion was skipped.',
+					fix: 'Each effect holds its first frame until frames arrive on time. The largest skip fell to 25 ms.',
+					test: 'A test covers the wait before each effect starts.'
+				}
+			],
+			// Dec 24: pytest (3,680 passed, 1 failed only as root, 1 skipped) and vitest (664 passed, 1 skipped) on ffe31da; endpoints from the OpenAPI schema; the chat and email trials are the repo’s own records, not rerun.
+			measured: 'Tests run on December 24, 2026. The chat and email trials come from the project’s own December 23 records',
 			numbers: [
-				['1,461 of 1,463', 'automated tests passing'],
-				['1,132', 'backend tests passing'],
-				['329', 'interface tests passing'],
-				['67', 'local API endpoints'],
-				['26', 'versions of the database schema'],
-				['155', 'dated review records'],
-				['10 of 15', 'roadmap milestones built, 2 more in part']
+				['4,344', 'automated tests pass and 2 are skipped. One more fails only when the tests run as administrator, and browser tests are not counted'],
+				['43 of 43', 'trial chats read as expected by the local model, in the project’s December 23 review'],
+				['23 of 24', 'made-up emails read correctly. The first run, on a smaller set, read 11 of 14'],
+
 			],
-			problem: {"lead": "A to-do list shows what is due, but it does not help you start, and the time you really put in is easy to lose. BearPlans is built against three common failures:", "points": [["Planning without starting", "The plan stays on paper. Any task can start a countdown, and each countdown grows a tree for your forest."], ["Focus time that disappears", "A crash or a restart can erase a running timer. Checkpoints save the countdown, and after a restart only confirmed time counts."], ["Progress that is not real", "Finishing a timer can look like finishing the work. A timer never completes a task for you, and a task with subtasks is done only when every subtask is."]]},
-			decisions: ["Everything is stored on your own laptop, and the core works offline without AI or any account, so a lost connection never stops your planning. The day you plan a task is kept apart from its due date, so moving work never changes a real deadline.", "The built-in assistant shows each change as a card, and nothing changes until you press Apply, with Undo after. Coins and trees reward the time you spend, and a pause or a missed day never costs you anything."],
-			// The new interface (his comment, Dec 15: update to "our new app ui/ux"), from the working prototype with sample data.
-			screens: ['newWeek', 'atelierPlan', 'newTrack', 'newForest'],
-			screensNote: 'The new BearPlans interface, from my working prototype with sample data.',
-			concept: ['atelierFeedDay', 'atelierFeedNight', 'atelierProjects'],
-			// His words (Dec 13), polished; model names from the repo's docs/LOCAL_ASSISTANT.md.
+			limits: [
+				'A time range such as “2–4pm” is not saved as a start time, and the assistant does not say so.',
+				'If one email sentence holds two tasks, one can be lost.',
+				'It is a personal app for one person on one Mac. There is no phone app and no shared account.'
+			],
+			screens: ['assistant', 'track', 'inbox', 'planToday'],
+			screensNote: 'The app as it runs today, filled with sample data.',
+			concept: ['streak', 'forest'],
 			why: 'BearPlans is my first personal project. My ambition is for it to run independently on local AI models: Qwen3 4B and 8B, through Ollama.',
-			// His four words (Dec 13) lead; the sentence after them is drafted from the repo (build plan, roadmap, AGENTS.md, docs/reviews) for him to check.
-			role: 'Planning, supervising, testing and refining. I wrote the build plan and the dated roadmap, supervised the AI coding agents (Codex and Claude) that helped build it, tested each step and kept refining it through more than 150 review records.'
+			// His four words (Dec 13) lead; the sentence after them was drafted from the repo and kept at his word.
+			role: 'Planning, supervising, testing and refining. I wrote the build plan and the dated roadmap, supervised the AI coding agents (Codex and Claude) that helped build it, tested each step and kept fixing problems the reviews found.'
 		}
 	},
 	{
 		slug: 'infiniteloop',
-		date: 'Nov 2026',
-		prefix: "Developer Tool",
-		line: "Splits coding work across up to six Grok agents under Claude, and merges nothing without your approval.",
-		when: "Nov 2026",
-		filters: ['agents','personal'],
+		date: 'Nov to Dec 2026',
+		prefix: 'Developer Tool',
+		line: 'Runs a small team of AI coding agents, and refuses finished work that touches files outside an agent’s task.',
+		when: 'Nov to Dec 2026',
+		filters: ['agents', 'personal'],
 		type: 'Personal project',
 		title: 'InfiniteLoop',
-		team: [['Me']],
+		team: [
+			['Me']
+		],
 		question: 'Can one model run a small team of coding agents safely?',
-		summary: 'A desktop workbench where Claude writes a brief and splits the work across up to six Grok workers, each in its own Git worktree. Nothing merges until the checks pass and you approve.',
-		tags: ['Python', 'TypeScript', 'Electron'],
+		summary: 'A desktop workbench where one AI agent plans the work and others write the code. The app itself, not the prompt, checks who may change which files and whether the tests pass. A one-worker review mode merges only the commit you accept.',
+		tags: ['Go', 'TypeScript', 'Python', 'Electron'],
 		note: 'Private repository',
-		plate: 'sketch',
+		plate: 'teamRefusal',
+		plateNote: 'A worker changed a file it does not own, so the app refused its report',
 		skills: ['Building with AI agents', 'Front-end development'],
 		page: {
-			what: 'A desktop workbench for a small coding team made of AI agents. Claude leads, Grok workers write the code, and you stay in charge of what runs and what is kept.',
+			glance: [
+				['The hard part', 'Several AI agents edit one project at once, and each one can say “done” when it is not.'],
+				['The key decision', 'The rules moved out of the prompt and into the app, which refuses work outside an agent’s own files.'],
+				['The proof', 'In the Python runner, 17 of 40 runs were accepted. After the cause was found and fixed, 39 were, and hidden tests still caught a mistake in 4 of them.']
+			],
+			what: 'A desktop app for a small coding team made of AI agents. A lead plans, workers write code, and a reviewer checks it. It is built on the open-source Agent Orchestrator, which provides the session board, the terminals, the separate Git workspaces and the lead, worker and reviewer agents. My project adds the team rules, the checks and the tests around them. A smaller command-line runner in Python applies the same idea from a brief you approve first.',
+			// Third item: who does the step, a model, plain code or a person.
+			howTitle: 'From a brief to an accepted commit',
 			how: [
-				['Brief', 'Claude inspects the project and writes a short brief with one bounded task per worker.'],
-				['Approve', 'You approve the scope and the commands before anything is sent.'],
-				['Work', 'Each Grok worker proposes changes in its own Git worktree, on the files it owns. Up to six run in parallel.'],
-				['Review', 'Claude reviews each diff with the test results and a concrete example. Accepted work stays as a patch for your review.']
+				['Brief', 'The lead agent reads the project and saves a brief: the goal, one concrete example, the tasks, the files each task owns, and the final checks. Two tasks can never own the same file.', 'A model'],
+				['Work', 'Each worker gets one task in its own Git workspace. A task waits until the tasks it depends on are done. You set the worker limit, or pause new workers.', 'Models'],
+				['Gate', 'When a worker reports done, the app compares its changes with the files it owns. One file outside that list and the report is refused, with the reason.', 'Code'],
+				['Decide', 'The final checks run on a fresh copy of the exact commit. In review mode, which uses one worker, you accept that commit or ask for changes. If the target branch has moved, nothing is merged.', 'Code, then you']
 			],
-			// Measured Dec 13: unittest run in a clean venv; limits from multiagent/capacity.py and team.py; eval figures tallied from the committed results in evals/live/results.
+			problem: {
+				lead: 'Running several AI coding agents at once is easy to start and hard to trust. InfiniteLoop is built against three failures:',
+				points: [
+					['An agent changes files it does not own', 'Asking in a prompt is not enough. The app compares each worker’s changes with its assigned files and refuses the report when they do not match.'],
+					['“Done” that is not done', 'A worker’s word does not count as proof. The final checks run again on a fresh copy of the combined work, and a failed check blocks it.'],
+					['The team stops and nobody notices', 'In the first desktop test round, 15 of 80 runs waited on a permission question that no one was there to answer. A written policy now allows known-safe commands, refuses known-unsafe ones with a reason, and logs each decision.']
+				]
+			},
+			decisions: [
+				'The rules live in the app, not in the prompt. A review in November found that the desktop version only asked agents to stay in their files. The file check and the final checks then moved into the app’s background service.',
+				'An agent’s own access key cannot approve work. A worker can only report on itself, a lead can only manage its own project’s workers, and accepting a commit needs the app’s separate key. This stops mistakes, not a hostile program.'
+			],
+			tradeoffs: [
+				{
+					title: 'How many workers to run',
+					chosen: 'A limit you choose, with quick starts of 1 and 3',
+					rejected: 'Always start six workers',
+					why: 'On 16 small tasks, a limit of six workers took a median 1.7 times as long as one. Six passed all 16, and one passed 15.',
+					cost: 'You have to judge the size of the job yourself.'
+				},
+				{
+					title: 'Who answers a permission question',
+					chosen: 'A policy in code that reads the command',
+					rejected: 'The model’s own automatic mode',
+					why: 'Automatic mode sometimes stops to ask a person, and unattended runs waited there.',
+					cost: 'The policy has to understand each command, and the first version was too strict.'
+				},
+				{
+					title: 'Merging into a branch that has moved',
+					chosen: 'Stop, merge nothing, and ask for a new check',
+					rejected: 'Force the push or merge automatically',
+					why: 'Your approval covers one exact commit.',
+					cost: 'You may have to review twice.'
+				}
+			],
+			broke: [
+				{
+					title: 'A guard was off while the scores looked good',
+					found: '11 of 12 runs passed every hidden test, but the new decision log had no entries for the workers. They had started in a mode that never called the guard.',
+					fix: 'Those workers now always start where the guard runs.',
+					test: 'Three tests cover the start mode.'
+				},
+				{
+					title: 'Correct work failed its check',
+					found: '33 of 80 Python runs stopped at a worker’s check. In 32 of them, the check was the whole test suite or a test that loads every file, which can pass only when the other tasks are done.',
+					fix: 'A plan with such a check is now sent back with the reason, and a worker gets one retry with the failing output.',
+					test: 'A test expects the refusal. The same 40 cases were then run again.'
+				},
+				{
+					title: 'The first permission policy was too strict',
+					found: 'It split commands at every semicolon, even inside quotes, so ordinary commands looked unsafe. 12 of 32 runs stopped.',
+					fix: 'A parser that understands quotes replaced the splitting.',
+					test: 'Parser tests cover quotes, loops and redirects. All 12 stopped runs finished in the next round.'
+				}
+			],
+			// Dec 24: counted again from the project’s saved test results.
+			measured: 'Test rounds from the repository’s saved results, counted again on December 24, 2026',
 			numbers: [
-				['24/24', 'automated tests passing'],
-				['6', 'Grok workers in parallel, at most'],
-				['20', 'coding tasks in the eval suite, with 85 hidden tests'],
-				['60 of 80', 'desktop test runs that passed every hidden test'],
-				['39 of 40', 'engine runs accepted in the re-test after fixes'],
-				['98%', 'of hidden tests passed by accepted runs'],
-				['3', 'retries before a rate-limited worker is retired']
+				['39 of 40', 'runs accepted after the fix, up from 17 on the same cases. 35 of the 39 passed every hidden test'],
+				['32 of 32', 'desktop cases finished with nobody watching, up from 17. 20 finished in the second round, and the other 12 after one more fix'],
+				['85', 'hidden tests across 20 small coding tasks, never shown to the agents'],
+				['1.7×', 'as long with a limit of six workers as with one, on 16 small tasks'],
+				['44 of 45', 'Python runner tests passing, 1 skipped because an optional package was not installed']
 			],
-			problem: {"lead": "Running several AI coding agents at once is fast, but they can step on each other’s files and leave changes that no one checked. InfiniteLoop guards against three failures:", "points": [["Agents edit the same files", "Each Grok worker owns an exact set of files and works in its own Git worktree. A change outside its files is refused."], ["Unchecked code lands", "Every change runs the checks you approved, then Claude reviews the combined diff. Nothing reaches your project until you merge it yourself."], ["A worker runs out of quota mid-task", "Each worker has its own budget. When one stops, the manager writes a hand-off note and another worker takes over the task."]]},
-			decisions: ["You approve the brief’s scope and its exact commands before any worker runs, and commands that workers propose are never run, so nothing runs that you did not see. Accepted work stays on its own branch as a patch, so your project changes only when you merge it.", "The desktop app is built on the open-source Agent Orchestrator, and the model calls go through PydanticAI instead of custom code. The repository is private, so there is no public link yet."],
-			screens: []
+			limits: [
+				'An accepted run can still be wrong, as 4 of the 39 above were.',
+				'The file check and the final checks need a saved brief. For a small change the lead may skip the brief, and then the app runs neither.',
+				'Separate Git workspaces are not a security sandbox. Checks run with your own permissions, so untrusted projects need a virtual machine.',
+				'The file check runs when a worker reports done, not at each keystroke.',
+				'The test rounds use small, made-up tasks with one run per case. They do not show how a team does on a large project.',
+				'Automatic model routing has tests but has not been tried live, and the Mac installer is not signed.'
+			],
+			agents: 'AI coding agents helped write this app too: more than 150 commits on the main branch name Claude as co-author. The results on this page come from saved test runs, not from an agent’s own report.',
+			screens: ['teamGate', 'teamRules', 'modelNotice'],
+			screensNote: 'The real InfiniteLoop interface with a made-up project. The test result comes from the app’s own check on a sample repository.'
 		}
 	},
 	{
@@ -400,7 +604,7 @@ export const experience = [
 	{ when: 'Jun 2025 – Jul 2026', title: 'Student Assistant', org: 'Pirate Cove, Orange Coast College' }
 ];
 
-// Fig. 3. The Design section: his BearPlans Atelier prototype in the middle of the page.
+// Fig. 3. The Design section: his BearPlans app in the middle of the page.
 export const design = {
 	lede: 'My style joins Apple-inspired glass with the notebooks of Leonardo da Vinci.',
 	// His line (Dec 15): the word HIG links to Apple's guidelines.
@@ -410,21 +614,21 @@ export const design = {
 		after: ').',
 		href: 'https://developer.apple.com/design/human-interface-guidelines'
 	},
-	// Fig. 3a: his working prototype in a small window; the pictures stand in until it loads.
+	// Fig. 3a: the BearPlans app's own interface on sample data, in a small window; the pictures stand in until it loads.
 	main: {
-		caption: 'Fig. 3a · BearPlans Atelier, a working prototype with sample data',
-		bar: 'BearPlans Atelier · live prototype',
+		caption: 'Fig. 3a · BearPlans, the app’s real interface with sample data and scripted replies',
+		bar: 'BearPlans · live sample',
 		hint: 'Click around, it works',
 		open: 'Open it larger',
 		// The larger window that opens over the page (about 70% of the screen).
-		dialog: 'BearPlans Atelier, a working prototype with sample data',
-		close: 'Close the prototype',
+		dialog: 'BearPlans, the app’s own interface with sample data',
+		close: 'Close BearPlans',
 		day: 'Day',
 		night: 'Night',
 		// Read out by VoiceOver for the Day and Night switch.
-		lookLabel: 'Prototype look',
-		dayAlt: 'BearPlans Atelier concept, Plan Today screen: events and tasks on plain panels, lapis Start buttons, a streak card on the right and sepia sketch lines in the margin',
-		nightAlt: 'BearPlans Atelier concept, Plan Today in dark mode: the same panels in warm gray glass over a dark page, with lighter lapis Start buttons'
+		lookLabel: 'BearPlans look',
+		dayAlt: 'BearPlans, Plan Today with sample data: events and tasks on plain panels, a Start button on the next task and a card that counts the days focused',
+		nightAlt: 'BearPlans, Plan Today in dark mode: the same panels in dark gray, with lighter blue buttons'
 	},
 	link: 'See BearPlans'
 };
@@ -486,7 +690,7 @@ export const resume = {
 	],
 	projects: [
 		// Dec 19: his real projects with numbers (his ask), worded with his evaluate-resume skill and cut to fit one page
-		// (his choice). Every figure comes from the project pages (measured Dec 13); none are rounded up.
+		// (his choice). Figures were measured Dec 13; the project pages were measured again Dec 24, and the PDF waits for his word.
 		{
 			title: 'Nemo: Multi-Agent Space Company',
 			when: '12/2026',

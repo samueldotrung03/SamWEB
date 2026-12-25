@@ -1,13 +1,14 @@
 <script>
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { projects } from '$lib/content.js';
 	import { shots } from '$lib/shots.js';
 	import PhoneShot from '$lib/components/PhoneShot.svelte';
 	import { photos } from '$lib/photos.js';
 	import { initMotion } from '$lib/motion.js';
 	import { initSwipe } from '$lib/swipe.js';
+	import { initZoom } from '$lib/zoom.js';
 	import { initBackTarget } from '$lib/filters.js';
 	import Nav from '$lib/components/Nav.svelte';
 	import Plate from '$lib/components/Plate.svelte';
@@ -19,17 +20,23 @@
 	const p = $derived(projects[i]);
 	const next = $derived(projects[(i + 1) % projects.length]);
 	const prev = $derived(projects[(i - 1 + projects.length) % projects.length]);
-	// Eric's frame: Type, Team, Duration, Tools, Link.
-	const team = $derived(p.filters.includes('team'));
 
 	let swipe = null;
 	let stopMotion = null;
+	let stopZoom = null;
 	onMount(() => {
 		swipe = initSwipe();
+		stopZoom = initZoom();
 		return () => {
 			stopMotion?.();
+			stopZoom?.();
 			swipe?.destroy();
 		};
+	});
+	// Next project and Back keep this page, so an enlarged picture must not stay over the new one.
+	beforeNavigate(() => {
+		const zoomed = document.querySelector('[data-zoom-dialog]');
+		if (zoomed?.open) zoomed.close();
 	});
 	// Runs on arrival, and again when Next project moves to another project: that keeps this
 	// page but draws new sections, so the motion code starts over and watches them too.
@@ -41,7 +48,7 @@
 		stopMotion = initMotion();
 	});
 
-	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});document.addEventListener('DOMContentLoaded', ${initBackTarget.toString()});<\/script>`;
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});document.addEventListener('DOMContentLoaded', ${initSwipe.toString()});document.addEventListener('DOMContentLoaded', ${initBackTarget.toString()});document.addEventListener('DOMContentLoaded', ${initZoom.toString()});<\/script>`;
 </script>
 
 <svelte:head>
@@ -60,6 +67,13 @@
 		<h1>{p.title}</h1>
 		{#if p.badge}<p class="badge"><span class="star" aria-hidden="true">✦</span>{p.badge}</p>{/if}
 		<p class="lede">{p.line}</p>
+		{#if p.page.glance}
+			<dl class="glance">
+				{#each p.page.glance as [name, text]}
+					<div><dt>{name}</dt><dd>{text}</dd></div>
+				{/each}
+			</dl>
+		{/if}
 		<dl class="meta">
 			<div><dt class="eyebrow">Type</dt><dd>{p.type}</dd></div>
 			<div><dt class="eyebrow">Team</dt><dd>{#each p.team as [name, href], n}{#if n}{n === p.team.length - 1 ? ' and ' : ', '}{/if}{#if href}<a {href} target="_blank" rel="noopener noreferrer">{name}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{name}{/if}{/each}</dd></div>
@@ -82,6 +96,7 @@
 
 	<div class="wrap hero-plate">
 		<Plate project={p} big />
+		{#if p.plateNote}<p class="plate-note">{p.plateNote}</p>{/if}
 	</div>
 
 	<div class="wrap body">
@@ -103,10 +118,10 @@
 		</section>
 
 		<section class="row" data-reveal>
-			<h2 class="fig" id="how">How it works</h2>
+			<h2 class="fig" id="how">{p.page.howTitle ?? 'How it works'}</h2>
 			<ol class="steps">
-				{#each p.page.how as [name, text], n}
-					<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}</span><span>{text}</span></li>
+				{#each p.page.how as [name, text, who], n}
+					<li data-reveal style="--d: {n * 70}ms"><span class="step">{name}{#if who}<span class="who" class:code={/code/i.test(who)}>{who}</span>{/if}</span><span>{text}</span></li>
 				{/each}
 			</ol>
 		</section>
@@ -126,11 +141,63 @@
 			</section>
 		{/if}
 
+		{#if p.page.broke}
+			<section class="row" data-reveal>
+				<h2 class="fig" id="broke">What broke</h2>
+				<ul class="cases">
+					{#each p.page.broke as t}
+						<li>
+							<h3>{t.title}</h3>
+							<dl>
+								<div><dt>Found</dt><dd>{t.found}</dd></div>
+								<div><dt>Fix</dt><dd>{t.fix}</dd></div>
+								<div><dt>Test</dt><dd>{t.test}</dd></div>
+							</dl>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
+		{#if p.page.screens.length}
+			<section class="gallery-wrap" aria-labelledby="screens-title">
+				<h2 class="fig" id="screens-title" data-reveal>Screens</h2>
+				{#if p.page.screensNote}<p class="text concept-note" data-reveal>{p.page.screensNote}</p>{/if}
+				<ul class="gallery" class:even={p.page.screens.length % 2 === 0}>
+					{#each p.page.screens as k, n}
+						{@const s = shots[k]}
+						<li data-reveal="scale" style="--d: {n * 80}ms">
+							<figure>
+								<a class="shot" href={s.src} data-zoom><span class="sr-only">Enlarge: </span><picture class:adapts={s.dark}><PhoneShot phone={s.phone} dark={s.phoneDark} />{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></a>
+								<figcaption>{s.caption}</figcaption>
+							</figure>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
+		{#if p.page.tradeoffs}
+			<section class="row" data-reveal>
+				<h2 class="fig" id="tradeoffs">Trade-offs</h2>
+				<ul class="cases">
+					{#each p.page.tradeoffs as t}
+						<li>
+							<h3>{t.title}</h3>
+							<dl>
+								<div><dt>Chosen</dt><dd class="strong">{t.chosen}</dd></div>
+								<div><dt>Rejected</dt><dd>{t.rejected}</dd></div>
+								<div><dt>Why</dt><dd>{t.why}</dd></div>
+								<div><dt>Cost</dt><dd>{t.cost}</dd></div>
+							</dl>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<section class="row" data-reveal>
-			<h2 class="fig" id="decisions">Design decisions</h2>
+			<h2 class="fig" id="decisions">{p.page.tradeoffs ? 'Also decided' : 'Design decisions'}</h2>
 			<div class="text prose">
 				{#each p.page.decisions as para}<p>{para}</p>{/each}
 			</div>
@@ -139,37 +206,47 @@
 		{#if p.page.numbers}
 			<section class="row" data-reveal>
 				<h2 class="fig">By the numbers</h2>
+				<div>
 				<dl class="numbers">
 					{#each p.page.numbers as [n, l], k}
 						<div data-reveal style="--d: {k * 60}ms"><dt>{n}</dt><dd>{l}</dd></div>
 					{/each}
 				</dl>
+				{#if p.page.measured}<p class="measured">{p.page.measured}</p>{/if}
+				</div>
 			</section>
 		{/if}
 
-		<section class="row" data-reveal>
-			<h2 class="fig">Why it matters to me</h2>
-			{#if p.page.why}
-				<p class="text">{p.page.why}</p>
-			{:else}
-			<p class="text placeholder">
-				<span class="ph">For Samuel to write</span>
-				In your own words: why you built {p.title}, who it is for and what it means to you.
-			</p>
-			{/if}
-		</section>
+		{#if p.page.limits}
+			<section class="row" data-reveal>
+				<h2 class="fig" id="limits">Limits</h2>
+				<ul class="limits">
+					{#each p.page.limits as l}<li>{l}</li>{/each}
+				</ul>
+			</section>
+		{/if}
 
-		<section class="row" data-reveal>
-			<h2 class="fig">My role</h2>
-			{#if p.page.role}
+		<!-- These two are Samuel's to write; a page shows them once he has. -->
+		{#if p.page.why}
+			<section class="row" data-reveal>
+				<h2 class="fig">Why it matters to me</h2>
+				<p class="text">{p.page.why}</p>
+			</section>
+		{/if}
+
+		{#if p.page.role}
+			<section class="row" data-reveal>
+				<h2 class="fig">My role</h2>
 				<p class="text">{p.page.role}</p>
-			{:else}
-			<p class="text placeholder">
-				<span class="ph">For Samuel to write</span>
-				{#if team}What you did on the team, and who you built {p.title} with.{:else}What you designed and built yourself, and what you would do next.{/if}
-			</p>
-			{/if}
-		</section>
+			</section>
+		{/if}
+
+		{#if p.page.agents}
+			<section class="row" data-reveal>
+				<h2 class="fig">AI agents in the work</h2>
+				<p class="text">{p.page.agents}</p>
+			</section>
+		{/if}
 
 		{#if p.page.photos}
 			<section class="gallery-wrap" aria-labelledby="photos-title">
@@ -193,34 +270,15 @@
 			</section>
 		{/if}
 
-		{#if p.page.screens.length}
-			<section class="gallery-wrap" aria-labelledby="screens-title">
-				<h2 class="fig" id="screens-title" data-reveal>Screens</h2>
-				{#if p.page.screensNote}<p class="text concept-note" data-reveal>{p.page.screensNote}</p>{/if}
-				<ul class="gallery" class:even={p.page.screens.length % 2 === 0}>
-					{#each p.page.screens as k, n}
-						{@const s = shots[k]}
-						<li data-reveal="scale" style="--d: {n * 80}ms">
-							<figure>
-								<div class="shot"><picture class:adapts={s.dark}><PhoneShot phone={s.phone} dark={s.phoneDark} />{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
-								<figcaption>{s.caption}</figcaption>
-							</figure>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-
 		{#if p.page.concept}
 			<section class="gallery-wrap" aria-labelledby="concept-title">
 				<h2 class="fig" id="concept-title" data-reveal>More screens</h2>
-				<p class="text concept-note" data-reveal>More of the new interface, from the same working prototype with sample data.</p>
-				<ul class="gallery concept">
+				<ul class="gallery even">
 					{#each p.page.concept as k, n}
 						{@const s = shots[k]}
 						<li data-reveal="scale" style="--d: {n * 80}ms">
 							<figure>
-								<div class="shot"><picture><PhoneShot phone={s.phone} /><img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></div>
+								<a class="shot" href={s.src} data-zoom><span class="sr-only">Enlarge: </span><picture class:adapts={s.dark}><PhoneShot phone={s.phone} dark={s.phoneDark} />{#if s.dark}<source media="(prefers-color-scheme: dark)" srcset={s.dark} />{/if}<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" /></picture></a>
 								<figcaption>{s.caption}</figcaption>
 							</figure>
 						</li>
@@ -241,11 +299,19 @@
 		</nav>
 	</div>
 </main>
+<dialog class="zoom" data-zoom-dialog aria-label="Enlarged picture">
+	<button class="zoom-close" type="button" data-zoom-close aria-label="Close the picture">
+		<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8" /></svg>
+	</button>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (it scrolls sideways on phones, so the keyboard must reach it) -->
+	<div class="zoom-view" data-zoom-view role="group" aria-label="Picture" tabindex="0"></div>
+</dialog>
 <Close />
 </div>
 
 <style>
 	.project {
+		overflow-wrap: break-word;
 		padding-bottom: 96px;
 	}
 	.intro {
@@ -258,6 +324,7 @@
 	}
 	.back {
 		display: inline-flex;
+		gap: 0.3em;
 		align-items: center;
 		min-height: 44px;
 		font-size: 0.875rem;
@@ -357,6 +424,7 @@
 	}
 	.body {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 56px;
 	}
 	.row {
@@ -386,6 +454,7 @@
 	}
 	.numbers div {
 		display: grid;
+		align-content: start;
 		gap: 2px;
 		padding-top: 12px;
 		border-top: 1px solid var(--border);
@@ -426,21 +495,89 @@
 		font-size: 0.75rem;
 		color: var(--lapis);
 	}
-	/* Clearly unfinished: these are his to write. */
-	.placeholder {
-		color: var(--ink-muted);
-		border: 1.5px dashed var(--sepia-soft);
-		border-radius: 16px;
-		padding: 16px 20px;
+	/* The hard part, the key decision and the proof, for a reader with thirty seconds. */
+	.glance {
 		display: grid;
-		gap: 4px;
-		font-size: 1.0625rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px 32px;
+		margin: 20px 0 0;
+		padding: 24px 28px;
+		border: 1px solid var(--border);
+		border-radius: var(--r-card);
+		background: var(--surface);
 	}
-	.ph {
+	.glance div {
+		display: grid;
+		gap: 6px;
+		align-content: start;
+	}
+	.glance dt {
 		font-family: var(--hand);
 		font-style: italic;
+		font-size: 1.125rem;
 		color: var(--sepia);
-		font-size: 1rem;
+	}
+	.glance dd {
+		margin: 0;
+		font-size: 1.0625rem;
+		line-height: 1.5;
+	}
+	/* Trade-offs and failures: a title, then short labeled lines. */
+	.cases {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 32px;
+		max-width: 44em;
+	}
+	.cases li {
+		border-top: 1px solid var(--border);
+		padding-top: 16px;
+	}
+	.cases h3 {
+		margin: 0 0 10px;
+		font-size: 1.1875rem;
+		line-height: 1.35;
+		font-weight: 600;
+	}
+	.cases dl {
+		margin: 0;
+		display: grid;
+		gap: 8px;
+	}
+	.cases dl div {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: 16px;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+	}
+	.cases dt {
+		color: var(--ink-muted);
+	}
+	.cases dd {
+		margin: 0;
+	}
+	.cases .strong {
+		font-weight: 500;
+	}
+	.limits {
+		margin: 0;
+		padding: 0 0 0 1.1em;
+		display: grid;
+		gap: 10px;
+		max-width: 44em;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+	}
+	.limits li::marker {
+		color: var(--sepia);
+	}
+	.measured {
+		margin: 20px 0 0;
+		font-size: 0.9375rem;
+		color: var(--ink-muted);
 	}
 	.steps {
 		list-style: none;
@@ -452,7 +589,7 @@
 	}
 	.steps li {
 		display: grid;
-		grid-template-columns: 120px minmax(0, 1fr);
+		grid-template-columns: 144px minmax(0, 1fr);
 		gap: 16px;
 		padding: 14px 0;
 		border-top: 1px solid var(--border);
@@ -461,6 +598,17 @@
 	}
 	.step {
 		font-weight: 600;
+	}
+	/* Who does the step. Lapis marks the places where plain code decides. */
+	.who {
+		display: block;
+		margin-top: 2px;
+		font-size: 0.875rem;
+		font-weight: 400;
+		color: var(--ink-muted);
+	}
+	.who.code {
+		color: var(--lapis);
 	}
 	/* The problem: each failure reads as its name, then what goes wrong and what guards against it. */
 	.fails li {
@@ -487,10 +635,6 @@
 	.gallery li:first-child {
 		grid-column: 1 / -1;
 	}
-	/* The concept screens are 800 px wide, so they never stretch past that. */
-	.gallery.concept {
-		max-width: 820px;
-	}
 	.concept-note {
 		max-width: 640px;
 	}
@@ -510,6 +654,68 @@
 		background: var(--surface);
 		box-shadow: 0 24px 60px -36px rgba(61, 45, 28, 0.4);
 	}
+	a.shot {
+		display: block;
+		cursor: zoom-in;
+	}
+	a.shot:focus-visible {
+		outline: 2px solid var(--lapis);
+		outline-offset: 3px;
+	}
+	.plate-note {
+		margin: 12px 0 0;
+		font-size: 0.875rem;
+		color: var(--ink-muted);
+	}
+	.zoom {
+		width: min(94vw, 1440px);
+		max-width: none;
+		max-height: 92dvh;
+		margin: auto;
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		overflow: hidden;
+		background: var(--surface);
+	}
+	:global(html.zoom-open) {
+		overflow: hidden;
+	}
+	.zoom::backdrop {
+		background: rgba(29, 27, 24, 0.5);
+	}
+	.zoom-view {
+		overflow: auto;
+		max-height: 92dvh;
+	}
+	.zoom-view:focus-visible {
+		outline: 2px solid var(--lapis);
+		outline-offset: -2px;
+	}
+	.zoom-view :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.zoom-close {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		background: var(--surface);
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.zoom-close:focus-visible {
+		outline: 2px solid var(--lapis);
+		outline-offset: 2px;
+	}
 	.shot picture {
 		display: block;
 	}
@@ -524,6 +730,8 @@
 	}
 	.next {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: anywhere;
 		gap: 6px;
 		padding: 28px 32px;
 		border: 1px solid var(--border);
@@ -561,6 +769,7 @@
 	}
 	.pager a {
 		display: inline-flex;
+		gap: 0.3em;
 		align-items: center;
 		min-height: 44px;
 		width: fit-content;
@@ -595,22 +804,43 @@
 			gap: 40px;
 		}
 		.row {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 10px;
 		}
 		.text {
 			font-size: 1.0625rem;
 		}
 		.steps li {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 2px;
 			font-size: 1rem;
 		}
 		.gallery {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+		}
+		/* Wider than a phone, so the words in the picture can be read. */
+		.zoom-view :global(img) {
+			width: max(100%, 900px);
+			max-width: none;
+		}
+		.glance {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 20px;
+		}
+		.cases dl div {
+			grid-template-columns: 76px minmax(0, 1fr);
+			gap: 12px;
+			font-size: 1rem;
 		}
 		.next {
 			padding: 22px 20px;
+		}
+		/* Wraps when the text is large, so the page never scrolls sideways. */
+		.pager {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			gap: 4px 16px;
 		}
 	}
 </style>
