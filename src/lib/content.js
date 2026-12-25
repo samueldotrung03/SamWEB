@@ -690,7 +690,7 @@ export const resume = {
 	],
 	projects: [
 		// Dec 19: his real projects with numbers (his ask), worded with his evaluate-resume skill and cut to fit one page
-		// (his choice). Figures were measured Dec 13; the project pages were measured again Dec 24, and the PDF waits for his word.
+		// (his choice). Figures were checked again Dec 25 and match the project pages.
 		{
 			title: 'Nemo: Multi-Agent Space Company',
 			when: '12/2026',
@@ -708,17 +708,17 @@ export const resume = {
 			link: 'https://github.com/samueldotrung03/BearRok',
 			points: [
 				'Built the AI system for a team app of student opportunities: guardrails, security, and a set scope and prompt per agent.',
-				'Wrote Python functions that hold each agent to a precise job to save tokens; built the landing page that drives downloads.',
-				'The team’s code drops closed or past-deadline postings, and 917 of 919 automated tests pass.'
+				'Wrote TypeScript functions that hold each agent to a precise job to save tokens; built the landing page.',
+				'The team’s code drops closed or past-deadline postings, and 950 of 952 automated tests pass.'
 			]
 		},
 		{
 			title: 'InfiniteLoop: Multi-Agent Coding Workbench',
-			when: '11/2026',
+			when: '11/2026 – 12/2026',
 			org: 'Personal Project | Private repository',
 			points: [
-				'Stopped parallel AI agents from overwriting code: up to 6 Grok agents own set files, and Claude reviews every diff.',
-				'Ran 7 test rounds on 20 coding tasks with hidden tests, refining the loop from 35 of 80 runs accepted to 39 of 40.',
+				'Stopped parallel AI agents from overwriting code: each agent owns set files, and the app refuses work outside them.',
+				'Ran 7 test rounds on 20 coding tasks with hidden tests; after a fix, the Python runner went from 17 to 39 of 40 runs accepted.',
 				'Before release, landed 39 bug fixes and 14 test commits; all 4 CI checks (secrets, Python, Go, macOS) pass.'
 			]
 		},
@@ -743,7 +743,7 @@ export const resume = {
 		'Data Analyst Associate (DataCamp, 2025)'
 	],
 	skills: [
-		['Programming', 'Python, SQL'],
+		['Programming', 'Python, SQL, TypeScript'],
 		['Tools & Platforms', 'Git, Power BI, Notion, Canva, Vercel'],
 		['AI/LLM', 'Claude Code, Claude API, Gemini API'],
 		['Business', 'Microsoft Office, Google Workspace, Stakeholder communication, documentation']
