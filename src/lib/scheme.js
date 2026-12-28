@@ -1,12 +1,12 @@
-// When the visitor changes the light or dark setting while a page is open, the colors change
+// When the look changes while a page is open (the device's light or dark setting, or the
+// "Dark Version" switch in the top bar), the colors change
 // at once, but the pictures drawn for the other look (a <picture> with a dark source) take a
 // moment to arrive. A small note at the bottom says what is happening and how far along it is,
 // then turns into a check mark. The opening scene has its own note (src/lib/opener.js).
 // Kept free of imports and outside names: the single-file preview inlines it with toString().
 export function initSchemeNote() {
 	var box = document.querySelector('[data-scheme-note]');
-	if (!box || !window.matchMedia) return;
-	var mq = window.matchMedia('(prefers-color-scheme: dark)');
+	if (!box) return;
 	var text = box.querySelector('[data-scheme-text]');
 	var bar = box.querySelector('[data-scheme-bar]');
 	var turn = 0;
@@ -33,7 +33,7 @@ export function initSchemeNote() {
 	function changing() {
 		var h = window.innerHeight;
 		return Array.prototype.filter.call(document.querySelectorAll('picture'), function (p) {
-			if (!p.querySelector('source[media*="prefers-color-scheme"]')) return false;
+			if (!p.querySelector('source[data-scheme-media], source[media*="prefers-color-scheme"]')) return false;
 			var img = p.querySelector('img');
 			if (!img || img.loading === 'lazy' && !img.complete) return false;
 			var r = img.getBoundingClientRect();
@@ -43,10 +43,12 @@ export function initSchemeNote() {
 		});
 	}
 	function onChange(e) {
+		// A press on the "Dark Version" switch: the switch itself already says On or Off.
+		if (e.detail && e.detail.source === 'switch') return;
 		// The opening scene is up: it says so itself.
 		var op = document.querySelector('[data-opener]');
 		if (op && !op.hidden && getComputedStyle(op).display !== 'none') return;
-		var dark = e.matches;
+		var dark = !!(e.detail && e.detail.dark);
 		var my = ++turn;
 		var words = box.getAttribute(dark ? 'data-to-dark' : 'data-to-light');
 		var imgs = changing();
@@ -92,9 +94,9 @@ export function initSchemeNote() {
 			setTimeout(hit, 4000);
 		});
 	}
-	if (mq.addEventListener) mq.addEventListener('change', onChange);
-	else if (mq.addListener) mq.addListener(onChange);
+	// src/app.html sends 'themechange' for both the device setting and the switch.
+	window.addEventListener('themechange', onChange);
 	return function () {
-		if (mq.removeEventListener) mq.removeEventListener('change', onChange);
+		window.removeEventListener('themechange', onChange);
 	};
 }

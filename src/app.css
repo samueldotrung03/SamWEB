@@ -943,10 +943,22 @@ html.pond-open .scroll-edge {
 		backdrop-filter: none;
 	}
 }
-/* Phones: the bar has two rows, so the top edge reaches a little further down. */
-@media (max-width: 640px) {
+/* Phones and small tablets: the bar has two rows (three on the narrowest phones, with the
+   Dark Version switch), so the top edge and the space kept above a section reach further down. */
+@media (max-width: 900px) {
 	.scroll-edge-top {
 		height: 128px;
+	}
+	html {
+		scroll-padding-top: 128px;
+	}
+}
+@media (max-width: 370px) {
+	.scroll-edge-top {
+		height: 176px;
+	}
+	html {
+		scroll-padding-top: 176px;
 	}
 }
 @media print {
@@ -965,7 +977,8 @@ html:not(.js) .word.mirrored {
 }
 
 
-/* ---- Night version: follows the visitor's light or dark setting (no switch of its own). ----
+/* ---- Night version: follows the visitor's light or dark setting, or the Dark Version switch
+   in the top bar (src/theme-attr.js copies these blocks under html[data-theme="dark"]). ----
    Apple HIG, Dark Mode: dimmer backgrounds (never pure black), brighter foregrounds,
    a brighter elevated color for anything that sits above the page, and 7:1 for small text.
    Same lapis and sepia families, adapted, not inverted.

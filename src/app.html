@@ -12,6 +12,119 @@
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<link rel="manifest" href="%sveltekit.assets%/site.webmanifest" />
 		<script>
+			// Day or night. With no choice made, the site follows the device's light or dark setting.
+			// The "Dark Version" switch in the top bar sets data-theme on <html> and keeps the choice
+			// for every page and later visits; the CSS reads it (vite.config.js, themeAttr). Pictures
+			// with a dark version and the browser bar color use media queries the attribute can't
+			// reach, so their media is rewritten to match while a choice is set.
+			(function (d, w) {
+				var KEY = 'theme';
+				var mq = w.matchMedia ? w.matchMedia('(prefers-color-scheme: dark)') : null;
+				var HAS = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/;
+				var ALL = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g;
+				var SEL = 'source[media],meta[media],source[data-scheme-media],meta[data-scheme-media]';
+				var watch = null;
+				function saved() {
+					try {
+						var v = localStorage.getItem(KEY);
+						return v === 'dark' || v === 'light' ? v : null;
+					} catch (e) {
+						return null;
+					}
+				}
+				function deviceDark() {
+					return !!(mq && mq.matches);
+				}
+				function isDark() {
+					var t = d.getAttribute('data-theme');
+					return t ? t === 'dark' : deviceDark();
+				}
+				function fix(el, t) {
+					var orig = el.getAttribute('data-scheme-media');
+					if (orig === null) {
+						orig = el.getAttribute('media');
+						if (!orig || !HAS.test(orig)) return;
+						el.setAttribute('data-scheme-media', orig);
+					}
+					var m = t
+						? orig.replace(ALL, function (_, s) {
+								return s === t ? '(min-width: 0px)' : '(max-width: 0px)';
+							})
+						: orig;
+					if (el.getAttribute('media') !== m) el.setAttribute('media', m);
+				}
+				function fixIn(node, t) {
+					if (node.nodeType !== 1) return;
+					if (node.matches(SEL)) fix(node, t);
+					if (node.firstElementChild) Array.prototype.forEach.call(node.querySelectorAll(SEL), function (el) { fix(el, t); });
+				}
+				function apply(t) {
+					if (t) d.setAttribute('data-theme', t);
+					else d.removeAttribute('data-theme');
+					fixIn(d, t);
+					// New pages and pictures added later get the same treatment while a choice is set.
+					if (t && !watch && w.MutationObserver) {
+						watch = new MutationObserver(function (list) {
+							var now = d.getAttribute('data-theme');
+							for (var i = 0; i < list.length; i++) for (var j = 0; j < list[i].addedNodes.length; j++) fixIn(list[i].addedNodes[j], now);
+						});
+						watch.observe(d, { childList: true, subtree: true });
+					} else if (!t && watch) {
+						watch.disconnect();
+						watch = null;
+					}
+				}
+				// Every "Dark Version" switch on the page says whether the night version is showing.
+				function mark() {
+					var on = String(isDark());
+					Array.prototype.forEach.call(d.querySelectorAll('[data-theme-switch]'), function (b) {
+						if (b.getAttribute('aria-checked') !== on) b.setAttribute('aria-checked', on);
+					});
+				}
+				function tell(source) {
+					mark();
+					try {
+						w.dispatchEvent(new CustomEvent('themechange', { detail: { dark: isDark(), source: source || 'device' } }));
+					} catch (e) {}
+				}
+				function set(t, source) {
+					t = t === 'dark' || t === 'light' ? t : null;
+					try {
+						if (t) localStorage.setItem(KEY, t);
+						else localStorage.removeItem(KEY);
+					} catch (e) {}
+					if (t === d.getAttribute('data-theme') || (!t && !d.hasAttribute('data-theme'))) return;
+					var was = isDark();
+					apply(t);
+					if (isDark() !== was) tell(source);
+				}
+				// A press shows the other look. Landing back on the device's own look forgets the choice.
+				function toggle() {
+					var want = isDark() ? 'light' : 'dark';
+					set(want === (deviceDark() ? 'dark' : 'light') ? null : want, 'switch');
+				}
+				w.__theme = { isDark: isDark, set: set, toggle: toggle };
+				apply(saved());
+				// Presses are handled here, not in the page's code, so the switch also works in the
+				// plain-HTML preview, and before the page's code has loaded.
+				d.addEventListener('click', function (e) {
+					var b = e.target && e.target.closest && e.target.closest('[data-theme-switch]');
+					if (b) toggle();
+				});
+				document.addEventListener('DOMContentLoaded', mark);
+				w.addEventListener('load', mark);
+				if (mq) {
+					var onDevice = function () {
+						if (!d.hasAttribute('data-theme')) tell();
+					};
+					if (mq.addEventListener) mq.addEventListener('change', onDevice);
+					else if (mq.addListener) mq.addListener(onDevice);
+				}
+				// A choice made in another tab of the site.
+				w.addEventListener('storage', function (e) {
+					if (e.key === KEY || e.key === null) set(saved(), 'tab');
+				});
+			})(document.documentElement, window);
 			(function (d) {
 				d.classList.add('js');
 				// Coming back to a section (a link with #), or a second visit to the home page

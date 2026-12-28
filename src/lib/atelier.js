@@ -15,8 +15,12 @@ export function initAtelier() {
 	var body = win.querySelector('.win-body');
 	var night = document.getElementById('look-night');
 	var day = document.getElementById('look-day');
-	// At night the sample opens in its own night look too; the switch still changes it.
-	if (night && day && day.checked && window.matchMedia('(prefers-color-scheme: dark)').matches) night.checked = true;
+	// At night (the device setting or the "Dark Version" switch) the sample opens in its own
+	// night look too, and follows when the look changes; its own Day/Night switch still changes it.
+	var siteDark = function () {
+		return window.__theme ? window.__theme.isDark() : window.matchMedia('(prefers-color-scheme: dark)').matches;
+	};
+	if (night && day && day.checked && siteDark()) night.checked = true;
 	var src = win.getAttribute('data-src');
 	var W = 960;
 	var H = 600;
@@ -138,6 +142,14 @@ export function initAtelier() {
 	}
 	if (day) day.addEventListener('change', both);
 	if (night) night.addEventListener('change', both);
+	var onTheme = function (e) {
+		if (!night || !day) return;
+		var dark = !!(e.detail && e.detail.dark);
+		if (night.checked === dark) return;
+		(dark ? night : day).checked = true;
+		both();
+	};
+	window.addEventListener('themechange', onTheme);
 	window.addEventListener('resize', fit);
 
 	if ('IntersectionObserver' in window) {
@@ -158,6 +170,7 @@ export function initAtelier() {
 	// Leaving the home page: stop listening for this page's window.
 	return function () {
 		window.removeEventListener('resize', fit);
+		window.removeEventListener('themechange', onTheme);
 		// Leaving with the larger window open (the Back button) must not keep the next page locked.
 		document.documentElement.classList.remove('atelier-open');
 		if (onMessage) window.removeEventListener('message', onMessage);

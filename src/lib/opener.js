@@ -109,11 +109,11 @@ export function initOpener() {
 		fish.setAttribute('data-fish', pick.id);
 		fish.style.transformOrigin = MOUTH[0] * 100 + '% ' + MOUTH[1] * 100 + '%';
 	}
-	// ---- Day or night: the scene follows the light or dark setting, and changes with it. ----
+	// ---- Day or night: the scene follows the look (the device setting, or the "Dark Version"
+	// switch, see src/app.html), and changes with it. ----
 	// The photo is picked by the browser (a <picture> in Opener.svelte); the man, the grass,
 	// the fish and the words are set here.
-	var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-	var night = darkMq.matches;
+	var night = window.__theme ? window.__theme.isDark() : window.matchMedia('(prefers-color-scheme: dark)').matches;
 	var lit = root.querySelectorAll('[data-night-href]');
 	var fig = root.querySelector('.op-fig');
 	function fishSrc(n, two) {
@@ -617,10 +617,9 @@ export function initOpener() {
 		});
 	}
 	function onScheme(e) {
-		switchLook(e.matches);
+		switchLook(!!(e.detail && e.detail.dark));
 	}
-	if (darkMq.addEventListener) darkMq.addEventListener('change', onScheme);
-	else if (darkMq.addListener) darkMq.addListener(onScheme);
+	window.addEventListener('themechange', onScheme);
 
 	// The picture shifts a few pixels with a mouse, near things more than far ones.
 	function onPoint(e) {
@@ -900,8 +899,7 @@ export function initOpener() {
 		window.removeEventListener('resize', onResize);
 		window.removeEventListener('resize', onResizeCaught);
 		document.removeEventListener('keydown', onSpace);
-		if (darkMq.removeEventListener) darkMq.removeEventListener('change', onScheme);
-		else if (darkMq.removeListener) darkMq.removeListener(onScheme);
+		window.removeEventListener('themechange', onScheme);
 	};
 }
 
