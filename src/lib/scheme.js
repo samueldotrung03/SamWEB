@@ -43,7 +43,7 @@ export function initSchemeNote() {
 		});
 	}
 	function onChange(e) {
-		// A press on the "Dark Version" switch: the switch itself already says On or Off.
+		// A press on the "Dark Version" slider: the slider itself already shows which way it went.
 		if (e.detail && e.detail.source === 'switch') return;
 		// The opening scene is up: it says so itself.
 		var op = document.querySelector('[data-opener]');

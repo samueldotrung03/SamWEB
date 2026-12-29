@@ -13,7 +13,7 @@
 		<link rel="manifest" href="%sveltekit.assets%/site.webmanifest" />
 		<script>
 			// Day or night. With no choice made, the site follows the device's light or dark setting.
-			// The "Dark Version" switch under the photo on the first page sets data-theme on <html> and keeps the choice
+			// The "Dark Version" slider under the photo on the first page sets data-theme on <html> and keeps the choice
 			// for every page and later visits; the CSS reads it (vite.config.js, themeAttr). Pictures
 			// with a dark version and the browser bar color use media queries the attribute can't
 			// reach, so their media is rewritten to match while a choice is set.
@@ -105,7 +105,8 @@
 				}
 				w.__theme = { isDark: isDark, set: set, toggle: toggle };
 				apply(saved());
-				// Presses are handled here, not in the page's code, so the switch also works in the
+				// Key presses are handled here (src/lib/slide.js handles the drag and keeps a pointer's click
+				// from reaching this), not in the page's code, so the slider also works in the
 				// plain-HTML preview, and before the page's code has loaded. The brush (src/lib/paint.js)
 				// plays when it is there; otherwise the look simply changes.
 				d.addEventListener('click', function (e) {

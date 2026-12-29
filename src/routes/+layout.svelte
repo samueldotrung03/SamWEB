@@ -11,6 +11,7 @@
 	import { scheme } from '$lib/content.js';
 	import { initSchemeNote } from '$lib/scheme.js';
 	import { initPaint } from '$lib/paint.js';
+	import { initSlide } from '$lib/slide.js';
 	let { children } = $props();
 
 	const isProject = (url) => !!url && /\/projects\/[^/]+\/?$/.test(url.pathname);
@@ -18,7 +19,7 @@
 	// Safari's own swipe-back already animates the page; don't animate it a second time.
 	let uaSwiped = false;
 	// Used only by the single-file preview, which ships without the Svelte runtime.
-	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initSchemeNote.toString()});document.addEventListener('DOMContentLoaded', ${initPaint.toString()});<\/script>`;
+	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initSchemeNote.toString()});document.addEventListener('DOMContentLoaded', ${initPaint.toString()});document.addEventListener('DOMContentLoaded', ${initSlide.toString()});<\/script>`;
 	onMount(() => {
 		// The site's code is running: app.html's load-failure fallback stands down.
 		window.__siteUp = true;
@@ -30,14 +31,19 @@
 		window.addEventListener('popstate', onPop, true);
 		const stopNote = initSchemeNote();
 		initPaint();
+		initSlide();
 		return () => {
 			window.removeEventListener('popstate', onPop, true);
 			if (stopNote) stopNote();
 		};
 	});
 
-	// A visit that starts on another page reaches the home page's switch later: get its brush ready then.
-	afterNavigate(() => window.__paint?.watch?.());
+	// A visit that starts on another page reaches the home page's slider later: get its brush
+	// ready then, and let its light run while it is on screen.
+	afterNavigate(() => {
+		window.__paint?.watch?.();
+		window.__slide?.watch?.();
+	});
 
 	// How many project pages deep we are since the home page (null when unknown, such as
 	// when a project page was opened directly). The back link uses it to step back home.

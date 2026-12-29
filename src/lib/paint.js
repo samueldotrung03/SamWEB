@@ -287,8 +287,10 @@ export function initPaint() {
 		var list = P.list;
 		var set = stamps[look];
 		var ground = LOOKS[look].ground;
-		var LAY = 950;
-		var WIPE = 700;
+		// Shorter than it was (Dec 29 visitor test: the page was gone too long); the first strokes
+		// come quickly so a release shows paint at once.
+		var LAY = 760;
+		var WIPE = 560;
 		var FADE = 180;
 		var t0 = 0;
 		var laid = 0;
@@ -300,6 +302,8 @@ export function initPaint() {
 		var done = false;
 		var raf = 0;
 		document.body.appendChild(cv);
+		// lets other moving parts (the light on the slider's words) rest while the brush runs
+		d.classList.add('painting');
 
 		function put(p, scale) {
 			var st = set[p.k];
@@ -352,9 +356,10 @@ export function initPaint() {
 			cancelAnimationFrame(raf);
 			flip();
 			stops.forEach(function (k) {
-				w.removeEventListener(k, finish, { capture: true, passive: true });
+				w.removeEventListener(k, stop, { capture: true, passive: true });
 			});
 			if (cv.parentNode) cv.parentNode.removeChild(cv);
+			d.classList.remove('painting');
 			if (running === me) running = null;
 		}
 		function frame(now) {
@@ -366,11 +371,13 @@ export function initPaint() {
 			}
 			var e = now - t0;
 			if (e < LAY) {
-				var p = e / LAY;
+				var p = 1 - Math.pow(1 - e / LAY, 1.7);
 				var n = 0;
 				while (laid < list.length && list[laid].t <= p && n++ < BUDGET) put(list[laid++], 1);
-				// the ground follows a little behind the stroke front, and reaches the far corner just after it
-				var gr = (p / 0.85) * P.far * 0.9;
+				// the ground follows a little behind the strokes actually laid (a slow device lays them
+				// later than planned), and reaches the far corner just after them
+				var front = laid ? list[laid - 1].t : 0;
+				var gr = (front / 0.85) * P.far * 0.9;
 				if (gr - groundR > unit * 1.2) {
 					underlay(groundR, gr);
 					groundR = gr;
@@ -393,7 +400,7 @@ export function initPaint() {
 				// the change itself can make this frame slow; start the wipe's clock on the next one
 				restart = true;
 			} else if (e < LAY + WIPE) {
-				var q = (e - LAY) / WIPE;
+				var q = 1 - Math.pow(1 - (e - LAY) / WIPE, 1.5);
 				g.globalCompositeOperation = 'destination-out';
 				var m = 0;
 				// every other stroke lifts the paint in a brush shape; the ring behind clears the rest
@@ -417,8 +424,16 @@ export function initPaint() {
 		var me = { finish: finish };
 		running = me;
 		var stops = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
+		// A held key repeating, or the trackpad swipe on the slider that started this, isn't a
+		// reason to stop the brush.
+		function stop(e) {
+			if (e.type === 'keydown' && e.repeat) return;
+			if (e.type === 'wheel' && e.target && e.target.closest && e.target.closest('[data-slide]'))
+				return;
+			finish();
+		}
 		stops.forEach(function (k) {
-			w.addEventListener(k, finish, { capture: true, passive: true });
+			w.addEventListener(k, stop, { capture: true, passive: true });
 		});
 		raf = requestAnimationFrame(frame);
 	}

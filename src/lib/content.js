@@ -78,10 +78,11 @@ export const skillGroups = [
 	['Design', 'Figma, Canva']
 ];
 
-// The switch under the photo on the first page that shows the night version of the whole site
-// (his words: "Dark Version"). The label is for screen readers only (Dec 28, his ask: no visible
-// "Dark Version" text); On or Off says which version is showing now.
-export const themeSwitch = { label: 'Dark Version', on: 'On', off: 'Off' };
+// The slider under the photo on the first page that shows the night version of the whole site
+// (his words: "Dark Version"). The label is for screen readers only (his ask: no visible
+// "Dark Version" text); the words in the track say which way to slide (Dec 29, his ask: slide
+// from left to right for the night view).
+export const themeSwitch = { label: 'Dark Version', toNight: 'slide for night', toDay: 'slide for day' };
 
 // The top bar and the clue buttons lead to the same four places.
 // `home` links point into the home page; the others are their own pages.

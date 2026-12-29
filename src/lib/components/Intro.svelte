@@ -29,8 +29,8 @@
 					<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" />
 					<figcaption class="note">{intro.note}</figcaption>
 				</figure>
-				<!-- The Dark Version switch: the brush starts at the photo's bottom left corner. -->
-				<div class="look" data-reveal style="--d: 120ms"><ThemeSwitch from=".intro .portrait" /></div>
+				<!-- The Dark Version slider: the brush starts at the photo's bottom left corner. -->
+				<div class="look"><ThemeSwitch from=".intro .portrait" /></div>
 			</div>
 			<div class="text">
 				<h1 id="intro-title" class="headline" data-reveal style="--d: 80ms">{intro.headline}</h1>
@@ -110,7 +110,8 @@
 		height: 100%;
 	}
 	.look {
-		margin-top: 48px;
+		width: 100%;
+		margin-top: 52px;
 	}
 	.note {
 		position: absolute;
@@ -178,7 +179,9 @@
 			margin: 0 auto;
 		}
 		.look {
-			margin: 44px 0 28px;
+			width: 100%;
+			max-width: 340px;
+			margin: 48px 0 28px;
 		}
 	}
 	@media (max-width: 560px) {
