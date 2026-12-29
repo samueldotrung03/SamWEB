@@ -78,8 +78,9 @@ export const skillGroups = [
 	['Design', 'Figma, Canva']
 ];
 
-// The switch in the top bar that shows the night version of the whole site (his words: "Dark Version").
-// On or Off says which version is showing now.
+// The switch under the photo on the first page that shows the night version of the whole site
+// (his words: "Dark Version"). The label is for screen readers only (Dec 28, his ask: no visible
+// "Dark Version" text); On or Off says which version is showing now.
 export const themeSwitch = { label: 'Dark Version', on: 'On', off: 'Off' };
 
 // The top bar and the clue buttons lead to the same four places.

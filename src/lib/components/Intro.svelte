@@ -9,6 +9,7 @@
 	import sceneNight from '$lib/assets/portrait-bg-night.webp';
 	import SceneGlow from './SceneGlow.svelte';
 	import GlassButton from '$lib/components/GlassButton.svelte';
+	import ThemeSwitch from '$lib/components/ThemeSwitch.svelte';
 	// The first page, laid out like Eric's About (Dec 14, Samuel's ask): portrait, one headline,
 	// his skills in labeled groups, and a button into his story.
 </script>
@@ -17,16 +18,20 @@
 	<div class="wrap">
 		<p class="label" data-reveal>{intro.heading}</p>
 		<div class="grid">
-			<figure class="portrait" data-reveal="scale">
-				<picture class="scene">
-					<source media="(prefers-color-scheme: dark)" srcset={sceneNight} />
-					<img src={sceneDay} alt="" width="820" height="1024" decoding="async" />
-				</picture>
-				<SceneGlow />
-				<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
-				<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" />
-				<figcaption class="note">{intro.note}</figcaption>
-			</figure>
+			<div class="side">
+				<figure class="portrait" data-reveal="scale">
+					<picture class="scene">
+						<source media="(prefers-color-scheme: dark)" srcset={sceneNight} />
+						<img src={sceneDay} alt="" width="820" height="1024" decoding="async" />
+					</picture>
+					<SceneGlow />
+					<Sketch svg={frame} class="frame" delay={200} amt={0.03} />
+					<img class="photo" src={portrait} alt="Samuel Do, smiling, in a navy blazer and light blue shirt" width="750" height="788" />
+					<figcaption class="note">{intro.note}</figcaption>
+				</figure>
+				<!-- The Dark Version switch: the brush starts at the photo's bottom left corner. -->
+				<div class="look" data-reveal style="--d: 120ms"><ThemeSwitch from=".intro .portrait" /></div>
+			</div>
 			<div class="text">
 				<h1 id="intro-title" class="headline" data-reveal style="--d: 80ms">{intro.headline}</h1>
 				<div class="skills" data-reveal style="--d: 160ms">
@@ -66,8 +71,13 @@
 		gap: clamp(32px, 5vw, 72px);
 		align-items: start;
 	}
+	.side {
+		display: grid;
+		justify-items: center;
+	}
 	.portrait {
 		position: relative;
+		width: 100%;
 		margin: 0;
 		aspect-ratio: 4 / 5;
 		border-radius: var(--r-card);
@@ -98,6 +108,9 @@
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+	.look {
+		margin-top: 48px;
 	}
 	.note {
 		position: absolute;
@@ -162,7 +175,10 @@
 		.portrait {
 			max-width: 340px;
 			width: 100%;
-			margin: 0 auto 36px;
+			margin: 0 auto;
+		}
+		.look {
+			margin: 44px 0 28px;
 		}
 	}
 	@media (max-width: 560px) {

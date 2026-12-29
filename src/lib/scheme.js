@@ -1,5 +1,5 @@
 // When the look changes while a page is open (the device's light or dark setting, or the
-// "Dark Version" switch in the top bar), the colors change
+// "Dark Version" switch under the photo on the first page), the colors change
 // at once, but the pictures drawn for the other look (a <picture> with a dark source) take a
 // moment to arrive. A small note at the bottom says what is happening and how far along it is,
 // then turns into a check mark. The opening scene has its own note (src/lib/opener.js).

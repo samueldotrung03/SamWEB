@@ -2,7 +2,6 @@
 	import { base } from '$app/paths';
 	import { person, navLinks } from '$lib/content.js';
 	import GlassButton from '$lib/components/GlassButton.svelte';
-	import ThemeSwitch from '$lib/components/ThemeSwitch.svelte';
 	// The same bar on every page. On the home page About scrolls to its section; elsewhere it
 	// leads back to it. `here` marks the page you are on.
 	let { home = '', here = '', sub = false } = $props();
@@ -25,7 +24,6 @@
 				</li>
 			{/each}
 		</ul>
-		<ThemeSwitch />
 		<GlassButton class="mail" href="mailto:{person.email}">Email me</GlassButton>
 		<span class="nav-progress" aria-hidden="true"></span>
 	</nav>
@@ -183,11 +181,10 @@
 	.ext {
 		font-size: 0.85em;
 	}
-	/* Phones and small tablets: the section links get their own row under the name. The bar
-	   becomes a rounded box with the same inset on every side, so the name, the first link, the
-	   last link and Email me all line up with its edges. (From 900px down, since the Dark
-	   Version switch shares the first row.) */
-	@media (max-width: 900px) {
+	/* Phones: the section links get their own row under the name. The bar becomes a rounded
+	   box with the same inset on every side, so the name, the first link, the last link and
+	   Email me all line up with its edges. */
+	@media (max-width: 640px) {
 		/* 8px around Email me, and a corner radius of its own radius plus 8, so the button
 		   and the box share one center for their corners. Text sits 16px in on both sides. */
 		.nav {
@@ -222,42 +219,6 @@
 		.nav-progress {
 			left: 30px;
 			right: 30px;
-		}
-	}
-	/* Small tablets: the links sit together from the left instead of spreading out. */
-	@media (min-width: 641px) and (max-width: 900px) {
-		ul {
-			justify-content: flex-start;
-			gap: 28px;
-		}
-	}
-	@media (max-width: 430px) {
-		.nav {
-			column-gap: 8px;
-		}
-		.nav :global(.glass-btn) {
-			padding: 0 14px;
-		}
-	}
-	@media (max-width: 400px) {
-		.nav {
-			column-gap: 6px;
-		}
-		.name {
-			padding-left: 4px;
-		}
-		.nav :global(.glass-btn) {
-			padding: 0 12px;
-		}
-		.nav :global(.theme) {
-			padding: 0;
-		}
-	}
-	/* The narrowest phones: the switch gets its own row under the links. */
-	@media (max-width: 370px) {
-		.nav :global(.theme) {
-			order: 4;
-			margin: 0 0 4px 4px;
 		}
 	}
 	@media (max-width: 360px) {

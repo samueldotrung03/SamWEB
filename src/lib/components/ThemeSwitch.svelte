@@ -1,8 +1,12 @@
 <script>
 	import { onMount } from 'svelte';
 	import { themeSwitch as t } from '$lib/content.js';
-	// The "Dark Version" switch in the top bar. On shows the night version of the whole site,
-	// Off the day version; with no press the site follows the device, as before.
+	// The Dark Version switch, under the photo on the first page (Dec 28, his ask: no visible
+	// "Dark Version" text, only On or Off and the switch; screen readers still hear the name).
+	// On shows the night version of the whole site, Off the day version; with no press the site
+	// follows the device. A press paints the page into the other look with a Van Gogh brush that
+	// starts at the corner of the photo (`from`; src/lib/paint.js).
+	let { from = '' } = $props();
 	// The look itself (and the On or Off on the switch) comes from CSS, so the page shows the
 	// right state before this script runs. Presses are handled by window.__theme (src/app.html),
 	// which saves the choice for every page; this script only keeps aria-checked true after a
@@ -16,8 +20,15 @@
 	});
 </script>
 
-<button type="button" class="theme" role="switch" aria-checked={dark} data-theme-switch>
-	<span class="label">{t.label}</span>
+<button
+	type="button"
+	class="theme"
+	role="switch"
+	aria-checked={dark}
+	aria-label={t.label}
+	data-theme-switch
+	data-paint-from={from || undefined}
+>
 	<span class="state" aria-hidden="true"><span class="off">{t.off}</span><span class="on">{t.on}</span></span>
 	<span class="track" aria-hidden="true"><span class="knob"></span></span>
 </button>
@@ -124,52 +135,6 @@
 		}
 		.knob {
 			background: ButtonText;
-		}
-	}
-	/* Narrower screens: the word On or Off goes under the label, so the switch fits beside the
-	   name and Email me. */
-	@media (max-width: 1080px) {
-		.theme {
-			display: inline-grid;
-			grid-template-columns: auto auto;
-			column-gap: 8px;
-			row-gap: 1px;
-			font-size: 0.8125rem;
-			text-align: left;
-		}
-		.label {
-			grid-area: 1 / 1;
-			align-self: end;
-		}
-		.state {
-			grid-area: 2 / 1;
-			align-self: start;
-			font-size: 0.75rem;
-		}
-		.track {
-			grid-area: 1 / 2 / 3 / 3;
-			align-self: center;
-		}
-	}
-	/* Phones: a little smaller, so the name, the switch and Email me share the first row. */
-	@media (max-width: 430px) {
-		.theme {
-			column-gap: 6px;
-			padding: 0 2px;
-			font-size: 0.78125rem;
-		}
-		.state {
-			font-size: 0.6875rem;
-		}
-		.track {
-			--knob-x: 12px;
-			width: 32px;
-			height: 20px;
-			border-radius: 10px;
-		}
-		.knob {
-			width: 13px;
-			height: 13px;
 		}
 	}
 </style>
