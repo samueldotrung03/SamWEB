@@ -61,7 +61,8 @@ export const notFound = {
 // The first page (Dec 14, his draft polished): portrait, one headline, his skills, and a way into his story.
 export const intro = {
 	heading: 'About',
-	headline: 'I’m Samuel, a product engineer working across software and data analysis. Currently looking for a summer 2027 internship.',
+	// Dec 29 plan (PM-Refinement-Changes.md 6.8): one label on every page; replaces his Dec 14 headline.
+	headline: 'I’m Samuel. I define and build AI products for students, and I study Cognitive Science and Data Science at UC Berkeley. I’m looking for a summer 2027 product management internship.',
 	// His three words from the old first page, kept as a margin note by the portrait.
 	note: 'Passionate, Patient and Resilient',
 	skillsTitle: 'Skills',
@@ -70,10 +71,11 @@ export const intro = {
 
 // Skill groups, like Eric's layout. Only tools Samuel used: from his resume (Nov 2026) and his project repos.
 export const skillGroups = [
+	['Product', 'User problem framing, MVP scoping, requirements and acceptance criteria, usability testing, edge cases, accessibility, AI evaluation'],
 	['Languages', 'Python, SQL, TypeScript, JavaScript, HTML / CSS'],
 	['Frontend', 'SvelteKit, React, Electron, Vite'],
 	['Backend and data', 'FastAPI, Node.js, SQLite, Power BI, Excel'],
-	['AI and agents', 'Claude Code, Claude API, Gemini API, Grok, PydanticAI, Ollama (Qwen3)'],
+	['AI and agents', 'Claude Code, Claude API, Grok, PydanticAI, Ollama (Qwen3)'],
 	['Tools', 'Git, GitHub Actions, Vercel, Notion'],
 	['Design', 'Figma, Canva']
 ];
@@ -193,7 +195,7 @@ export const projects = [
 				['The key decision', 'Agents suggest, and code has the final say. In a live run, a deadline stays only if its quoted words are on the source page.'],
 				['The proof', 'In a live run, reviewers rejected some postings only because the page did not mention something. Code now overrules that, and a test replays their reasons.']
 			],
-			what: 'BearRok began at the Stanford x UC Berkeley hackathon, and our team is still building it. It keeps one feed, one roadmap toward a career goal and one list of applications for each student. The student connects Claude, ChatGPT or Grok, and a team of agents searches and reviews postings on that account.',
+			what: 'BearRok is an opportunity feed for college students. A first-year student has to check several sites to find a club, an event or an internship, and the deadline is often on a different page from the announcement. BearRok sends AI agents to search for the student and shows only what fits their major and goals. BearRok began at the Stanford x UC Berkeley hackathon, and our team is still building it. It keeps one feed, one roadmap toward a career goal and one list of applications for each student. The student connects Claude, ChatGPT or Grok, and a team of agents searches and reviews postings on that account.',
 			// Third item: who does the step, a model, plain code or a person.
 			howTitle: 'How a card earns its place',
 			how: [
@@ -258,22 +260,39 @@ export const projects = [
 					test: 'A test signs up a journalism student.'
 				}
 			],
-			// Dec 24: npm test (backend 322 of 324) and vitest (dashboard 628) on a26e903; limits from system.ts and server.ts; one offline SimBrain run timed.
+			// Dec 24: npm test (backend 322 of 324) and vitest (dashboard 628) on a26e903; limits from system.ts and server.ts.
+			// The 27-second demo row was removed Dec 30: no saved record of that run in the repo (plan section 5, row 4).
 			measured: 'Measured on December 24, 2026, on the main branch',
 			numbers: [
 				['950 of 952', 'automated tests passing. None fail; 2 are skipped, one needs a Mac and one needs local data'],
 				['20', 'saved cases that test the feed scorer, such as closed postings and login walls'],
-				['30 of 100', 'the default lowest match score, which each student can change'],
-				['27 seconds', 'for one offline demo search: 14 postings read, 11 kept']
+				['30 of 100', 'the default lowest match score, which each student can change']
 			],
 			limits: [
 				'Whether a posting is still open is a model’s reading of the page, so it can be wrong.',
 				'The tests do not measure how well live agents search. We have not published a live success rate.',
 				'The deadline check proves that the quoted words are on the page. It does not yet compare the date inside them with the date on the card.',
-				'With no model connected, roadmaps are drafts from fixed rules and career guides are labeled samples.'
+				'With no model connected, roadmaps are drafts from fixed rules and career guides are labeled samples.',
+				'BearRok is an early prototype. No student outside our team has used it yet, and we have no usage numbers.'
 			],
-			// Drafted from his Dec 20 words and his own commits (evidence.ts, reviewGuard.ts, budgets, website/), for him to check.
-			role: 'I work on the AI system: its guardrails and security, and the scope of each agent. My work includes the deadline check, the rules that overrule a reviewer, the limits on each search and the landing page. Brian Huang built the first agent framework, and we build the rest of the app as a team.',
+			// Dec 29 plan 7.3; teammate credits confirmed by Samuel ("1. Yes", Dec 29, 9:09 PM PT).
+			role: 'I decide what BearRok promises a student and what its agents may not do. Before the hackathon I wrote the team brief: the student problem, one demo journey, who builds what, and the milestones. In the build I own the trust rules: the check that keeps a deadline only when its quoted words are on the source page, the rule that lets a reviewer score a posting but not reject it, the limits on each search, and the landing page. I also test as a new student. Brian Huang built the first agent framework and the agent that finds deadlines, Gia Khanh Trieu built most of the dashboard, and we build the rest together.',
+			// Product calls and experience details (plan 7.3), each checked against the repo on Dec 30.
+			calls: [
+				['No deadline is better than a wrong one.', 'A deadline is shown only when its quoted sentence is found on the organizer’s page. If the check cannot prove it, the card stays and shows no date.'],
+				['A score, not a verdict.', 'The fit reviewer used to keep or reject. Now it scores from 0 to 100, and code compares that with a minimum each student sets. The default is 30.'],
+				['Clubs and events first.', 'For the hackathon demo I kept the scope to two kinds of opportunity and left resume features as an open decision.'],
+				['Start every student blank.', 'I signed up as a journalism student and got AI engineering results, because new accounts copied the demo student. New accounts now start empty.'],
+				['See where postings are lost.', 'I added counts for each stage of a search, so the team can see where a posting was dropped and why.'],
+				['Pass rules before code.', 'For the next feature, help with application forms, the goals, the things it must never do (such as pressing Submit) and the pass rules were written first. The drafting rule passed 84 of 84 on the fifth live run. This feature is still in progress and not merged.']
+			],
+			details: [
+				['Try it as someone who is not me.', 'I made a new account as a journalism major and the feed showed AI engineering roles. New accounts were copying the demo student. They now start empty, so the feed fits the person who signed up.'],
+				['Ready for every reader before it ships.', 'For the redesign I set one pass rule: it must meet Apple’s design guidelines before I accept it. The review checked phone and desktop widths, light and dark, 200% zoom, keyboard-only use, and the settings for reduced motion, reduced transparency and more contrast. The review of the first screen alone recorded more than 20 findings, and each was fixed or written down as open.'],
+				['Each card answers the student’s real question.', 'In the first brief I fixed what a card must tell you. For a club: how do I join, and when does it meet? For an event: when is it, and by when do I register?'],
+				['The student decides.', 'The brief says the student makes the final choice to join, register or apply. In the application-help feature, the agent may never press Submit.'],
+				['Fill in what it already knows.', 'The form helper filled only the field I clicked. I asked for it to find and fill my details on its own. This feature is still in progress and not merged.']
+			],
 			agents: 'AI coding agents (Claude) helped write the code, and many commits name Claude as co-author. We check the app with automated tests and live runs. One live run showed the reviewer mistake above, and its reasons became a test.',
 			screens: ['dashboard', 'roadmap', 'discovery', 'run']
 		}
@@ -293,7 +312,8 @@ export const projects = [
 		question: 'Can a planner help me start, not just list?',
 		summary: 'A planner that runs on your own laptop. Plan the week, then start a countdown on a task. Each countdown grows a tree. An assistant on a local AI model can prepare changes, but nothing is saved until you press Apply.',
 		tags: ['Python', 'FastAPI', 'SQLite', 'React', 'TypeScript', 'Ollama'],
-		link: 'https://github.com/samueldotrung03/episteme_bearplan',
+		// The repository is private (checked Dec 30), so no link: visitors would get "not found".
+		note: 'Private repository',
 		// The card and the page show the app’s own Plan › Week (his comment, Dec 15).
 		plate: 'weekPlan',
 		skills: ['Product and interface design', 'Front-end development', 'Building with AI agents'],
@@ -303,7 +323,7 @@ export const projects = [
 				['The key decision', 'The model never writes to the database. It names the request, and code prepares a card for you to approve.'],
 				['The proof', 'A review found 11 cases of a wrong card, order or label. All 11 are fixed, and 10 have a test.']
 			],
-			what: 'A personal planner that keeps its data on your own laptop: a Python service, a SQLite database and a React interface, opened as a Mac app. The core works without any account. Optional connections read bCourses (Berkeley’s course site) and labeled Gmail, exchange data with Google Calendar and Tasks, and take task lists from ChatGPT and Claude.',
+			what: 'BearPlans is a study planner for college students. A student’s deadlines sit in course sites, email and calendars, and nothing says what to do first. BearPlans gathers them into one daily plan, tracks focus time, and has an AI assistant on the laptop that changes the plan when you type what you want. It keeps its data on your own laptop: a Python service, a SQLite database and a React interface, opened as a Mac app. The core works without any account. Optional connections read bCourses (Berkeley’s course site) and labeled Gmail, exchange data with Google Calendar and Tasks, and take task lists from ChatGPT and Claude.',
 			// Third item: who does the step, a model, plain code or a person.
 			howTitle: 'From a plan to saved work',
 			how: [
@@ -381,14 +401,37 @@ export const projects = [
 			limits: [
 				'A time range such as “2–4pm” is not saved as a start time, and the assistant does not say so.',
 				'If one email sentence holds two tasks, one can be lost.',
-				'It is a personal app for one person on one Mac. There is no phone app and no shared account.'
+				'It is a personal app for one person on one Mac. There is no phone app and no shared account.',
+				'I am the only user so far. A seven-day real-use trial is written and has not been run yet.',
+				'The 43 trial chats and 24 emails are small made-up sets, not a benchmark. In daily use the assistant still misses some of my requests.',
+				'The 1,252-message test set was written on 29 Dec 2026. The assistant has not been scored on it yet, so there is no result to report.'
 			],
 			screens: ['assistant', 'track', 'inbox', 'planToday'],
 			screensNote: 'The app as it runs today, filled with sample data.',
 			concept: ['streak', 'forest'],
-			why: 'BearPlans is my first personal project. My ambition is for it to run independently on local AI models: Qwen3 4B and 8B, through Ollama.',
-			// His four words (Dec 13) lead; the sentence after them was drafted from the repo and kept at his word.
-			role: 'Planning, supervising, testing and refining. I wrote the build plan and the dated roadmap, supervised the AI coding agents (Codex and Claude) that helped build it, tested each step and kept fixing problems the reviews found.'
+			why: 'I built BearPlans for my own problem. My to-dos were split across calendars, email and course sites, and too many lived in my head. BearPlans has to answer one question: what should I do now, and why? It is my first personal project, and my ambition is for it to run on local AI models alone: Qwen3 4B and 8B, through Ollama.',
+			// Dec 29 plan 7.2: replaces the Dec 13 role, which claimed more than the record shows.
+			role: 'I am the product owner and, so far, the only user. I set the direction: the question the product must answer, what stays out, and the rule that the assistant can prepare a change but only I can save it. AI coding agents (Codex, Claude and Grok) drafted the build plan and the roadmap from my briefs and wrote the code. I gave each agent a scope and a written definition of done, had a separate agent verify the work, and tested the app in daily use. Every feature has a written hands-on check. Some are still open.',
+			calls: [
+				['Every change waits for Apply.', 'I set this on the assistant’s first day. The assistant can prepare a change, and it asks when information is missing. It never saves on its own.'],
+				['No new work past three open checks.', 'Each feature has a written hands-on check. When more than three of mine were open, no new build could start.'],
+				['Stay on the laptop.', 'The local model gave the expected result in all 43 trial chats, so chat text never goes to a cloud service.'],
+				['Test it as a user first.', 'I typed six real requests into the assistant and found four defects. Each one was fixed with a test that replays my wording.'],
+				['Cut what I stopped using.', 'In December I removed three shipped features: study cards, a job profile and a Chrome extension.'],
+				['No tracking of app use.', 'BearPlans does not measure which apps or websites I use.']
+			],
+			// Checked against the app's code on Dec 30. Items 4 and 6 differ from the plan's words where the code does
+			// not show the plan's claim (no keep-or-drop choice; page buttons not moved), so they say what is true.
+			details: [
+				['A test set that talks like real students.', 'The assistant kept misreading my own requests. I asked for a test set that covers every feature in the ways people really type: plain, polite, short, rambling, annoyed, text speak, typos, synonyms, non-native English and teen slang. It holds 1,252 messages in those ten voices, each with one right outcome that code checks, and a quarter is held back so the assistant cannot be tuned to it.'],
+				['Undo puts things back.', 'When I pressed Undo in the Inbox, the suggestion vanished and I had to ask for it again. I asked for Undo to bring the item back where it was, and for the Undo button to leave after five seconds.'],
+				['Say it when there is nothing to show.', 'An empty chart looks broken. I asked every screen with no data to say so, for example “No data recorded”.'],
+				['Ask before deleting a project.', 'Deleting a project shows what is still inside it first. Its focus time, trees and coins stay in the statistics.'],
+				['Motion slow enough to follow.', 'A task flew to the tracker too fast to see what had changed. I asked for it to run a quarter slower and the closing panels half slower.'],
+				['Fewer words, one place for buttons.', 'I removed explanation text from Settings and the streak box, and asked for page buttons to move off the title line into one place, because the app had grown crowded.'],
+				['Shortcuts that work anywhere.', 'Shortcuts only worked after clicking a task. I asked for them to work across the app, and later for each one to be changeable or turned off.'],
+				['One finish means one state.', 'Saying “I finished early” marked the task done but left the timer running. I asked that finishing also stops the timer, and that Undo brings the timer back.']
+			]
 		}
 	},
 	{
@@ -646,6 +689,12 @@ export const resume = {
 	lede: 'The same resume as the PDF, laid out to scan on screen.',
 	download: 'Download PDF',
 	file: 'Samuel-Do-Resume.pdf',
+	// Dec 29 plan (PM-Refinement-Changes.md section 6): written for a summer 2027 Product Manager internship.
+	// Cut Dec 30 to keep one page: Student Assistant, Nemo bullet 2, the documentation, ethnicity-reporting and
+	// RP Group bullets. InfiniteLoop's success measure came back on his ask (Dec 30).
+	// A point is plain text, or [bold lead-in, text]. With linkLabel, only that last word of org is the link. The same words are in scripts/resume/resume.html and static/resume.pdf.
+	summary:
+		'Cognitive Science and Data Science student at UC Berkeley seeking a summer 2027 Product Manager internship. Works as the product owner on AI products for students: defines the user problem, sets requirements and acceptance criteria, directs AI coding agents to build, and tests key user flows by hand. Five AI projects in fall 2026, one a top‑10 hackathon finalist, and a Power BI dashboard on 18,000 students for two executive offices.',
 	education: [
 		{
 			school: 'University of California, Berkeley',
@@ -656,8 +705,61 @@ export const resume = {
 			school: 'Orange Coast College',
 			place: 'Costa Mesa, CA',
 			lines: [
-				['Associate Degree in Mathematics | GPA: 3.9', ''],
-				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded', '2026']
+				['Associate Degree in Mathematics, 2026 | GPA: 3.9', ''],
+				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded', '']
+			]
+		}
+	],
+	projects: [
+		{
+			title: 'BearPlans: AI Study Planner for College Students',
+			when: '10/2026 – 12/2026',
+			org: 'Mac app that gathers a student’s deadlines from course sites, email and calendars into one daily plan, changed by chatting with an on‑device AI assistant | Python, TypeScript | Solo product owner directing AI coding agents, used daily by its builder',
+			points: [
+				['User problem and scope', 'Defined the product around one question a student asks every day, “What should I do now, and why?”; set the roadmap, and cut three features I had stopped using.'],
+				['Requirements and AI trust', 'Set acceptance criteria for every feature; required that the AI assistant only proposes a change and nothing is saved until the user presses Apply; kept it on-device after 43 of 43 trial chats passed.'],
+				['Usability and edge cases', 'Tested key flows by hand and sent back specific fixes (undo restores the item, empty screens say “No data recorded”, deleting a project asks first); when the assistant misread real requests, commissioned a 1,252-message AI evaluation set in ten user voices, from typos and non-native English to teen slang.']
+			]
+		},
+		{
+			title: 'BearRok: Opportunity Feed for College Students',
+			when: '11/2026 – Present',
+			org: 'Web app where AI agents search for clubs, events and career opportunities that fit a student’s major and goals | TypeScript | Team of three | Stanford x UC Berkeley Hackathon, early prototype | GitHub',
+			link: 'https://github.com/samueldotrung03/BearRok',
+			linkLabel: 'GitHub',
+			points: [
+				['Product brief and MVP scope', 'Wrote the team’s brief before the hackathon: the user problem (a first-year student checks four sites and the deadline sits on another page), one demo user journey, an MVP of clubs and events, and milestones.'],
+				['Trust requirements', 'Decided a deadline is shown only when its quoted sentence is found on the organizer’s page, and replaced the AI reviewer’s keep-or-reject verdict with a 0 to 100 match score and a minimum each student sets.'],
+				['User testing and accessibility', 'Signed up as a journalism major, got AI engineering results, and had new accounts start blank; set the redesign’s acceptance bar at Apple’s design guidelines, checked on phone and desktop, light and dark, 200% zoom, keyboard only and reduced motion.']
+			]
+		},
+		{
+			title: 'InfiniteLoop: Multi-Agent Coding Workbench',
+			when: '11/2026 – 12/2026',
+			org: 'Tool that lets several AI coding agents work on one codebase at the same time | Personal project | Private repository',
+			points: [
+				['Requirement', 'Stopped parallel AI agents from overwriting each other’s code: each agent owns set files, and the app refuses work outside them.'],
+				['Success measure', 'Ran 7 test rounds on 20 coding tasks with hidden tests; after a fix, accepted runs rose from 17 to 39 of 40.']
+			]
+		},
+		{
+			title: 'Nemo: Multi-Agent Space Company',
+			when: '12/2026',
+			org: 'Hackathon Top 10 Finalist | Durable Intelligence, Anthropic and Microsoft | GitHub',
+			link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
+			linkLabel: 'GitHub',
+			points: [
+				'Kept 8 Claude agents running a space company from overspending or failing live launches; placed top 10 with a team of two.'
+			]
+		},
+		{
+			title: 'Resume Evaluation Plugins',
+			when: '10/2026',
+			org: 'A 100-check audit that tells a student which job requirements their resume does not yet prove | GitHub',
+			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
+			linkLabel: 'GitHub',
+			points: [
+				['Distribution', 'Shared with Berkeley and Vietnamese student communities on Threads, drawing 7,000 views and 20+ GitHub clones.']
 			]
 		}
 	],
@@ -667,20 +769,9 @@ export const resume = {
 			when: '10/2025 – 07/2026',
 			org: 'The Office of Institutional Effectiveness, Orange Coast College',
 			points: [
-				// Dec 20, his words: "more than 60k rows, and 18k students", dynamic optimized formulas for the heavy calculation.
-				'Built the team’s primary Power BI dashboard, integrating Excel files and SQL-sourced cloud data on 18,000 students to support student equity reporting for the President’s Office and Chancellor’s Office.',
-				'Wrote dynamic, optimized DAX measures to lighten heavy calculations across a dataset of more than 60,000 rows.',
-				'Collaborated with a senior researcher to address ethnicity-reporting challenges, creating a separate table and linking three datasets so percentage measures updated consistently with Power BI dashboard filters.',
-				'Authored dashboard documentation that enabled senior staff to maintain and extend the reporting system independently.',
-				'Selected to co-present institutional research findings at the RP Group California Conference 2026.'
-			]
-		},
-		{
-			title: 'Student Assistant',
-			when: '06/2025 – 07/2026',
-			org: 'Pirate Cove, Orange Coast College',
-			points: [
-				'Collaborated with 10 student coordinators to distribute resources and maintain an inclusive study environment.'
+				// Dec 20, his words: "more than 60k rows, and 18k students". The VAR template line: he confirmed it Dec 29.
+				'Built the team’s primary Power BI dashboard from Excel files and SQL-sourced cloud data on 18,000 students (more than 60,000 rows), used for student equity reporting for the President’s Office and Chancellor’s Office.',
+				['Adoption', 'Led the end-to-end data transformation and set the standardized reporting format adopted as the institutional template for all future departmental Vision-Aligned Reporting (VAR) reports.']
 			]
 		}
 	],
@@ -694,64 +785,15 @@ export const resume = {
 			]
 		}
 	],
-	projects: [
-		// Dec 19: his real projects with numbers (his ask), worded with his evaluate-resume skill and cut to fit one page
-		// (his choice). Figures were checked again Dec 25 and match the project pages.
-		{
-			title: 'Nemo: Multi-Agent Space Company',
-			when: '12/2026',
-			org: 'Hackathon Top 10 Finalist | Durable Intelligence, Anthropic and Microsoft | GitHub',
-			link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
-			points: [
-				'Kept 8 Claude agents running a space company from overspending or failing live launches; placed top 10 with a team of two.',
-				'Built the simulation workbench, stress tests, and repair-cost models with 41 tests; each launch ran 200 simulations first.'
-			]
-		},
-		{
-			title: 'BearRok: Student Opportunity Platform',
-			when: '11/2026 – Present',
-			org: 'Team Project | Stanford x UC Berkeley Hackathon | GitHub',
-			link: 'https://github.com/samueldotrung03/BearRok',
-			points: [
-				'Built the AI system for a team app of student opportunities: guardrails, security, and a set scope and prompt per agent.',
-				'Wrote TypeScript functions that hold each agent to a precise job to save tokens; built the landing page.',
-				'The team’s code drops closed or past-deadline postings, and 950 of 952 automated tests pass.'
-			]
-		},
-		{
-			title: 'InfiniteLoop: Multi-Agent Coding Workbench',
-			when: '11/2026 – 12/2026',
-			org: 'Personal Project | Private repository',
-			points: [
-				'Stopped parallel AI agents from overwriting code: each agent owns set files, and the app refuses work outside them.',
-				'Ran 7 test rounds on 20 coding tasks with hidden tests; after a fix, the Python runner went from 17 to 39 of 40 runs accepted.',
-				'Before release, landed 39 bug fixes and 14 test commits; all 4 CI checks (secrets, Python, Go, macOS) pass.'
-			]
-		},
-		{
-			title: 'Resume Evaluation Plugins',
-			when: '10/2026',
-			org: 'Applied AI Skills | GitHub',
-			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
-			points: [
-				'Built a 100-check resume audit tying each job requirement to a resume line, so polish cannot hide missing evidence.',
-				'Refined the criteria and tests over many rounds from research sources before release; a validator enforces all 100 checks.',
-				'Shared with Berkeley and Vietnamese student communities on Threads, drawing 7,000 views and 20+ GitHub clones.'
-			]
-		}
-	],
-	certifications: [
-		'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)',
-		'Applications of AI Engineering (CodePath, 2026)',
-		'AI Foundation (CodePath, 2026)',
-		'SQL for Business Analysts (DataCamp, 2026)',
-		'Google Advanced Data Analytics (Google, 2025)',
-		'Data Analyst Associate (DataCamp, 2025)'
-	],
 	skills: [
+		['Product', 'User problem framing, MVP scoping, requirements and acceptance criteria, usability testing, edge cases, accessibility, AI evaluation'],
 		['Programming', 'Python, SQL, TypeScript'],
-		['Tools & Platforms', 'Git, Power BI, Notion, Canva, Vercel'],
-		['AI/LLM', 'Claude Code, Claude API, Gemini API'],
-		['Business', 'Microsoft Office, Google Workspace, Stakeholder communication, documentation']
+		['AI/LLM', 'Claude Code, Claude API'],
+		['Tools & Platforms', 'Figma, Git, Power BI, Notion, Vercel']
+	],
+	// The resume keeps three, with courses apart from certificates (his ask, Dec 30); the story page keeps the full list.
+	certifications: [
+		['Courses', 'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)'],
+		['Certificates', 'Applications of AI Engineering (CodePath, 2026); Google Advanced Data Analytics (Google, 2025)']
 	]
 };

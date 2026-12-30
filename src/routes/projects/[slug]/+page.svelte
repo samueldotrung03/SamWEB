@@ -105,6 +105,26 @@
 			<p class="text">{p.page.what}</p>
 		</section>
 
+		<!-- Pages with product calls or details (BearRok, BearPlans; Dec 29 plan 7.1) put My role straight after Overview,
+		     then the calls and the experience details. Other pages keep My role near the end, as before. -->
+		{#if (p.page.calls || p.page.details) && p.page.role}
+			<section class="row" data-reveal>
+				<h2 class="fig" id="role">My role</h2>
+				<p class="text">{p.page.role}</p>
+			</section>
+		{/if}
+
+		{#each [['calls', 'Product calls I made'], ['details', 'Experience and edge cases I asked for']] as [key, heading]}
+			{#if p.page[key]}
+				<section class="row" data-reveal>
+					<h2 class="fig balance" id={key}>{heading}</h2>
+					<ul class="text prose calls" role="list">
+						{#each p.page[key] as [title, text]}<li><strong>{title}</strong> {text}</li>{/each}
+					</ul>
+				</section>
+			{/if}
+		{/each}
+
 		<section class="row" data-reveal>
 			<h2 class="fig" id="problem">The problem</h2>
 			<div class="problem">
@@ -234,7 +254,7 @@
 			</section>
 		{/if}
 
-		{#if p.page.role}
+		{#if p.page.role && !p.page.calls && !p.page.details}
 			<section class="row" data-reveal>
 				<h2 class="fig">My role</h2>
 				<p class="text">{p.page.role}</p>
@@ -363,6 +383,17 @@
 	}
 	.prose p {
 		margin: 0;
+	}
+	.fig.balance {
+		text-wrap: balance;
+	}
+	.calls {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.calls strong {
+		font-weight: 600;
 	}
 	.meta div {
 		border-top: 1px solid var(--border);

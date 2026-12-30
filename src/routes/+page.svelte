@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', ${initOpener.toString()});
 	<title>Samuel Do</title>
 	<meta
 		name="description"
-		content="Samuel Do is a product engineer working across software and data analysis, looking for a summer 2027 internship."
+		content="Samuel Do defines and builds AI products for students and is looking for a summer 2027 product management internship."
 	/>
 	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
 </svelte:head>

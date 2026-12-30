@@ -17,16 +17,17 @@
 
 	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});<\/script>`;
 	const short = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+	// Section order from the Dec 29 plan: Summary, Education, Product Projects, Experience, Leadership, Skills, Courses.
 	const blocks = [
+		['Product projects', resume.projects],
 		['Experience', resume.experience],
-		['Leadership & activities', resume.leadership],
-		['Projects', resume.projects]
+		['Leadership & activities', resume.leadership]
 	];
 </script>
 
 <svelte:head>
 	<title>{resume.title} · Samuel Do</title>
-	<meta name="description" content="Samuel Do's resume: Cognitive Science and Data Science at UC Berkeley, institutional research, data dashboards and applied AI projects." />
+	<meta name="description" content="Samuel Do's resume: Cognitive Science and Data Science at UC Berkeley, product projects with AI, and institutional research." />
 	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
 </svelte:head>
 
@@ -51,6 +52,11 @@
 		</header>
 
 		<article class="sheet" aria-label="Resume">
+			<section class="part" aria-labelledby="r-sum">
+				<h2 class="eyebrow" id="r-sum">Summary</h2>
+				<p class="summary">{resume.summary}</p>
+			</section>
+
 			<section class="part" aria-labelledby="r-edu">
 				<h2 class="eyebrow" id="r-edu">Education</h2>
 				{#each resume.education as e}
@@ -68,27 +74,27 @@
 						<div class="item">
 							<p class="row"><strong>{it.title}</strong>{#if it.when}<span class="when">{it.when}</span>{/if}</p>
 							<p class="row sub">
-								{#if it.link}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.org}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{it.org}{/if}
+								{#if it.link && it.linkLabel && it.org.endsWith(it.linkLabel)}<span>{it.org.slice(0, -it.linkLabel.length)}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.linkLabel}<span class="sr-only"> (opens in a new tab)</span></a></span>{:else if it.link}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.org}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{it.org}{/if}
 							</p>
 							<ul class="points">
-								{#each it.points as pt}<li>{pt}</li>{/each}
+								{#each it.points as pt}<li>{#if Array.isArray(pt)}<strong>{pt[0]}:</strong> {pt[1]}{:else}{pt}{/if}</li>{/each}
 							</ul>
 						</div>
 					{/each}
 				</section>
 			{/each}
 
-			<section class="part" aria-labelledby="r-cert">
-				<h2 class="eyebrow" id="r-cert">Certifications</h2>
-				<ul class="points">
-					{#each resume.certifications as c}<li>{c}</li>{/each}
-				</ul>
-			</section>
-
 			<section class="part" aria-labelledby="r-skills">
 				<h2 class="eyebrow" id="r-skills">Skills</h2>
 				<dl class="skills">
 					{#each resume.skills as [k, v]}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
+				</dl>
+			</section>
+
+			<section class="part" aria-labelledby="r-cert">
+				<h2 class="eyebrow" id="r-cert">Courses and certificates</h2>
+				<dl class="skills">
+					{#each resume.certifications as [k, v]}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
 				</dl>
 			</section>
 		</article>
@@ -194,6 +200,13 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
+	.summary {
+		margin: 0;
+		text-wrap: pretty;
+		font-size: 0.9688rem;
+		line-height: 1.55;
+		max-width: 66ch;
+	}
 	.points {
 		margin: 6px 0 0;
 		padding-left: 20px;
@@ -238,7 +251,8 @@
 	}
 	@media (max-width: 600px) {
 		/* Body-size reading text on phones. */
-		.points {
+		.points,
+		.summary {
 			font-size: 1.0625rem;
 		}
 		.head {
