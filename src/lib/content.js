@@ -639,7 +639,7 @@ export const sections = {
 		pageLede: 'Everything I have built, newest first. Pick a group to narrow the list.'
 	},
 	design: { fig: 'Fig. 3 · Design', title: 'Liquid-Glass and Minimalism' },
-	close: { title: "Let's talk about how people learn and decide" }
+	close: { title: "Let's talk about building products for students" }
 };
 
 // Education lives in About, so Experience lists work only.
