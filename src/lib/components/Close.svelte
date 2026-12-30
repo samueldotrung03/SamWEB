@@ -7,7 +7,7 @@
 	<div class="wrap inner">
 		<h2 id="close-title" data-reveal>{sections.close.title}</h2>
 		<p class="body" data-reveal style="--d: 160ms">
-			I'm looking for research and internship work in behavioral data, learning science and human-centered AI tools.
+			I'm looking for a summer 2027 product management internship, building AI products for students.
 		</p>
 		<div class="actions" data-reveal style="--d: 240ms">
 			<GlassButton material="tinted" href="mailto:{person.email}">Email me</GlassButton>
