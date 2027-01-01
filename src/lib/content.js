@@ -689,77 +689,22 @@ export const resume = {
 	lede: 'The same resume as the PDF, laid out to scan on screen.',
 	download: 'Download PDF',
 	file: 'Samuel-Do-Resume.pdf',
-	// Dec 29 plan (PM-Refinement-Changes.md section 6): written for a summer 2027 Product Manager internship.
-	// Cut Dec 30 to keep one page: Student Assistant, Nemo bullet 2, the documentation, ethnicity-reporting and
-	// RP Group bullets. InfiniteLoop's success measure came back on his ask (Dec 30).
-	// A point is plain text, or [bold lead-in, text]. With linkLabel, only that last word of org is the link. The same words are in scripts/resume/resume.html and static/resume.pdf.
-	summary:
-		'Cognitive Science and Data Science student at UC Berkeley seeking a summer 2027 Product Manager internship. Works as the product owner on AI products for students: defines the user problem, sets requirements and acceptance criteria, directs AI coding agents to build, and tests key user flows by hand. Five AI projects in fall 2026, one a top‑10 hackathon finalist, and a Power BI dashboard on 18,000 students for two executive offices.',
+	// Jan 1, 2027 version, which replaces the one from Dec 30. Sections run
+	// Education, Experience, Leadership and activities, Projects, Certifications, Skills, in his order.
+	// In a point, **two stars** mark bold words. With linkLabel, only that last word of org is the link.
+	// The same words are in scripts/resume/resume.html and static/resume.pdf.
 	education: [
 		{
 			school: 'University of California, Berkeley',
 			place: 'Berkeley, CA',
-			lines: [['Bachelor of Arts in Cognitive Science | Minor: Data Science', 'Expected graduation: 2028']]
+			lines: [['Bachelor of Arts in Cognitive Science | Minor: Data Science | GPA: 3.3', 'Expected graduation: 2028']]
 		},
 		{
 			school: 'Orange Coast College',
 			place: 'Costa Mesa, CA',
 			lines: [
 				['Associate Degree in Mathematics, 2026 | GPA: 3.9', ''],
-				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded', '']
-			]
-		}
-	],
-	projects: [
-		{
-			title: 'BearPlans: AI Study Planner for College Students',
-			when: '10/2026 – 12/2026',
-			org: 'Mac app that gathers a student’s deadlines from course sites, email and calendars into one daily plan, changed by chatting with an on‑device AI assistant | Python, TypeScript | Solo product owner directing AI coding agents, used daily by its builder',
-			points: [
-				['User problem and scope', 'Defined the product around one question a student asks every day, “What should I do now, and why?”; set the roadmap, and cut three features I had stopped using.'],
-				['Requirements and AI trust', 'Set acceptance criteria for every feature; required that the AI assistant only proposes a change and nothing is saved until the user presses Apply; kept it on-device after 43 of 43 trial chats passed.'],
-				['Usability and edge cases', 'Tested key flows by hand and sent back specific fixes (undo restores the item, empty screens say “No data recorded”, deleting a project asks first); when the assistant misread real requests, commissioned a 1,252-message AI evaluation set in ten user voices, from typos and non-native English to teen slang.']
-			]
-		},
-		{
-			title: 'BearRok: Opportunity Feed for College Students',
-			when: '11/2026 – Present',
-			org: 'Web app where AI agents search for clubs, events and career opportunities that fit a student’s major and goals | TypeScript | Team of three | Stanford x UC Berkeley Hackathon, early prototype | GitHub',
-			link: 'https://github.com/samueldotrung03/BearRok',
-			linkLabel: 'GitHub',
-			points: [
-				['Product brief and MVP scope', 'Wrote the team’s brief before the hackathon: the user problem (a first-year student checks four sites and the deadline sits on another page), one demo user journey, an MVP of clubs and events, and milestones.'],
-				['Trust requirements', 'Decided a deadline is shown only when its quoted sentence is found on the organizer’s page, and replaced the AI reviewer’s keep-or-reject verdict with a 0 to 100 match score and a minimum each student sets.'],
-				['User testing and accessibility', 'Signed up as a journalism major, got AI engineering results, and had new accounts start blank; set the redesign’s acceptance bar at Apple’s design guidelines, checked on phone and desktop, light and dark, 200% zoom, keyboard only and reduced motion.']
-			]
-		},
-		{
-			title: 'InfiniteLoop: Multi-Agent Coding Workbench',
-			when: '11/2026 – 12/2026',
-			org: 'Tool that lets several AI coding agents work on one codebase at the same time | Personal project | Private repository',
-			points: [
-				['Requirement', 'Stopped parallel AI agents from overwriting each other’s code: each agent owns set files, and the app refuses work outside them.'],
-				['Success measure', 'Ran 7 test rounds on 20 coding tasks with hidden tests; after a fix, accepted runs rose from 17 to 39 of 40.']
-			]
-		},
-		{
-			title: 'Nemo: Multi-Agent Space Company',
-			when: '12/2026',
-			org: 'Hackathon Top 10 Finalist | Durable Intelligence, Anthropic and Microsoft | GitHub',
-			link: 'https://github.com/PhongCT1105/agent_swarm_orbit',
-			linkLabel: 'GitHub',
-			points: [
-				'Kept 8 Claude agents running a space company from overspending or failing live launches; placed top 10 with a team of two.'
-			]
-		},
-		{
-			title: 'Resume Evaluation Plugins',
-			when: '10/2026',
-			org: 'A 100-check audit that tells a student which job requirements their resume does not yet prove | GitHub',
-			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
-			linkLabel: 'GitHub',
-			points: [
-				['Distribution', 'Shared with Berkeley and Vietnamese student communities on Threads, drawing 7,000 views and 20+ GitHub clones.']
+				['Scholarships: $9,750 across three awards | 32nd of 495 recipients by total amount awarded, 2026', '']
 			]
 		}
 	],
@@ -769,9 +714,10 @@ export const resume = {
 			when: '10/2025 – 07/2026',
 			org: 'The Office of Institutional Effectiveness, Orange Coast College',
 			points: [
-				// Dec 20, his words: "more than 60k rows, and 18k students". The VAR template line: he confirmed it Dec 29.
-				'Built the team’s primary Power BI dashboard from Excel files and SQL-sourced cloud data on 18,000 students (more than 60,000 rows), used for student equity reporting for the President’s Office and Chancellor’s Office.',
-				['Adoption', 'Led the end-to-end data transformation and set the standardized reporting format adopted as the institutional template for all future departmental Vision-Aligned Reporting (VAR) reports.']
+				'Built the team’s primary **Power BI dashboard**, integrating Excel files and SQL-sourced cloud data to support student equity reporting for the President’s Office and Chancellor’s Office.',
+				'Collaborated with a senior researcher to address **ethnicity-reporting challenges**, creating a separate table and linking three datasets so percentage measures updated consistently with Power BI dashboard filters.',
+				'Authored **dashboard documentation** that enabled senior staff to evaluate, maintain, and extend the reporting system independently.',
+				'Selected to **co-present institutional research findings** at the RP Group California Conference 2026.'
 			]
 		}
 	],
@@ -781,19 +727,44 @@ export const resume = {
 			when: '05/2025 – 05/2026',
 			org: 'Iota Xi Honor Society, Orange Coast College',
 			points: [
-				'Designed an outreach campaign and coordinated cross-departmental promotion for an inaugural hackathon, helping the team attract more than 120 applications and nearly 100 attendees.'
+				'Designed an outreach campaign and coordinated cross-departmental promotion for an inaugural hackathon, helping the team attract more than 120 applications and **nearly 100 attendees**.',
+				'Engaged school board members to seek sponsorship support and event collaboration, while coordinating event logistics with cross-departmental teams.'
 			]
 		}
 	],
-	skills: [
-		['Product', 'User problem framing, MVP scoping, requirements and acceptance criteria, usability testing, edge cases, accessibility, AI evaluation'],
-		['Programming', 'Python, SQL, TypeScript'],
-		['AI/LLM', 'Claude Code, Claude API'],
-		['Tools & Platforms', 'Figma, Git, Power BI, Notion, Vercel']
+	projects: [
+		{
+			title: 'Resume Evaluation Plugins',
+			org: 'Applied AI Skills | GitHub',
+			link: 'https://github.com/samueldotrung03/resume_evaluation_skill',
+			linkLabel: 'GitHub',
+			points: [
+				'Developed AI-powered resume-evaluation plugins to help undergraduate students assess alignment with target roles and identify gaps in experience, presentation, and positioning.',
+				'Synthesized ATS guidance and resume-screening research into a 100-point, **role-specific evaluation framework**, applying **100+ checks across nine categories** to generate tailored revision priorities.',
+				'Promoted the plugins to Berkeley students and Vietnamese undergraduate communities through Threads, generating **7,000 post views**; recorded 20+ GitHub clones and shared materials through Google Drive for nontechnical access.'
+			]
+		},
+		{
+			title: 'BearPlans - Planning and Focus Application',
+			when: '10/2026 – Present',
+			org: 'Python, FastAPI, React, TypeScript, SQLite, LoRA Fine-Tuning',
+			points: [
+				'Built a **planning application that runs on a local fine-tuned model or an API**, with projects, nested mind-map tasks, drag-and-drop weekly scheduling, a time-block tracker, and reviewed carryover of unfinished work.',
+				'**Fine-tuned Qwen3 8B** with LoRA on about **4,900** synthetic examples and added code checks, raising useful replies from 88.1% to **95.4%** and cutting wrong suggestions from 3.2% to **0.9%** on **1,534** unseen test messages.',
+				'Designed a **reward loop** that turns focus time into progress, with a motivational stats-tracking system.'
+			]
+		}
 	],
-	// The resume keeps three, with courses apart from certificates (his ask, Dec 30); the story page keeps the full list.
 	certifications: [
-		['Courses', 'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)'],
-		['Certificates', 'Applications of AI Engineering (CodePath, 2026); Google Advanced Data Analytics (Google, 2025)']
+		'Machine Learning Specialization (DeepLearning.AI | Stanford, 2026)',
+		'Applications of AI Engineering (CodePath, 2026)',
+		'Google Advanced Data Analytics (Google, 2025)',
+		'Data Analyst Associate (DataCamp, 2025)'
+	],
+	skills: [
+		['Programming', 'Python, SQL, JavaScript, CSS, Svelte'],
+		['Tools & Platforms', 'Git, Power BI, Notion, Canva, Vercel, Figma'],
+		['AI/LLM', 'Claude Code, Claude API, Grok, Codex, Gemini API, n8n'],
+		['Business', 'Microsoft Office, Google Workspace, Stakeholder Communication, Documentation']
 	]
 };

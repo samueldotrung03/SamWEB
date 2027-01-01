@@ -17,17 +17,17 @@
 
 	const staticScript = `<script>document.addEventListener('DOMContentLoaded', ${initMotion.toString()});<\/script>`;
 	const short = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-	// Section order from the Dec 29 plan: Summary, Education, Product Projects, Experience, Leadership, Skills, Courses.
+	// Section order: Education, Experience, Leadership, Projects, Certifications, Skills.
 	const blocks = [
-		['Product projects', resume.projects],
 		['Experience', resume.experience],
-		['Leadership & activities', resume.leadership]
+		['Leadership & activities', resume.leadership],
+		['Projects', resume.projects]
 	];
 </script>
 
 <svelte:head>
 	<title>{resume.title} · Samuel Do</title>
-	<meta name="description" content="Samuel Do's resume: Cognitive Science and Data Science at UC Berkeley, product projects with AI, and institutional research." />
+	<meta name="description" content="Samuel Do's resume: Cognitive Science and Data Science at UC Berkeley, institutional research, and AI projects for students." />
 	{#if __STATIC_PREVIEW__}{@html staticScript}{/if}
 </svelte:head>
 
@@ -52,11 +52,6 @@
 		</header>
 
 		<article class="sheet" aria-label="Resume">
-			<section class="part" aria-labelledby="r-sum">
-				<h2 class="eyebrow" id="r-sum">Summary</h2>
-				<p class="summary">{resume.summary}</p>
-			</section>
-
 			<section class="part" aria-labelledby="r-edu">
 				<h2 class="eyebrow" id="r-edu">Education</h2>
 				{#each resume.education as e}
@@ -77,24 +72,24 @@
 								{#if it.link && it.linkLabel && it.org.endsWith(it.linkLabel)}<span>{it.org.slice(0, -it.linkLabel.length)}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.linkLabel}<span class="sr-only"> (opens in a new tab)</span></a></span>{:else if it.link}<a href={it.link} target="_blank" rel="noopener noreferrer">{it.org}<span class="sr-only"> (opens in a new tab)</span></a>{:else}{it.org}{/if}
 							</p>
 							<ul class="points">
-								{#each it.points as pt}<li>{#if Array.isArray(pt)}<strong>{pt[0]}:</strong> {pt[1]}{:else}{pt}{/if}</li>{/each}
+								{#each it.points as pt}<li>{#each pt.split('**') as t, n}{#if n % 2}<strong>{t}</strong>{:else}{t}{/if}{/each}</li>{/each}
 							</ul>
 						</div>
 					{/each}
 				</section>
 			{/each}
 
+			<section class="part" aria-labelledby="r-cert">
+				<h2 class="eyebrow" id="r-cert">Certifications</h2>
+				<ul class="points">
+					{#each resume.certifications as c}<li>{c}</li>{/each}
+				</ul>
+			</section>
+
 			<section class="part" aria-labelledby="r-skills">
 				<h2 class="eyebrow" id="r-skills">Skills</h2>
 				<dl class="skills">
 					{#each resume.skills as [k, v]}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
-				</dl>
-			</section>
-
-			<section class="part" aria-labelledby="r-cert">
-				<h2 class="eyebrow" id="r-cert">Courses and certificates</h2>
-				<dl class="skills">
-					{#each resume.certifications as [k, v]}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
 				</dl>
 			</section>
 		</article>
@@ -161,10 +156,12 @@
 		border: 1px solid var(--border);
 		border-radius: 20px;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 36px;
 	}
 	.part {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
 	}
 	.part h2 {
@@ -175,6 +172,7 @@
 	}
 	.item {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 4px;
 	}
 	.item + .item {
@@ -200,30 +198,31 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
-	.summary {
-		margin: 0;
-		text-wrap: pretty;
-		font-size: 0.9688rem;
-		line-height: 1.55;
-		max-width: 66ch;
-	}
 	.points {
 		margin: 6px 0 0;
 		padding-left: 20px;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 6px;
+		overflow-wrap: break-word;
 		font-size: 0.9688rem;
 		line-height: 1.55;
 		max-width: 66ch;
 	}
+	/* Certifications sit straight under the section line. */
+	.part > .points {
+		margin-top: 0;
+	}
 	.skills {
 		margin: 0;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: break-word;
 		gap: 8px;
 	}
 	.skills div {
 		display: grid;
-		grid-template-columns: 170px minmax(0, 1fr);
+		grid-template-columns: 10rem minmax(0, 1fr);
 		gap: 16px;
 	}
 	.skills dt {
@@ -251,8 +250,7 @@
 	}
 	@media (max-width: 600px) {
 		/* Body-size reading text on phones. */
-		.points,
-		.summary {
+		.points {
 			font-size: 1.0625rem;
 		}
 		.head {
@@ -266,7 +264,7 @@
 			white-space: normal;
 		}
 		.skills div {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 2px;
 		}
 		.pager {
